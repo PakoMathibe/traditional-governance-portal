@@ -358,10 +358,11 @@ export default function HomePage() {
               action="Official sign in"
               icon="official"
             />
+
+          </div>
           <p className="mt-4 text-center text-sm text-white/70">
             Need a residence certificate? <Link href="/community/services/proof-of-residence" className="font-semibold text-gold-300 underline underline-offset-4">Apply for Proof of Residence</Link>.
           </p>
-          </div>
         </div>
       </section>
 
