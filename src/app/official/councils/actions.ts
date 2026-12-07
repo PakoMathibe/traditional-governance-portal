@@ -76,7 +76,8 @@ export async function reviewBodyMembership(formData:FormData){
  if(action==="withdraw"){if(membership.membership_status!=="pending")fail("invalid-state");update={membership_status:"withdrawn"};}
  const {error}=await supabase.schema("makgotla").from("governance_body_memberships").update(update).eq("id",id).eq("authority_id",access.membership.authority_id);
  if(error)fail("unavailable");
- const resultStatus=action==="verify"?"verified":action==="dispute"?"disputed":action==="end"?"ended":"withdrawn";\n redirect(`/official/councils?status=membership-${resultStatus}`);
+ const resultStatus=action==="verify"?"verified":action==="dispute"?"disputed":action==="end"?"ended":"withdrawn";
+ redirect(`/official/councils?status=membership-${resultStatus}`);
 }
 
 export async function createGovernanceMeeting(formData:FormData){
