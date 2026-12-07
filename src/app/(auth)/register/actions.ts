@@ -17,7 +17,7 @@ export async function registerCommunityMember(formData: FormData) {
  const password=String(formData.get("password")??"");
  const confirmPassword=String(formData.get("confirmPassword")??"");
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
- if(firstName.length<1||firstName.length>100||middleNames.length>200||surname.length<1||surname.length>100||preferredName.length>100||!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!/^[+0-9\s().-]{7,25}$/.test(phone)||!uuid.test(authorityId)||password.length<12||password.length>128||password!==confirmPassword) fail("invalid");
+ if(firstName.length<1||firstName.length>100||middleNames.length>200||surname.length<1||surname.length>100||preferredName.length>100||!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!/^[+0-9\s().-]{7,25}$/.test(phone)||!uuid.test(authorityId)||!dateOfBirth||password.length<12||password.length>128||password!==confirmPassword) fail("invalid");
  if(dateOfBirth){const d=new Date(`${dateOfBirth}T00:00:00.000Z`);if(!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)||Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==dateOfBirth||dateOfBirth>new Date().toISOString().slice(0,10))fail("invalid");}
  const admin=createAdminClient();
  const {data:authority,error:authorityError}=await admin.schema("makgotla").from("traditional_authorities").select("id").eq("id",authorityId).eq("status","active").maybeSingle();
