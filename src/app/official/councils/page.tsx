@@ -41,7 +41,7 @@ export default async function GovernanceCouncilsPage({searchParams}:{searchParam
  const params=await searchParams,message=params.status?messages[params.status]:undefined;
  const present=(id:string)=>attendance.filter(x=>x.meeting_id===id&&x.attendance_status==="present").length;
  return <main className="min-h-screen bg-[#f7f6f1]">
-  <header className="border-b border-stone-200 bg-white"><div className="mx-auto max-w-7xl px-5 py-5 sm:px-8"><Link href="/official" className="text-sm font-semibold text-forest-800">← Official workspace</Link><h1 className="mt-2 text-2xl font-semibold text-forest-950">Governance councils and committees</h1><p className="mt-1 text-sm text-stone-500">Governance bodies, membership, meetings, attendance and resolutions</p></div></header>
+  <header className="border-b border-stone-200 bg-white"><div className="mx-auto max-w-7xl px-5 py-5 sm:px-8"><div className="flex flex-wrap items-center gap-4"><Link href="/official" className="text-sm font-semibold text-forest-800">← Official workspace</Link><Link href="/official/resolutions" className="text-sm font-semibold text-forest-800">Resolution implementation →</Link></div><h1 className="mt-2 text-2xl font-semibold text-forest-950">Governance councils and committees</h1><p className="mt-1 text-sm text-stone-500">Governance bodies, membership, meetings, attendance and resolutions</p></div></header>
   <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 sm:px-8">
    {message?<p role="status" className="rounded-lg border border-stone-200 bg-white px-4 py-3 text-sm">{message}</p>:null}
    {failed?<p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Some records could not be loaded. Check database policies and refresh.</p>:null}
