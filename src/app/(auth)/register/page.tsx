@@ -159,8 +159,9 @@ export default async function RegisterPage({
               </div>
               <div>
                 <label htmlFor="dateOfBirth" className="block text-sm font-medium text-forest-950">Date of birth</label>
-                <input id="dateOfBirth" name="dateOfBirth" type="date"
+                <input id="dateOfBirth" name="dateOfBirth" type="date" required
                   className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
+                <p className="mt-1.5 text-xs text-stone-500">Self-service registration is for adults aged 18 or older. Guardian-assisted registration will be provided separately.</p>
               </div>
 
               <div>
