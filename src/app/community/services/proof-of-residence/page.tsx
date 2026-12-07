@@ -43,7 +43,7 @@ export default async function CommunityProofOfResidencePage({searchParams}:{sear
   const person=people.find(p=>p.id===link.person_id&&p.authority_id===link.authority_id);
   const membership=memberships.find(m=>m.person_id===link.person_id&&m.authority_id===link.authority_id
    &&(!m.starts_at||m.starts_at<=today)&&(!m.ends_at||m.ends_at>=today));
-  const ageEligible=!!person?.date_of_birth&&person.date_of_birth<=new Date(new Date(today+"T00:00:00Z").setUTCFullYear(new Date(today+"T00:00:00Z").getUTCFullYear()-18)).toISOString().slice(0,10);
+  const cutoffDate=new Date(today+"T00:00:00Z");cutoffDate.setUTCFullYear(cutoffDate.getUTCFullYear()-18);\n  const ageEligible=Boolean(person?.date_of_birth&&person.date_of_birth<=cutoffDate.toISOString().slice(0,10));
   return {link,person,membership,ageEligible};
  }).filter(x=>x.person?.person_status==="active"&&x.membership&&x.ageEligible);
  const usableHouseholdMemberships=householdMemberships.filter(m=>eligible.some(x=>x.link.person_id===m.person_id&&x.link.authority_id===m.authority_id)
