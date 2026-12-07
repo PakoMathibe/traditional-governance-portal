@@ -97,13 +97,14 @@ export async function createLosikaLeadershipAppointment(formData: FormData) {
   const groupId = String(formData.get("groupId") ?? "");
   const membershipId = String(formData.get("membershipId") ?? "");
   const branchId = String(formData.get("branchId") ?? "");
+  const succeedsAppointmentId = String(formData.get("succeedsAppointmentId") ?? "");
   const roleTitle = String(formData.get("roleTitle") ?? "").trim();
   const basis = String(formData.get("appointmentBasis") ?? "").trim();
   const startsAt = String(formData.get("startsAt") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
   if (!uuidPattern.test(groupId) || !uuidPattern.test(membershipId) ||
-      (branchId && !uuidPattern.test(branchId)) || roleTitle.length < 2 || roleTitle.length > 120 ||
+      (branchId && !uuidPattern.test(branchId)) || (succeedsAppointmentId && !uuidPattern.test(succeedsAppointmentId)) || roleTitle.length < 2 || roleTitle.length > 120 ||
       basis.length > 500 || notes.length > 2000 || (startsAt && !validDate(startsAt))) fail("invalid-appointment");
 
   const supabase = await createClient();
@@ -124,12 +125,24 @@ export async function createLosikaLeadershipAppointment(formData: FormData) {
     if (!branch || branch.branch_status !== "active") fail("invalid-branch");
   }
 
+  if (succeedsAppointmentId) {
+    const { data: predecessor, error } = await supabase.schema("makgotla").from("losika_leadership_appointments")
+      .select("id,authority_id,losika_group_id,role_title,appointment_status,ends_at")
+      .eq("id", succeedsAppointmentId).eq("authority_id", access.membership.authority_id).maybeSingle();
+    if (error) fail("unavailable");
+    if (!predecessor || predecessor.losika_group_id !== groupId ||
+        predecessor.appointment_status !== "ended" || !predecessor.ends_at ||
+        predecessor.ends_at > (startsAt || new Date().toISOString().slice(0, 10)) ||
+        predecessor.role_title.trim().toLowerCase() !== roleTitle.toLowerCase()) fail("invalid-predecessor");
+  }
+
   const { error } = await supabase.schema("makgotla").from("losika_leadership_appointments").insert({
     authority_id: access.membership.authority_id,
     losika_group_id: groupId,
     branch_id: branchId || null,
     person_losika_membership_id: membershipId,
     role_title: roleTitle,
+    succeeds_appointment_id: succeedsAppointmentId || null,
     appointment_basis: basis || null,
     appointment_status: "active",
     starts_at: startsAt || new Date().toISOString().slice(0, 10),
