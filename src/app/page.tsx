@@ -53,49 +53,46 @@ function BrandMark() {
   );
 }
 
-function AccessCard() {
+function AccessCard({
+  href,
+  audience,
+  title,
+  description,
+  action,
+  icon,
+}: {
+  href: string;
+  audience: string;
+  title: string;
+  description: string;
+  action: string;
+  icon: "community" | "official";
+}) {
   return (
     <Link
-      href="/login"
-      className="group flex min-h-52 flex-col rounded-2xl border border-white/15 bg-white/[0.06] p-6 transition duration-200 hover:-translate-y-1 hover:border-gold-400/60 hover:bg-white/[0.10] focus-visible:outline-white"
+      href={href}
+      className="group flex min-h-56 flex-col rounded-2xl border border-white/15 bg-white/[0.06] p-6 transition duration-200 hover:-translate-y-1 hover:border-gold-400/60 hover:bg-white/[0.10] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-gold-400">
-          <svg
-            viewBox="0 0 24 24"
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="8" r="3.5" />
-            <path d="M5 20c.5-3.5 3-5.5 7-5.5s6.5 2 7 5.5" />
-          </svg>
+          {icon === "community" ? (
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5s6 2 6.5 5.5M16 5.5a3.5 3.5 0 0 1 0 6.8M17 14.8c2.8.5 4.3 2.2 4.5 5.2" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
+            </svg>
+          )}
         </div>
-
-        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/45">
-          For community members
-        </span>
+        <span className="text-right text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{audience}</span>
       </div>
-
-      <h2 className="mt-7 text-xl font-semibold text-white">
-        Community portal
-      </h2>
-
-      <p className="mt-2 text-sm leading-6 text-white/60">
-        Access household records, submit applications, request services and
-        manage your documents.
-      </p>
-
+      <h2 className="mt-7 text-xl font-semibold text-white">{title}</h2>
+      <p className="mt-2 text-sm leading-6 text-white/60">{description}</p>
       <div className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-gold-400">
-        Continue
-        <span
-          aria-hidden="true"
-          className="transition-transform group-hover:translate-x-1"
-        >
-          →
-        </span>
+        {action}
+        <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
       </div>
     </Link>
   );
@@ -164,8 +161,23 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-md">
-            <AccessCard />
+          <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <AccessCard
+              href="/login"
+              audience="For community members"
+              title="Community portal"
+              description="Access household records, submit applications, request services and manage your documents."
+              action="Community sign in"
+              icon="community"
+            />
+            <AccessCard
+              href="/official-access"
+              audience="Restricted access"
+              title="Governance administration"
+              description="Secure workspace for authorised traditional authority administrators and governance officials."
+              action="Official sign in"
+              icon="official"
+            />
           </div>
         </div>
       </section>
