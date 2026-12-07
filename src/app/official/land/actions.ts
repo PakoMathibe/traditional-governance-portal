@@ -1,0 +1,262 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { verifyOfficialAccess } from "@/lib/auth/official-access";
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function fail(code: string): never { redirect(`/official/land?status=${code}`); }
+function field(data: FormData, name: string, max: number): string {
+  return String(data.get(name) ?? "").trim().slice(0, max);
+}
+async function requireAdmin() {
+  const access = await verifyOfficialAccess();
+  if (access.status === "unauthenticated") redirect("/official-access");
+  if (access.status !== "authorised" || access.membership.role_code !== "authority_admin") {
+    redirect("/official?error=unauthorised");
+  }
+  return access;
+}
+function dateValue(value: string): boolean {
+  return !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+export async function createLandParcel(formData: FormData) {
+  const access = await requireAdmin();
+  const parcelReference = field(formData, "parcelReference", 64);
+  const parcelName = field(formData, "parcelName", 160);
+  const landType = field(formData, "landType", 40);
+  const village = field(formData, "villageOrArea", 120);
+  const description = field(formData, "description", 4000);
+  const location = field(formData, "locationDescription", 500);
+  const areaRaw = field(formData, "areaSquareMetres", 32);
+  const latitudeRaw = field(formData, "latitude", 32);
+  const longitudeRaw = field(formData, "longitude", 32);
+  const area = areaRaw ? Number(areaRaw) : null;
+  const latitude = latitudeRaw ? Number(latitudeRaw) : null;
+  const longitude = longitudeRaw ? Number(longitudeRaw) : null;
+  if (parcelReference.length < 1 || village.length < 2 ||
+      !["residential","agricultural","grazing","business","community","institutional","other"].includes(landType) ||
+      (area !== null && (!Number.isFinite(area) || area <= 0)) ||
+      (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) ||
+      ((latitude === null) !== (longitude === null))) fail("invalid");
+  const supabase = await createClient();
+  const { error } = await supabase.schema("makgotla").from("land_parcels").insert({
+    authority_id: access.membership.authority_id,
+    parcel_reference: parcelReference,
+    parcel_name: parcelName || null,
+    land_type: landType,
+    village_or_area: village,
+    description: description || null,
+    location_description: location || null,
+    area_square_metres: area,
+    latitude,
+    longitude,
+    created_by: access.user.id,
+  });
+  if (error) {
+    console.error("Land parcel creation failed", error.code);
+    fail(error.code === "23505" ? "duplicate-parcel-reference" : "unavailable");
+  }
+  redirect("/official/land?status=parcel-created");
+}
+
+export async function createLandApplication(formData: FormData) {
+  const access = await requireAdmin();
+  const personId = field(formData, "personId", 64);
+  const householdId = field(formData, "householdId", 64);
+  const parcelId = field(formData, "parcelId", 64);
+  const applicationType = field(formData, "applicationType", 40);
+  const proposedUse = field(formData, "proposedUse", 500);
+  const notes = field(formData, "applicantNotes", 4000);
+  const evidenceDescription = field(formData, "evidenceDescription", 1000);
+  const evidenceReference = field(formData, "evidenceReference", 500);
+  const allowedTypes = ["new_allocation","transfer","regularisation","renewal","change_of_use"];
+  if (!uuid.test(personId) || (householdId && !uuid.test(householdId)) ||
+      (parcelId && !uuid.test(parcelId)) || !allowedTypes.includes(applicationType) ||
+      proposedUse.length < 2) fail("invalid");
+  const supabase = await createClient();
+  const { data: person, error: personError } = await supabase.schema("makgotla")
+    .from("people").select("id").eq("id", personId)
+    .eq("authority_id", access.membership.authority_id).eq("person_status","active").maybeSingle();
+  if (personError || !person) fail("invalid-person");
+  const { error } = await supabase.schema("makgotla").from("land_applications").insert({
+    authority_id: access.membership.authority_id,
+    applicant_person_id: personId,
+    household_id: householdId || null,
+    requested_parcel_id: parcelId || null,
+    application_type: applicationType,
+    proposed_use: proposedUse,
+    applicant_notes: notes || null,
+    evidence_description: evidenceDescription || null,
+    evidence_reference: evidenceReference || null,
+    submitted_by: access.user.id,
+  });
+  if (error) {
+    console.error("Land application creation failed", error.code);
+    fail(error.code === "23503" ? "invalid-related-record" : "application-failed");
+  }
+  redirect("/official/land?status=application-created");
+}
+
+async function updateApplication(formData: FormData, status: "under_review"|"approved"|"rejected") {
+  const access = await requireAdmin();
+  const id = field(formData,"applicationId",64);
+  const reviewNotes = field(formData,"reviewNotes",4000);
+  const rejectionReason = field(formData,"rejectionReason",2000);
+  if (!uuid.test(id) || (status === "rejected" && rejectionReason.length < 2)) fail("invalid");
+  const supabase = await createClient();
+  const allowed = status === "under_review" ? ["submitted"] : ["submitted","under_review"];
+  const { data, error } = await supabase.schema("makgotla").from("land_applications")
+    .update({
+      status,
+      review_notes: reviewNotes || null,
+      rejection_reason: status === "rejected" ? rejectionReason : null,
+      reviewed_by: access.user.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id",id).eq("authority_id",access.membership.authority_id)
+    .in("status",allowed).select("id").maybeSingle();
+  if (error || !data) {
+    console.error("Land application review update failed", error?.code);
+    fail("transition-failed");
+  }
+  redirect("/official/land?status=application-updated");
+}
+export async function startLandApplicationReview(formData: FormData) {
+  await updateApplication(formData,"under_review");
+}
+export async function approveLandApplication(formData: FormData) {
+  await updateApplication(formData,"approved");
+}
+export async function rejectLandApplication(formData: FormData) {
+  await updateApplication(formData,"rejected");
+}
+
+export async function allocateLandApplication(formData: FormData) {
+  const access = await requireAdmin();
+  const applicationId = field(formData,"applicationId",64);
+  const parcelId = field(formData,"parcelId",64);
+  const basis = field(formData,"allocationBasis",500);
+  const effectiveFrom = field(formData,"effectiveFrom",10);
+  const effectiveUntil = field(formData,"effectiveUntil",10);
+  const notes = field(formData,"allocationNotes",4000);
+  if (!uuid.test(applicationId) || !uuid.test(parcelId) || basis.length < 2 ||
+      !dateValue(effectiveFrom) || !dateValue(effectiveUntil) ||
+      (effectiveUntil && effectiveFrom && effectiveUntil < effectiveFrom)) fail("invalid");
+  const supabase = await createClient();
+  const { data: application, error: applicationError } = await supabase.schema("makgotla")
+    .from("land_applications")
+    .select("id,applicant_person_id,household_id,requested_parcel_id,status")
+    .eq("id",applicationId).eq("authority_id",access.membership.authority_id).maybeSingle();
+  if (applicationError || !application || application.status !== "approved") fail("application-not-approved");
+  const selectedParcel = application.requested_parcel_id ?? parcelId;
+  if (application.requested_parcel_id && application.requested_parcel_id !== parcelId) fail("parcel-does-not-match");
+  const { error } = await supabase.schema("makgotla").from("land_allocations").insert({
+    authority_id: access.membership.authority_id,
+    application_id: application.id,
+    parcel_id: selectedParcel,
+    person_id: application.applicant_person_id,
+    household_id: application.household_id,
+    allocation_basis: basis,
+    effective_from: effectiveFrom || undefined,
+    effective_until: effectiveUntil || null,
+    allocated_by: access.user.id,
+    notes: notes || null,
+  });
+  if (error) {
+    console.error("Land allocation failed",error.code);
+    fail(error.code === "23505" ? "parcel-already-allocated" : "allocation-failed");
+  }
+  redirect("/official/land?status=allocation-recorded");
+}
+
+export async function recordLandOccupancy(formData: FormData) {
+  const access = await requireAdmin();
+  const allocationId = field(formData,"allocationId",64);
+  const occupiedFrom = field(formData,"occupiedFrom",10);
+  const notes = field(formData,"occupancyNotes",4000);
+  if (!uuid.test(allocationId) || !dateValue(occupiedFrom)) fail("invalid");
+  const supabase = await createClient();
+  const { data: allocation, error: allocationError } = await supabase.schema("makgotla")
+    .from("land_allocations")
+    .select("id,authority_id,parcel_id,person_id,household_id,allocation_status")
+    .eq("id",allocationId).eq("authority_id",access.membership.authority_id).maybeSingle();
+  if (allocationError || !allocation || !["active","disputed"].includes(allocation.allocation_status)) fail("allocation-not-active");
+  const { error } = await supabase.schema("makgotla").from("land_occupancies").insert({
+    authority_id: access.membership.authority_id,
+    allocation_id: allocation.id,
+    parcel_id: allocation.parcel_id,
+    person_id: allocation.person_id,
+    household_id: allocation.household_id,
+    occupied_from: occupiedFrom || undefined,
+    occupancy_notes: notes || null,
+    recorded_by: access.user.id,
+  });
+  if (error) {
+    console.error("Land occupancy record failed",error.code);
+    fail(error.code === "23505" ? "occupancy-exists" : "occupancy-failed");
+  }
+  const { error: parcelError } = await supabase.schema("makgotla").from("land_parcels")
+    .update({parcel_status:"occupied"})
+    .eq("id",allocation.parcel_id).eq("authority_id",access.membership.authority_id);
+  if (parcelError) console.error("Land parcel occupancy status update failed",parcelError.code);
+  redirect("/official/land?status=occupancy-recorded");
+}
+
+export async function createLandCase(formData: FormData) {
+  const access = await requireAdmin();
+  const parcelId = field(formData,"parcelId",64);
+  const allocationId = field(formData,"allocationId",64);
+  const caseType = field(formData,"caseType",40);
+  const caseReference = field(formData,"caseReference",80);
+  const summary = field(formData,"caseSummary",240);
+  const details = field(formData,"caseDetails",6000);
+  const personId = field(formData,"raisedByPersonId",64);
+  if (!uuid.test(parcelId) || (allocationId && !uuid.test(allocationId)) ||
+      (personId && !uuid.test(personId)) ||
+      !["land_dispute","transfer_request","boundary_query","succession_claim","regularisation","other"].includes(caseType) ||
+      caseReference.length < 2 || summary.length < 2) fail("invalid");
+  const supabase = await createClient();
+  const { error } = await supabase.schema("makgotla").from("land_case_records").insert({
+    authority_id: access.membership.authority_id,
+    parcel_id: parcelId,
+    allocation_id: allocationId || null,
+    case_type: caseType,
+    case_reference: caseReference,
+    case_summary: summary,
+    case_details: details || null,
+    raised_by_person_id: personId || null,
+    raised_by_user_id: access.user.id,
+    recorded_by: access.user.id,
+  });
+  if (error) {
+    console.error("Land case creation failed",error.code);
+    fail(error.code === "23505" ? "duplicate-case-reference" : "case-failed");
+  }
+  redirect("/official/land?status=case-created");
+}
+
+export async function updateLandCase(formData: FormData) {
+  const access = await requireAdmin();
+  const id = field(formData,"caseId",64);
+  const status = field(formData,"caseStatus",20);
+  const resolution = field(formData,"resolutionSummary",4000);
+  if (!uuid.test(id) || !["open","under_review","resolved","dismissed"].includes(status) ||
+      (["resolved","dismissed"].includes(status) && resolution.length < 2)) fail("invalid");
+  const supabase = await createClient();
+  const { data,error } = await supabase.schema("makgotla").from("land_case_records")
+    .update({
+      case_status: status,
+      resolution_summary: resolution || null,
+      resolved_at: ["resolved","dismissed"].includes(status) ? new Date().toISOString() : null,
+    })
+    .eq("id",id).eq("authority_id",access.membership.authority_id)
+    .not("case_status","in","(resolved,dismissed)").select("id").maybeSingle();
+  if (error || !data) {
+    console.error("Land case update failed",error?.code);
+    fail("case-update-failed");
+  }
+  redirect("/official/land?status=case-updated");
+}
