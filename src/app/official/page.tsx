@@ -429,9 +429,16 @@ export default async function OfficialPortalPage() {
                     permission-based access.
                   </p>
                 </div>
-                <p className="text-xs text-stone-400">
-                  Modules are not yet enabled
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  {isAuthorityAdmin ? (
+                    <a href="/official/people" className="rounded-lg bg-forest-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-forest-800">
+                      Open people register
+                    </a>
+                  ) : null}
+                  <p className="text-xs text-stone-400">
+                    Modules are not yet enabled
+                  </p>
+                </div>
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
