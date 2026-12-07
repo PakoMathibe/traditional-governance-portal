@@ -76,7 +76,7 @@ export async function reviewBodyMembership(formData:FormData){
  if(action==="withdraw"){if(membership.membership_status!=="pending")fail("invalid-state");update={membership_status:"withdrawn"};}
  const {error}=await supabase.schema("makgotla").from("governance_body_memberships").update(update).eq("id",id).eq("authority_id",access.membership.authority_id);
  if(error)fail("unavailable");
- redirect(`/official/councils?status=membership-${action}d`);
+ const resultStatus=action==="verify"?"verified":action==="dispute"?"disputed":action==="end"?"ended":"withdrawn";\n redirect(`/official/councils?status=membership-${resultStatus}`);
 }
 
 export async function createGovernanceMeeting(formData:FormData){
@@ -90,7 +90,7 @@ export async function createGovernanceMeeting(formData:FormData){
  const {data:body,error:bodyError}=await supabase.schema("makgotla").from("governance_bodies").select("id,body_status").eq("id",bodyId).eq("authority_id",access.membership.authority_id).maybeSingle();
  if(bodyError)fail("unavailable");if(!body||body.body_status!=="active")fail("invalid-body");
  const {error}=await supabase.schema("makgotla").from("governance_meetings").insert({
-  authority_id:access.membership.authority_id,body_id:bodyId,title,meeting_type:type,meeting_status:"scheduled",starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,venue:venue||null,agenda:agenda||null,quorum_required:quorum,meeting_number:number||null,created_by:access.user.id
+  authority_id:access.membership.authority_id,body_id:bodyId,title,meeting_type:type,meeting_status:"scheduled",starts_at:new Date(starts + ":00+02:00").toISOString(),ends_at:ends?new Date(ends + ":00+02:00").toISOString():null,venue:venue||null,agenda:agenda||null,quorum_required:quorum,meeting_number:number||null,created_by:access.user.id
  });
  if(error)fail("invalid-meeting");
  redirect("/official/councils?status=meeting-created");
