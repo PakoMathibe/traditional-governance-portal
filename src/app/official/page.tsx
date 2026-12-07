@@ -453,6 +453,9 @@ export default async function OfficialPortalPage() {
                       <a href="/official/leadership" className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-forest-950 transition hover:bg-stone-50">
                         Traditional leadership
                       </a>
+                      <a href="/official/councils" className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-forest-950 transition hover:bg-stone-50">
+                        Councils and committees
+                      </a>
                     </>
                   ) : null}
                   <p className="text-xs text-stone-400">
