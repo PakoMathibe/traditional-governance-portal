@@ -1,46 +1,65 @@
-
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const supabase = await createClient();
+    // Use the server-only client so readiness is independent of anonymous
+    // permissions on authority records.
+    const supabase = createAdminClient();
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .schema("makgotla")
       .from("traditional_authorities")
       .select("id")
-      .limit(1);
+      .limit(1)
+      .maybeSingle();
 
     if (error) {
-      console.error("Makgotla database connection error:", error);
+      // Database details stay in server logs, not in the public response.
+      console.error("Makgotla database readiness check failed:", error);
 
       return NextResponse.json(
         {
-          success: false,
-          message: "Database connection failed",
-          error: error.message,
+          status: "error",
+          service: "makgotla",
+          database: "unavailable",
+          timestamp: new Date().toISOString(),
         },
-        { status: 500 }
+        {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Makgotla database connection successful",
-      schema: "makgotla",
-      connected: true,
-      recordsFound: data.length,
-    });
+    return NextResponse.json(
+      {
+        status: "ok",
+        service: "makgotla",
+        database: "connected",
+        timestamp: new Date().toISOString(),
+      },
+      {
+        status: 200,
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
   } catch (error) {
-    console.error("Health check error:", error);
+    console.error("Makgotla health check could not run:", error);
 
     return NextResponse.json(
       {
-        success: false,
-        message: "Unable to connect to Makgotla database",
+        status: "error",
+        service: "makgotla",
+        database: "unavailable",
+        timestamp: new Date().toISOString(),
       },
-      { status: 500 }
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }
