@@ -431,9 +431,14 @@ export default async function OfficialPortalPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {isAuthorityAdmin ? (
-                    <a href="/official/people" className="rounded-lg bg-forest-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-forest-800">
-                      Open people register
-                    </a>
+                    <>
+                      <a href="/official/registrations" className="rounded-lg bg-forest-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-forest-800">
+                        Review registrations
+                      </a>
+                      <a href="/official/people" className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-forest-950 transition hover:bg-stone-50">
+                        Open people register
+                      </a>
+                    </>
                   ) : null}
                   <p className="text-xs text-stone-400">
                     Modules are not yet enabled
