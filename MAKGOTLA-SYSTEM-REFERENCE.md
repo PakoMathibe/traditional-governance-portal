@@ -1,0 +1,686 @@
+# MAKGOTLA — SYSTEM REFERENCE DOCUMENT
+
+**Traditional Governance & Community Management Platform**
+
+Version: 1.0 (Reference Document)
+Status: Foundational functional requirements — the canonical reference for the project
+Purpose: If we ever lose direction, we return to this document.
+
+---
+
+## How to read this document
+
+This document is the **source of truth** for what Makgotla is and what it must do. It is not a design document and it is not a technical specification. It is the list of what the product must do, written so that a traditional council, a developer, a tester and a funder can all read it and agree on the same thing.
+
+Two rules apply to this document:
+
+1. **Nothing is removed without agreement.** If a requirement is deferred, it is marked as deferred with a reason, not deleted. If a requirement is changed, the change is recorded. The document grows; it does not quietly shrink.
+2. **Every build step is checked against this document.** When code is written, the response states which section it implements and which it does not yet. That is how features stop disappearing.
+
+---
+
+## 1. What Makgotla is
+
+Makgotla is a **digital operational management system for a traditional authority and its community**. It is not a website with a login page. It is the system that replaces paper files, notebooks, Excel spreadsheets, WhatsApp messages and physical visits for the day-to-day administration of a traditional council and the services it provides to its people.
+
+It is modelled on the same principles as SAP, Microsoft Dynamics, Odoo or a municipal management system: the value is not in the login page, it is in the ability to **run an organisation, manage information, process requests, perform work, maintain records and communicate with the people served**.
+
+Makgotla must be **configurable by each traditional authority**. It must not hard-code one council's structure, one council's titles, one council's fees or one council's approval process. Each authority configures its own structures, roles, permissions, services, workflows, fees and terminology. The platform supplies the machinery; the authority configures how it operates.
+
+Makgotla is built to be reusable across traditional authorities in South Africa, and beyond traditional governance to other types of organisations that need the same capabilities. The first intended demonstration environment is a **fictional Tswana traditional authority**, clearly labelled as fictional and not implying endorsement by the Royal Bafokeng Nation or any real authority. Demonstration data uses Tswana names, terms and structures so that the product feels native to the people it serves.
+
+---
+
+## 2. The two working environments
+
+Makgotla has two connected environments. They are **not two separate systems**. They are two interfaces to the same operational platform, with different access rules.
+
+### 2.1 Community Portal
+
+For community members, families and individuals. On a phone (the primary case) it should look and feel like a native mobile application — bottom tab bar, full-bleed cards, large tap targets, safe-area insets for notches, no horizontal scrolling, app-like typography. On a desktop it should look like a proper member dashboard — persistent navigation, multi-column content, the same design system.
+
+What a community member must be able to do:
+
+- Register an account and manage their own profile.
+- View and update their own personal details.
+- View their family and household record, and the family members linked to them.
+- Submit applications and forms online.
+- Upload supporting documents.
+- Make permitted payments and contributions, and download receipts.
+- Track the progress of applications and requests.
+- Receive notifications (in-app and by email/SMS where configured).
+- Retrieve official documents issued to them (certificates, letters, receipts).
+- Read announcements, newsletters and notices published by their authority.
+- Take part in community and lekgotla communication where permitted.
+- Submit enquiries, complaints and service requests.
+- View their own records, application history and payment history.
+- Apply for services such as proof of residence, land/PTO, livestock, initiation, burial and graveyard matters, and lekgotla cases.
+
+### 2.2 Governance Administration Portal
+
+For employees, officials, office-bearers and management. On desktop it is a full administrative dashboard — sidebar, top bar, content region, tables, filters, status indicators, reports. On phone and tablet it remains a dashboard, adapted — the sidebar becomes a drawer, tables become stacked cards or scroll horizontally. It does not become a consumer phone-app shell, because administrators on phones are doing administrative work.
+
+What an authorised administrator must be able to do:
+
+- Manage the authority's profile, branding, structure and terminology.
+- Manage villages, wards, makgotla, councils, governance bodies and their relationships.
+- Manage community members, households and family records.
+- Manage applications and service requests through configurable workflows.
+- Review documents, request missing information, approve and reject.
+- Manage land administration and PTO records.
+- Manage livestock and grazing records.
+- Manage burial, graveyard and mabitla records, including diphiri.
+- Manage initiation-related records with appropriate restriction and sensitivity.
+- Manage lekgotla matters and cases.
+- Manage meetings, gatherings, events and their attendance.
+- Manage resolutions, minutes and official records.
+- Manage documents and correspondence.
+- Manage financial records, levies, fees, contributions, fines and reconciliation.
+- Publish announcements, newsletters and notices.
+- Manage community and lekgotla communication.
+- Generate reports, statistics and oversight views.
+- Manage employees, officials, appointments, roles and permissions.
+- View audit trails and system activity.
+- Configure the authority's own roles, permissions, workflows, services and fees.
+
+---
+
+## 3. The people and families Makgotla must represent
+
+### 3.1 A worked example — the Molefe family (fictional demonstration)
+
+*Illustrative fictional household record. Not a real family. Used only for demonstration.*
+
+- **Tebogo Molefe** — household representative · Village A · Kgotla 1. The person through whom the household is registered, and who can act on behalf of the family where authorised.
+- **Adult child 1 (Naledi Molefe)** — lives in Johannesburg. Has her own Makgotla account, is linked to the Molefe family record, and can act on the family's behalf to the extent her role permits.
+- **Adult child 2 (Kagiso Molefe)** — lives in Cape Town. Same as above.
+- **Grandchildren** — linked through their parent or guardian. Represented in the system, possibly without their own accounts until they are old enough, and managed through a guardian.
+
+The purpose of the worked example is to hold the system to a real standard: **can the Molefe family be managed digitally, end to end, from anywhere?**
+
+### 3.2 The requirements the example exposes
+
+A family must **not** simply be a collection of unrelated user accounts. The database must represent:
+
+- The **household** as a unit (address, village, kgotla, registration status).
+- **Family relationships** (parent, child, guardian, dependant) as distinct from accounts.
+- **Linked members** who have their own accounts but belong to the household.
+- **Dependants and minors**, represented by a guardian, who may not yet have accounts.
+- **Family/clan (Losika)** affiliation where the authority records it.
+- **Authorisation to act on behalf of the family** — a member of the family may be permitted to submit applications or make payments for the household; another linked member may not. This is a permission decision, not a family-tree decision.
+
+The system must support people who do not have an online account at all, and people whose family relationships need verification before they are accepted.
+
+---
+
+## 4. What the Molefe family must be able to do (worked scenarios)
+
+These scenarios are the acceptance tests for the community side of Makgotla. They are fictional and illustrative, but every capability in them is a requirement.
+
+### Scenario A — Family payments and contributions
+
+Tebogo's adult children live elsewhere but are linked to the Molefe family record and have their own accounts.
+
+They must be able to:
+
+1. Log into the community portal.
+2. Find their linked family or household.
+3. See which payments, levies or contributions are due, where applicable.
+4. Make an authorised payment or contribution online.
+5. Receive a payment confirmation.
+6. View their own and the family's payment history (as permitted).
+7. Download a receipt.
+8. Raise a query if a payment is wrong.
+
+The system must associate each payment with the correct **family, payer, obligation and organisational unit**.
+
+The employee or official responsible for that family's administration must be able to see the payment and reconcile it. **But not every person working at the kgotla should see every family's financial information.** For example:
+
+- A records clerk may see that a payment has been received.
+- A finance officer may see the amount, reference and reconciliation details.
+- A village administrator may see payment status for families in their assigned village.
+- A person from another village must not automatically see the Molefe family's financial details.
+
+Makgotla must distinguish between a **payment** (money received), a **payment obligation** (an amount due under a rule), and a **contribution** (a voluntary or category-specific payment). Not every authority collects the same fees. **The authority must configure its own payment categories, rules, fees, contributions and fines.** This includes fees and collections connected to burial and graveyard administration (see Section 8).
+
+### Scenario B — Registering a new family member
+
+Suppose Naledi has a child. She must not have to travel to the traditional authority to submit a document that can be submitted online.
+
+She must be able to:
+
+1. Log into Makgotla.
+2. Open her family record.
+3. Select an action such as **Register a new family member**.
+4. Complete the relevant form.
+5. Upload supporting documents.
+6. Submit the application.
+7. Receive a reference number.
+8. Track the application.
+9. Receive notifications if information is missing.
+10. Receive the final outcome.
+
+The system must create a **work item** for the relevant administrator. The administrator must be able to:
+
+- Open the submitted application.
+- View the applicant's information.
+- View and download uploaded documents.
+- Check whether required documents are present.
+- Mark documents accepted or rejected.
+- Request additional information.
+- Add internal notes.
+- Assign the application to another employee.
+- Approve or reject, if authorised.
+- Update the family register on approval.
+- Notify the applicant of the outcome.
+
+This is a **complete digital business process**, not an online form that sends an email.
+
+### Scenario C — The administrator's work queue
+
+The employee responsible for Village A starts work and opens Makgotla. Instead of a spreadsheet or paper files, they see their **work queue**:
+
+- New applications.
+- Applications awaiting documents.
+- Applications ready for review.
+- Items assigned to me.
+- Recent work, with statuses such as *New*, *Action needed*, *Pending*.
+
+*Illustrative interface and fictional records, not live application data.*
+
+The employee does not need to understand the permission architecture. They need to see their assigned work and have the tools to complete it.
+
+---
+
+## 5. Organisational structure must be configurable
+
+A traditional authority may have several villages, each with multiple makgotla. Other authorities organise themselves differently. Another type of organisation might have a board, executive management, departments and regional offices. **Makgotla must support all of these without developers rewriting the application.**
+
+The organisation must have a **structure builder**. An authorised administrator must be able to create, rename, reorganise, deactivate and manage:
+
+- Villages, wards and local units.
+- Makgotla, councils and governance bodies.
+- Committees and other decision-making bodies.
+- Departments and divisions.
+- Reporting relationships and parents/children in the hierarchy.
+- Titles and terminology (the same unit may be called a *Kgotla* in one authority and something else in another).
+
+**Nothing about the hierarchy may be hard-coded**: not the number of villages, not the number of makgotla, not the levels, not the titles, not the reporting lines.
+
+**Historical records must retain their original organisational context.** Renaming a village or moving a unit must not silently rewrite old applications, approvals or financial records. The system must keep the version of the structure that was true when the record was created.
+
+---
+
+## 6. People, employees, officials and appointments
+
+Makgotla must distinguish clearly between:
+
+- **Community members** — people the authority serves.
+- **Employees** — people who work for the authority (administrators, clerks, finance officers, etc.).
+- **Officials and office-bearers** — appointed or traditional positions (Dikgosana, council members, the Kgosi, etc.).
+- **Platform administrators** — people who administer the Makgotla platform itself, separately from any one authority.
+
+A person can be more than one of these. A person can hold more than one role. A person can hold a role in more than one place.
+
+The system must manage **people doing work**, not merely people belonging to a council. It must support:
+
+- Assignments and responsibilities.
+- Temporary and acting appointments.
+- Leave cover.
+- Multiple responsibilities for one person.
+- Expiry dates on appointments.
+- Changing scope when a person moves between villages or units.
+
+When an employee leaves and a replacement arrives, an administrator must be able to **revoke the old access and assign the new person the appropriate access** — without a developer.
+
+---
+
+## 7. Administration and access — roles, permissions and scope
+
+This is the core of the configurable system. The requirements are explicit.
+
+### 7.1 The distinction between the concepts
+
+- **Authentication** answers *"who are you?"* Logging in proves identity. It does not grant authority.
+- **Organisation membership** answers *"where do you belong?"*
+- **Roles** describe a person's *functional capacity* — for example *Council Secretary*, *Finance Officer*, *Records Clerk*, *Application Reviewer*. Roles are **created and managed by the authority**, not hard-coded by developers.
+- **Permissions** define the actual actions a person may perform — e.g. `meetings.view`, `meetings.create`, `minutes.approve`, `payments.confirm`. Permissions come from a **catalogue the platform maintains** (because a permission is only real if there is code that enforces it). The authority chooses **which permissions a role gets**.
+- **Scope** answers *"where can you do it?"* — whole authority, a specific governance body, a specific village or unit, a specific set of records, or records assigned to the person.
+- **Authorization** is the decision: identity + membership + roles + permissions + scope + validity + applicable policy → **allow or deny**.
+
+**Permission answers what you can do. Scope answers where you can do it.**
+
+### 7.2 A worked example
+
+An authority employs 15 people. The authority must be able to configure arrangements such as:
+
+| Employee | Responsibility | What they can do |
+|---|---|---|
+| Employee A | Village administrator | Manage assigned village records |
+| Employee B | Finance officer | Manage and reconcile payments |
+| Employee C | Records clerk | Capture and update records |
+| Employee D | Application reviewer | Review submitted applications |
+| Employee E | HR administrator | Manage employee records |
+| Employee F | Authority manager | Manage authorised operations |
+
+The organisation must be able to **change these arrangements at any time**, without a developer:
+
+- Revoke Employee C's access when they leave; assign Employee G.
+- Change Employee G's scope when they move from Village A to Village B.
+- Create a new position, e.g. *Community Liaison Officer*, and configure its access.
+- Change the document approval process.
+- Create a new role, give it permissions, assign it to a user, change its name, revoke it, archive it, or deactivate it.
+
+### 7.3 What must be configurable and what must be enforced
+
+The firm architectural boundary:
+
+| **Built into Makgotla (the platform)** | **Configured by each organisation (rows in tables)** |
+|---|---|
+| Authentication engine | Users and memberships |
+| Authorization engine (`can(user, permission, scope)`) | Roles and assignments |
+| The permission catalogue | Which permissions each role holds |
+| Database security (RLS, tenant isolation) | Organisational structures |
+| Workflow engine | Workflow definitions |
+| Document storage and access controls | Document requirements |
+| Notification engine | Notification templates and rules |
+| Payment processing infrastructure | Payment categories, fees, obligations and fines |
+| Audit engine | Operational approval procedures |
+| Reporting infrastructure | Report configurations and access |
+
+The platform supplies the machinery. Each organisation configures how it operates.
+
+**Organisation administrators can configure roles, permissions and workflow within the capabilities Makgotla supports. They cannot disable server-side authorization, database isolation, financial integrity controls or audit controls.**
+
+### 7.4 What "not hard-coded" means in practice
+
+- There must be **no role names in the code**. The two hard-coded role codes in the current foundation are scaffolding to be replaced by database-driven roles.
+- There must be **no fixed navigation or module lists in the code**. What a user sees is derived from the permissions they hold.
+- There must be **no fixed hierarchy**. The council's structure is rows in tables it edits.
+- The only fixed enforcement is the `can()` function and the RLS policies. Those are the platform's guarantee and must not be editable by an organisation, because if they were, an organisation could disable its own tenant isolation.
+
+This is the same pattern used by SAP (roles and authorization profiles as data; authorization check in code), Oracle Fusion (job roles + data access as data), Microsoft Dynamics (security roles and permissions as data), and Odoo (groups, access control lists and record rules as data). It is the industry standard for enterprise role-based access, and it is what Makgotla adopts.
+
+---
+
+## 8. Burial, graveyard and Mabitla administration — including Diphiri
+
+Burial and graveyard administration is a core service and must be treated with the same operational depth as any other module. It is **not** renamed or replaced. It is extended.
+
+### 8.1 The functions
+
+- Burial applications and approvals.
+- Graveyard and **Mabitla** records.
+- Grave allocation, stand numbers and grave records.
+- Burial records and the family/community history connected to them.
+- Diphiri administration (see below).
+- Fees, fines and money collection connected to burial and graveyard work.
+
+### 8.2 Diphiri
+
+**Diphiri** are people from the community who dig graves and perform related work for the authority. They are part of the operational reality of burial administration and must be represented in the system.
+
+The Diphiri module must support:
+
+- A **register of Diphiri** — who they are, their contact details, status, and the area or graveyard they work with.
+- **Assignment of Diphiri to burial work** — which Diphiri are assigned to which burial or graveyard task.
+- **Fees and payments to Diphiri** — what they are paid, for what, and when.
+- **Diphiri's own fees and contributions** — where applicable, what a Diphiri owes or contributes.
+- **Configurable by the authority.** The authority must be able to define its own fee structures, contribution categories, rates, payment rules and collection rules. Nothing about Diphiri fees is hard-coded.
+
+### 8.3 Fines, fees and money collection — dynamic
+
+The authority must be able to configure its own financial categories and rules for burial and graveyard administration, including:
+
+- Burial fees.
+- Graveyard and Mabitla fees.
+- Diphiri fees and Diphiri contributions.
+- Fines and penalties (for example, for late registration, unauthorised burial, or other violations the authority defines).
+- Any other fee, levy, contribution or collection category the authority needs.
+
+Each category must have configurable amount, who pays, when it is due, what it applies to, and how it is collected, reconciled and receipted. **The categories and amounts are rows in tables the authority edits, not fixed in code.**
+
+### 8.4 A map of the graveyard — location and stand numbers
+
+The system must be able to **show a graveyard and its location**, and the **stand numbers** within it, in a way that a community member and an official can both use.
+
+At minimum, this must allow:
+
+- Recording the graveyard's location.
+- Recording each grave or stand number within it.
+- Linking a grave or stand to a burial record and to the family.
+- Displaying the location on a map.
+- Searching by stand number to find a grave.
+
+The precise implementation (an interactive map, a schematic layout with stand numbers, or both) will be designed when the module is built, but the **requirement is that the graveyard and its stand numbers are visible and searchable, with location, in the system.** The authority must be able to configure its own graveyards and their layouts.
+
+---
+
+## 9. Meetings, gatherings and events
+
+Meetings, gatherings and events are part of the operational life of a traditional authority, and they must be managed in the system, not only in the governance module.
+
+The system must support:
+
+- **Scheduling meetings, gatherings and events** — date, time, venue, purpose, organiser.
+- **Attendance** — who attended, who was absent, who was represented.
+- **Agendas** — what will be discussed.
+- **Minutes** — what was decided, and by whom.
+- **Resolutions** — formal decisions and their status.
+- **Notifications and invitations** — telling the right people, in the right way, with the right permissions.
+- **Follow-up actions and tasks** — what must happen after a meeting.
+- **Documents** attached to the meeting (agendas, minutes, resolutions).
+
+These must be available to the community where the authority chooses to publish them (for example, public notices of a gathering), and restricted to officials where confidentiality requires it.
+
+---
+
+## 10. Communication — newsletters, notices, and community and lekgotla chat
+
+Communication is a first-class part of Makgotla, not an afterthought.
+
+### 10.1 Newsletters and notices
+
+The authority must be able to publish:
+
+- **Newsletters** — periodic communications to the community.
+- **Notices and announcements** — time-limited or urgent communications.
+- **Targeted communications** — to a village, a kgotla, a role, a set of families, or the whole authority.
+- **Messages from the authority's leadership** where appropriate.
+
+Published content must be viewable by the right audience and, where the authority chooses, publicly.
+
+### 10.2 Community and lekgotla chat
+
+The system must allow **community and lekgotla communication** in a way that is safe and governed:
+
+- **Lekgotla communication** — a space where the lekgotla can communicate with its members or its officials.
+- **Community communication** — a space where the authority can communicate with the community, and, where the authority permits, the community can communicate back.
+- **Permissions** — who may post, who may reply, who may moderate, who may read.
+- **Governance** — the authority can configure whether a space is open, restricted, read-only or moderated.
+- **Retention and audit** — messages are retained and attributable where required.
+
+Chat must not be a free-for-all that bypasses the authority's governance. It must be configurable, moderated and auditable.
+
+---
+
+## 11. Operational modules — the full business scope
+
+Makgotla is organised around these functional modules. They are business capabilities, not necessarily 15 separate applications or independent databases. They share the same foundations.
+
+| Module | Main responsibility |
+|---|---|
+| **Organisation management** | Authorities, governance structures, villages, Kgotlas and local units, configurable hierarchy and terminology |
+| **People management** | Community members, employees, officials, membership and verification |
+| **Family management** | Losika, clans, households, family relationships, dependants, guardians and linked members |
+| **Community services** | Certificates, proof of residence, complaints and service requests |
+| **Land administration** | Land applications, PTOs and permissions |
+| **Livestock administration** | Livestock registers, grazing permits and related records |
+| **Initiation administration** | Applications, administration and restricted records |
+| **Burial administration** | Burial applications, graveyard and Mabitla records, Diphiri, stand numbers and grave location mapping |
+| **Lekgotla case management** | Disputes, submissions, case records and outcomes |
+| **Finance** | Levies, tariffs, fees, fines, contributions, payments, statements and reconciliation |
+| **Governance management** | Councils, Dikgosana, office-bearers, meetings, gatherings, events, resolutions and minutes |
+| **Communication** | Notices, newsletters, announcements, community and lekgotla chat, messaging |
+| **Workforce management** | Employees, appointments, assignments, responsibilities and access |
+| **Workflow management** | Reviews, approvals, escalations and notifications |
+| **Document management** | Uploads, verification, retention and official documents |
+| **Reporting and oversight** | Operational dashboards, reports and audit history |
+
+---
+
+## 12. Applications, documents and workflows
+
+### 12.1 Applications and forms
+
+The authority must be able to define its own application types and forms: which applications it accepts, what fields they contain, what documents are required, who reviews them and who approves them. Applications must be linked to the correct person, family, household, authority and organisational unit.
+
+### 12.2 Documents
+
+Documents must be uploaded, classified, reviewed, requested, retained and (where the authority chooses) issued as official documents. Document requirements are configurable by the authority. Document access is governed by permissions and by the sensitivity of the document (see Section 13).
+
+### 12.3 Workflows
+
+One authority may require a different approval process from another. The workflow engine must allow authorised administrators to configure:
+
+- Application stages.
+- Required forms and fields.
+- Required supporting documents.
+- Responsible departments or units.
+- Reviewers and approvers.
+- Approval levels.
+- Rejection reasons.
+- Resubmission requirements.
+- Notification rules.
+- Deadlines and escalation rules.
+
+**Administrators can configure supported workflow rules, but they cannot configure away essential security, financial integrity or audit controls.**
+
+### 12.4 The Proof of Residence example — the first complete workflow
+
+Proof of Residence is used as the first complete operational workflow because it exercises almost every foundational capability.
+
+1. Community member logs in, selects the service, completes the application and uploads supporting documents.
+2. The system links the application to the member, household, authority and relevant organisational unit.
+3. A case is created, required information is checked and the case is routed to the responsible official.
+4. The official reviews the information, verifies documents and requests corrections if necessary.
+5. The application is routed to the appropriate approver according to the authority's configured rules.
+6. The authorised official issues the certificate.
+7. The community member receives notification and retrieves the certificate from their account.
+8. The application, decisions, document history, timestamps and responsible users are retained in audit.
+
+Once this works properly, the same framework is reused for land applications, livestock permits, burial applications and other services, adding only the domain-specific data and rules each requires.
+
+---
+
+## 13. Security, privacy and sensitivity
+
+Security is designed in from the beginning, not added at the end.
+
+### 13.1 Layers of enforcement
+
+| Layer | Responsibility |
+|---|---|
+| Supabase Auth | Verify identity and manage sessions |
+| Next.js server | Check access before serving protected pages and performing actions |
+| Authorization service (`can()`) | Evaluate roles, permissions, scope and policies |
+| Supabase RLS | Restrict database operations and tenant data |
+| Audit system | Record important security and administrative events |
+
+**Hiding a button is not authorization.** The server must independently enforce every decision. A user could attempt to bypass the interface by calling an API directly, manipulating URLs or submitting their own requests. The platform must never rely on the user interface alone.
+
+### 13.2 Tenant isolation
+
+Data belonging to one traditional authority must never be accessible to another authority except through explicit, carefully designed, audited platform permission. Tenant isolation is enforced in the database (RLS) and on the server, not only in the interface.
+
+### 13.3 Sensitive information
+
+Initiation records, family documents, land records, disputes, financial information, burial records and Diphiri records can contain highly sensitive personal information. Access, retention and disclosure rules for these must be designed into the modules from the beginning, not added after launch.
+
+### 13.4 POPIA and data protection
+
+Makgotla must follow POPIA-aligned data protection practices, including:
+
+- Lawful collection and use of personal information.
+- Purpose limitation and minimal collection.
+- Secure storage and access.
+- Retention and deletion rules.
+- Data subject rights, where applicable.
+- Appropriate handling of minors and dependants.
+
+### 13.5 Audit
+
+Important events must be recorded and attributable, including at least:
+
+- Role creation, modification and revocation.
+- Permission assignment and revocation.
+- User appointment and removal.
+- Changes to organisational structures.
+- Access to sensitive records.
+- Approval and rejection decisions.
+- Platform support access.
+- Failed or denied access attempts where appropriate.
+
+---
+
+## 14. Platform administration versus organisation administration
+
+These are two distinct administrative environments and must remain separate.
+
+**Makgotla Platform Administration** controls the platform itself:
+
+- Manage organisations and subscriptions.
+- Manage platform accounts.
+- Configure platform-wide settings.
+- Manage platform security.
+- Provide authorised technical support.
+
+**Organisation Administration** controls an individual authority:
+
+- Manage its organisational structure.
+- Create its own roles.
+- Configure its own permissions within the catalogue.
+- Manage its users and appointments.
+- Manage its own governance processes.
+
+**A platform administrator must not automatically have unrestricted access to every organisation's confidential records.**
+
+- `authorities.manage` allows authorised platform administration of organisation records and configuration. **It must not automatically grant access to all governance records or personal information.**
+- `cross_authority_support` must be a **separate, explicitly authorised, time-limited and audited capability**, with scope and audit controls. It should not be a permanent blanket access.
+- The platform superadministrator also needs a distinct administrative model. An ordinary platform administrator must not be treated as a superadministrator.
+
+The permission model that separates these capabilities is proposed in Section 15.
+
+---
+
+## 15. The permission catalogue (proposed)
+
+The permission **catalogue** is the vocabulary of things the platform can enforce. It is maintained centrally (because a permission is only real if there is code that enforces it). Each authority composes roles from this catalogue.
+
+The following are **proposed permission codes**, not yet existing database permissions. They will be refined as modules are built.
+
+| Permission | Intended access |
+|---|---|
+| `authorities.manage` | Create and configure authority accounts and settings |
+| `cross_authority_support` | Approved support access across authorities, with scope and audit controls |
+| `governance_records.read` | Read authorised governance records |
+| `community_records.read` | Read authorised community records |
+| `personal_information.read` | Access protected personal information |
+| `audit_events.read` | View authorised audit history |
+| *(module-specific permissions will be added as modules are built, e.g. `meetings.view`, `meetings.create`, `minutes.approve`, `payments.confirm`, `burial.manage`, `diphiri.manage`, `graveyard.map.view`)* | |
+
+**Recommendation reaffirmed: `authorities.manage` must not automatically grant access to all governance records or personal information. Platform administration and cross-authority data access are separate capabilities.**
+
+---
+
+## 16. The architecture
+
+Makgotla is organised around six foundations. The two working environments (community portal and administration portal) sit on top of them.
+
+1. **Organisation engine** — organisations, structures, units, people, families, households and relationships.
+2. **Administration and access engine** — employees, users, roles, permissions, appointments and scopes.
+3. **Operational records engine** — applications, documents, registers, payments, meetings, burial, land, livestock, initiation and other business records.
+4. **Workflow engine** — tasks, assignments, reviews, approvals, rejections, resubmissions and escalation.
+5. **Communication engine** — notifications, messages, announcements, newsletters, community and lekgotla chat, reminders and applicant correspondence.
+6. **Reporting and audit engine** — operational dashboards, reports, financial reconciliation, historical records and accountability.
+
+This also gives Makgotla a path to expand beyond traditional authorities. The underlying platform can support other organisations by configuring their structures, processes and terminology rather than rebuilding the software.
+
+---
+
+## 17. The technology stack
+
+The stack is suitable and does not need to change to pursue this architecture.
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16.5.0, React 19.3.1 |
+| Language | TypeScript |
+| Styling | Tailwind CSS 4.3.3 |
+| Application architecture | Next.js App Router |
+| Database | PostgreSQL 17 (Supabase) |
+| Authentication | Supabase Auth, server-side sessions |
+| Database security | Row Level Security, tenant isolation |
+| File storage | Private Supabase Storage |
+| Deployment | Vercel or suitable cloud infrastructure |
+
+Some integrations (SMS, payment providers) will be introduced when those modules are built.
+
+---
+
+## 18. The acceptance test
+
+Before Makgotla can be called a real operational system, it must demonstrate this complete scenario — using the **fictional Molefe family** in the **fictional demonstration authority**.
+
+- The Molefe family can be managed digitally from beginning to end.
+- The family is registered under the correct authority, village and local structure.
+- The adult children can access their own accounts and their authorised family information remotely.
+- They can submit family applications and supporting documents.
+- They can make permitted family payments and contributions, and receive receipts.
+- Burial, graveyard and Diphiri matters can be administered, with stand numbers and location visible.
+- The correct employees receive those applications and payment records.
+- Employees can review, capture, update, approve, reject and request missing information according to their access.
+- The family receives notifications and can track progress.
+- Approved changes update the correct official records.
+- All important actions are recorded and attributable.
+- Other villages and organisations cannot access records they are not authorised to see.
+- The authority can change its structures, employees, roles, permissions and workflows without requiring us to rewrite the application.
+- The authority can publish notices and newsletters, and its community and lekgotla can communicate through the system where the authority allows it.
+- The system's terminology, examples and demo data are Tswana, not foreign. The demonstration authority and its families are clearly labelled fictional and are not presented as endorsed by any real authority.
+
+If this cannot be demonstrated, Makgotla has not yet delivered the system it set out to build.
+
+---
+
+## 19. What the current code is, relative to this document
+
+This section exists so that the reference document is honest about progress. It must be updated as the project advances.
+
+**Built and working (foundation):**
+
+- Supabase Auth integration, server-side session handling and session refresh.
+- Community sign-in, registration, password reset.
+- Separate official sign-in, with server-side role verification.
+- Tenant isolation with RLS, tested.
+- An official dashboard shell with the verified official's authority and governance unit details.
+- Audit events table exists and is the seed of the audit engine.
+
+**Hard-coded today and must be replaced by database-driven configuration:**
+
+- Two role codes (`authority_admin`, `governance_official`) recognised in the authorisation helper.
+- Fixed navigation and module lists in the dashboard.
+- Fixed assumption that authority administrators have no unit and governance officials do.
+
+**Not yet built, and required by this document:**
+
+- The permission catalogue and role tables.
+- `can(user, permission, scope)` enforcement used everywhere.
+- The admin screens for roles, permissions and assignments.
+- People, families, households, Losika and relationships.
+- Applications, cases, documents, workflows.
+- Payments, fees, fines, contributions and reconciliation.
+- Burial, graveyard, Mabitla, Diphiri and grave/stand mapping.
+- Meetings, gatherings, events and attendance.
+- Newsletters, notices, announcements and community/lekgotla chat.
+- Land, livestock and initiation modules.
+- Lekgotla case management.
+- Reporting and audit screens.
+- The community home and mobile-app experience that shows a family its record, applications, payments and notifications.
+- The configurable structure builder.
+
+---
+
+## 20. How we work
+
+This document is the spec. It does not shrink.
+
+- Every build step is checked against this document and states which sections it implements and which it defers, with reasons.
+- Nothing is removed without agreement. Deferred items are marked deferred, not deleted.
+- Features do not disappear because a later conversation focuses on something else.
+- Where a requirement depends on a fact we do not yet have (such as the current database schema), we confirm the fact before building on it, rather than guessing.
+- Demonstration data is fictional, Tswana, and clearly labelled. It does not imply endorsement by any real authority.
+- The product is judged by the acceptance test in Section 18, not by how attractive the pages are.
+
+---
+
+*End of reference document, version 1.0.*
