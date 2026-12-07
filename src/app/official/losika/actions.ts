@@ -43,7 +43,6 @@ export async function createLosikaGroup(formData: FormData) {
     group_code: groupCode || null,
     description: description || null,
     group_status: "active",
-    created_by: access.user.id,
   });
 
   if (error) {
