@@ -83,6 +83,7 @@ export default async function LosikaManagementPage({ searchParams }: { searchPar
           <div className="flex flex-wrap gap-2">
             <Link href="/official/family" className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-forest-900">Family relationships</Link>
             <Link href="/official/households" className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-forest-900">Households</Link>
+            <Link href="/official/losika/governance" className="rounded-lg border border-forest-300 bg-forest-50 px-3 py-2 text-xs font-semibold text-forest-900">Governance and lineage</Link>
           </div>
         </div>
       </header>
