@@ -138,22 +138,29 @@ export default async function RegisterPage({
               className="mt-8 space-y-5"
             >
               <div>
-                <label
-                  htmlFor="fullName"
-                  className="block text-sm font-medium text-forest-950"
-                >
-                  Full name
-                </label>
-                <input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  autoComplete="name"
-                  minLength={2}
-                  maxLength={160}
-                  required
-                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20"
-                />
+                <label htmlFor="legalFirstName" className="block text-sm font-medium text-forest-950">Legal first name *</label>
+                <input id="legalFirstName" name="legalFirstName" required maxLength={100} autoComplete="given-name"
+                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
+              </div>
+              <div>
+                <label htmlFor="legalMiddleNames" className="block text-sm font-medium text-forest-950">Middle names</label>
+                <input id="legalMiddleNames" name="legalMiddleNames" maxLength={200} autoComplete="additional-name"
+                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
+              </div>
+              <div>
+                <label htmlFor="legalSurname" className="block text-sm font-medium text-forest-950">Legal surname *</label>
+                <input id="legalSurname" name="legalSurname" required maxLength={100} autoComplete="family-name"
+                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
+              </div>
+              <div>
+                <label htmlFor="preferredName" className="block text-sm font-medium text-forest-950">Preferred name</label>
+                <input id="preferredName" name="preferredName" maxLength={100}
+                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
+              </div>
+              <div>
+                <label htmlFor="dateOfBirth" className="block text-sm font-medium text-forest-950">Date of birth</label>
+                <input id="dateOfBirth" name="dateOfBirth" type="date"
+                  className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-forest-700 focus:ring-2 focus:ring-forest-700/20" />
               </div>
 
               <div>
