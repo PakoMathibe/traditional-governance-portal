@@ -180,7 +180,7 @@ export async function recordLandOccupancy(formData: FormData) {
   const supabase = await createClient();
   const { data: allocation, error: allocationError } = await supabase.schema("makgotla")
     .from("land_allocations")
-    .select("id,authority_id,parcel_id,person_id,household_id,allocation_status")
+    .select("id,authority_id,parcel_id,person_id,household_id,current_holder_person_id,current_household_id,allocation_status")
     .eq("id",allocationId).eq("authority_id",access.membership.authority_id).maybeSingle();
   if (allocationError || !allocation || !["active","disputed"].includes(allocation.allocation_status)) fail("allocation-not-active");
   const { error } = await supabase.schema("makgotla").from("land_occupancies").insert({
