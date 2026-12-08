@@ -375,3 +375,21 @@ export async function updateLandChangeRequest(formData:FormData){
  if(error||!data){console.error("Land change decision failed",error?.code);fail("change-decision-failed");}
  redirect("/official/land?status=change-updated");
 }
+
+
+export async function reviewLandChangeDocument(formData:FormData){
+ const access=await requireAdmin();
+ const documentId=field(formData,"documentId",64);
+ const reviewStatus=field(formData,"reviewStatus",16);
+ const reviewNote=field(formData,"publicReviewNote",2000);
+ if(!uuid.test(documentId)||!["accepted","rejected"].includes(reviewStatus)||
+  (reviewStatus==="rejected"&&reviewNote.length<2))fail("change-document-review-invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_change_request_documents")
+  .update({review_status:reviewStatus,public_review_note:reviewNote||null})
+  .eq("id",documentId).eq("authority_id",access.membership.authority_id)
+  .eq("upload_status","available").eq("review_status","pending_review")
+  .select("id").maybeSingle();
+ if(error||!data){console.error("Land change document review failed",error?.code);fail("change-document-review-failed");}
+ redirect("/official/land?status=change-document-reviewed");
+}
