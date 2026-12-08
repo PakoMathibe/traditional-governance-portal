@@ -72,7 +72,7 @@ export async function createLandApplication(formData: FormData) {
   const notes = field(formData, "applicantNotes", 4000);
   const evidenceDescription = field(formData, "evidenceDescription", 1000);
   const evidenceReference = field(formData, "evidenceReference", 500);
-  const allowedTypes = ["new_allocation","transfer","regularisation","renewal","change_of_use"];
+  const allowedTypes = ["new_allocation","regularisation","renewal","change_of_use"];
   if (!uuid.test(personId) || (householdId && !uuid.test(householdId)) ||
       (parcelId && !uuid.test(parcelId)) || !allowedTypes.includes(applicationType) ||
       proposedUse.length < 2) fail("invalid");
