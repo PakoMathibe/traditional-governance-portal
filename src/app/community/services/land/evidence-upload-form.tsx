@@ -10,7 +10,7 @@ const allowedMime=new Set(["application/pdf","image/jpeg","image/png"]);
 
 export function EvidenceUploadForm({applicationId,requestOptions}:{applicationId:string;requestOptions:{id:string;label:string}[]}){
  const router=useRouter();
- const formRef=useRef<HTMLFormElement>(null);
+ const formRef=useRef<HTMLFormElement | null>(null);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
