@@ -148,9 +148,10 @@ export async function allocateLandApplication(formData: FormData) {
   const supabase = await createClient();
   const { data: application, error: applicationError } = await supabase.schema("makgotla")
     .from("land_applications")
-    .select("id,applicant_person_id,household_id,requested_parcel_id,status")
+    .select("id,applicant_person_id,household_id,requested_parcel_id,application_type,status")
     .eq("id",applicationId).eq("authority_id",access.membership.authority_id).maybeSingle();
   if (applicationError || !application || application.status !== "approved") fail("application-not-approved");
+  if (!["new_allocation","regularisation"].includes(application.application_type)) fail("specialised-workflow-required");
   const selectedParcel = application.requested_parcel_id ?? parcelId;
   if (application.requested_parcel_id && application.requested_parcel_id !== parcelId) fail("parcel-does-not-match");
   const { error } = await supabase.schema("makgotla").from("land_allocations").insert({
