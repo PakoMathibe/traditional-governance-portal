@@ -103,7 +103,6 @@ export async function createLandApplication(formData: FormData) {
 async function updateApplication(formData: FormData, status: "under_review"|"approved"|"rejected") {
   const access = await requireAdmin();
   const id = field(formData,"applicationId",64);
-  const reviewNotes = field(formData,"reviewNotes",4000);
   const rejectionReason = field(formData,"rejectionReason",2000);
   if (!uuid.test(id) || (status === "rejected" && rejectionReason.length < 2)) fail("invalid");
   const supabase = await createClient();
@@ -111,7 +110,6 @@ async function updateApplication(formData: FormData, status: "under_review"|"app
   const { data, error } = await supabase.schema("makgotla").from("land_applications")
     .update({
       status,
-      review_notes: reviewNotes || null,
       rejection_reason: status === "rejected" ? rejectionReason : null,
       reviewed_by: access.user.id,
       reviewed_at: new Date().toISOString(),
@@ -256,4 +254,24 @@ export async function updateLandCase(formData: FormData) {
     fail("case-update-failed");
   }
   redirect("/official/land?status=case-updated");
+}
+
+export async function addLandApplicationInternalNote(formData: FormData) {
+  const access = await requireAdmin();
+  const applicationId = field(formData,"applicationId",64);
+  const note = field(formData,"note",4000);
+  if (!uuid.test(applicationId) || note.length < 2) fail("invalid");
+  const supabase = await createClient();
+  const { data: application, error: applicationError } = await supabase.schema("makgotla")
+    .from("land_applications").select("id")
+    .eq("id",applicationId).eq("authority_id",access.membership.authority_id).maybeSingle();
+  if (applicationError || !application) fail("invalid");
+  const { error } = await supabase.schema("makgotla").from("land_application_internal_notes").insert({
+    authority_id:access.membership.authority_id,
+    application_id:applicationId,
+    note,
+    created_by:access.user.id,
+  });
+  if (error) { console.error("Land internal note creation failed",error.code); fail("note-save-failed"); }
+  redirect("/official/land?status=note-saved");
 }
