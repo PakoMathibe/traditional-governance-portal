@@ -323,3 +323,55 @@ export async function reviewLandApplicationDocument(formData:FormData){
  if(error||!data){console.error("Land document review failed",error?.code);fail("document-review-failed");}
  redirect("/official/land?status=document-reviewed");
 }
+
+
+export async function createLandChangeRequest(formData:FormData){
+ const access=await requireAdmin();
+ const allocationId=field(formData,"allocationId",64);
+ const changeType=field(formData,"changeType",32);
+ const applicantPersonId=field(formData,"applicantPersonId",64);
+ const proposedPersonId=field(formData,"proposedPersonId",64);
+ const proposedHouseholdId=field(formData,"proposedHouseholdId",64);
+ const relationship=field(formData,"relationshipToCurrentHolder",160);
+ const claimBasis=field(formData,"claimBasis",1000);
+ const evidence=field(formData,"evidenceSummary",2000);
+ const notes=field(formData,"applicantNotes",4000);
+ const effectiveDate=field(formData,"requestedEffectiveDate",10);
+ if(!uuid.test(allocationId)||!uuid.test(applicantPersonId)||!uuid.test(proposedPersonId)||
+  (proposedHouseholdId&&!uuid.test(proposedHouseholdId))||
+  !["transfer","succession","occupancy_change"].includes(changeType)||
+  applicantPersonId===proposedPersonId||!dateValue(effectiveDate))fail("change-invalid");
+ const supabase=await createClient();
+ const {data:allocation,error:allocationError}=await supabase.schema("makgotla").from("land_allocations")
+  .select("id,current_holder_person_id,allocation_status").eq("id",allocationId)
+  .eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(allocationError||!allocation||!["active","disputed"].includes(allocation.allocation_status))fail("change-allocation-invalid");
+ if(![allocation.current_holder_person_id,proposedPersonId].includes(applicantPersonId))fail("change-applicant-invalid");
+ const {error}=await supabase.schema("makgotla").from("land_change_requests").insert({
+  authority_id:access.membership.authority_id,allocation_id:allocation.id,change_type:changeType,
+  applicant_person_id:applicantPersonId,current_holder_person_id:allocation.current_holder_person_id,
+  proposed_person_id:proposedPersonId,proposed_household_id:proposedHouseholdId||null,
+  relationship_to_current_holder:relationship||null,claim_basis:claimBasis||null,
+  evidence_summary:evidence||null,applicant_notes:notes||null,
+  requested_effective_date:effectiveDate||null,submitted_by:access.user.id
+ });
+ if(error){console.error("Land change request creation failed",error.code);fail("change-create-failed");}
+ redirect("/official/land?status=change-created");
+}
+
+export async function updateLandChangeRequest(formData:FormData){
+ const access=await requireAdmin();
+ const requestId=field(formData,"changeRequestId",64);
+ const status=field(formData,"requestStatus",32);
+ const decisionNote=field(formData,"decisionNote",4000);
+ if(!uuid.test(requestId)||!["under_review","approved","rejected","awaiting_information"].includes(status)||
+  (status==="rejected"&&decisionNote.length<2))fail("change-invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_change_requests")
+  .update({request_status:status,decision_note:decisionNote||null})
+  .eq("id",requestId).eq("authority_id",access.membership.authority_id)
+  .in("request_status",["submitted","under_review","information_submitted"])
+  .select("id").maybeSingle();
+ if(error||!data){console.error("Land change decision failed",error?.code);fail("change-decision-failed");}
+ redirect("/official/land?status=change-updated");
+}
