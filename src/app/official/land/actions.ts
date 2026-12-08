@@ -199,10 +199,6 @@ export async function recordLandOccupancy(formData: FormData) {
     console.error("Land occupancy record failed",error.code);
     fail(error.code === "23505" ? "occupancy-exists" : "occupancy-failed");
   }
-  const { error: parcelError } = await supabase.schema("makgotla").from("land_parcels")
-    .update({parcel_status:"occupied"})
-    .eq("id",allocation.parcel_id).eq("authority_id",access.membership.authority_id);
-  if (parcelError) console.error("Land parcel occupancy status update failed",parcelError.code);
   redirect("/official/land?status=occupancy-recorded");
 }
 
