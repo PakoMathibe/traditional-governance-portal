@@ -289,7 +289,7 @@ export async function requestLandApplicationInformation(formData:FormData){
  if(applicationError||!application||!["submitted","under_review","awaiting_information","information_submitted"].includes(application.status))fail("request-not-allowed");
  const {error}=await supabase.schema("makgotla").from("land_application_information_requests").insert({
   authority_id:access.membership.authority_id,application_id:applicationId,
-  request_text,due_date:dueDate||null,requested_by:access.user.id
+  request_text:requestText,due_date:dueDate||null,requested_by:access.user.id
  });
  if(error){console.error("Land information request creation failed",error.code);fail("request-create-failed");}
  redirect("/official/land?status=information-requested");
