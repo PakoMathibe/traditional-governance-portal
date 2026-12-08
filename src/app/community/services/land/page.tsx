@@ -13,7 +13,7 @@ type Event={id:number;application_id:string;event_type:string;to_status:string;p
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-800";
 const label="mb-1.5 block text-sm font-medium text-stone-700";
 const button="rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800";
-const pill=(s:string)=>"inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize "+(s==="allocated"||s==="approved"?"bg-emerald-50 text-emerald-800":s==="rejected"?"bg-red-50 text-red-800":"bg-stone-100 text-stone-700");
+const pill=(s:string)=>"inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize "+(s==="allocated"||s==="approved"||s==="accepted"?"bg-emerald-50 text-emerald-800":s==="rejected"?"bg-red-50 text-red-800":s==="awaiting_information"?"bg-amber-50 text-amber-900":"bg-stone-100 text-stone-700");
 const messages:Record<string,string>={
  "document-uploaded":"Your supporting document was uploaded securely.","response-submitted":"Your response has been sent to the authority.","invalid-document":"Choose a PDF, JPG or PNG file up to 10 MB.","document-save-failed":"The document record could not be created.","document-upload-failed":"The file upload failed. Please try again.","document-processing-failed":"The file was uploaded but its record could not be finalised. Contact the authority.","request-not-open":"That information request is no longer open.","application-not-found":"The application could not be found.","response-failed":"Your response could not be submitted. Refresh and try again.",
  submitted:"Your land application has been submitted. Keep the reference for your records.",
@@ -59,7 +59,6 @@ export default async function CommunityLandPage({searchParams}:{searchParams:Pro
  }
  const appIds=applications.map(a=>a.id);
  if(appIds.length){const {data,error}=await supabase.schema("makgotla").from("land_application_events").select("id,application_id,event_type,to_status,public_note,occurred_at").in("application_id",appIds).order("occurred_at",{ascending:false}).limit(2000);events=(data??[]) as Event[];loadError=loadError||Boolean(error);}
- const appIds=applications.map(a=>a.id);
  if(appIds.length){
   const [rr,dr]=await Promise.all([
    supabase.schema("makgotla").from("land_application_information_requests").select("id,application_id,request_text,due_date,request_status,requested_at,response_text,responded_at").in("application_id",appIds).order("requested_at",{ascending:false}),
