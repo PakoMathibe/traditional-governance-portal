@@ -67,6 +67,13 @@ export async function uploadLandApplicationDocument(formData:FormData){
  const entry=formData.get("document");
  if(!uuid.test(applicationId)||(requestId&&!uuid.test(requestId))||!allowedCategories.has(category))fail("invalid");
  if(!(entry instanceof File)||entry.size<1||entry.size>10*1024*1024||!allowedMime.has(entry.type))fail("invalid-document");
+ const signature=new Uint8Array(await entry.slice(0,8).arrayBuffer());
+ const validSignature=entry.type==="application/pdf"
+  ? signature[0]===0x25&&signature[1]===0x50&&signature[2]===0x44&&signature[3]===0x46&&signature[4]===0x2d
+  : entry.type==="image/png"
+   ? signature[0]===0x89&&signature[1]===0x50&&signature[2]===0x4e&&signature[3]===0x47&&signature[4]===0x0d&&signature[5]===0x0a&&signature[6]===0x1a&&signature[7]===0x0a
+   : signature[0]===0xff&&signature[1]===0xd8&&signature[2]===0xff;
+ if(!validSignature)fail("invalid-document");
  const {data:application,error:applicationError}=await supabase.schema("makgotla").from("land_applications")
   .select("id,authority_id,applicant_person_id").eq("id",applicationId).maybeSingle();
  if(applicationError||!application)fail("application-not-found");
