@@ -77,3 +77,60 @@ export async function respondToLandInformationRequest(formData:FormData){
  if(error){console.error("Land information response failed",error.code);fail("response-failed");}
  redirect("/community/services/land?status=response-submitted");
 }
+
+
+export async function submitLandChangeRequest(formData:FormData){
+ const supabase=await createClient();
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user)redirect("/login");
+ const personId=value(formData,"personId",64);
+ const allocationNumber=value(formData,"allocationNumber",40).toUpperCase();
+ const proposedPersonNumber=value(formData,"proposedPersonNumber",40).toUpperCase();
+ const changeType=value(formData,"changeType",32);
+ const relationship=value(formData,"relationshipToCurrentHolder",160);
+ const claimBasis=value(formData,"claimBasis",1000);
+ const evidenceSummary=value(formData,"evidenceSummary",2000);
+ const notes=value(formData,"applicantNotes",4000);
+ const requestedDate=value(formData,"requestedEffectiveDate",10);
+ if(!uuid.test(personId)||allocationNumber.length<3||proposedPersonNumber.length<2||
+  !["transfer","succession","occupancy_change"].includes(changeType)||claimBasis.length<2||
+  evidenceSummary.length<2||(requestedDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)))fail("change-invalid");
+ const {data:link,error:linkError}=await supabase.schema("makgotla").from("person_account_links")
+  .select("authority_id,person_id").eq("user_id",user.id).eq("person_id",personId)
+  .eq("link_type","self").eq("verification_status","verified").maybeSingle();
+ if(linkError||!link)fail("identity-not-verified");
+ const [{data:allocationRows,error:allocationError},{data:personRows,error:personError}]=await Promise.all([
+  supabase.schema("makgotla").rpc("lookup_land_change_allocation",{p_authority_id:link.authority_id,p_applicant_person_id:personId,p_allocation_number:allocationNumber}),
+  supabase.schema("makgotla").rpc("lookup_land_change_person",{p_authority_id:link.authority_id,p_applicant_person_id:personId,p_person_number:proposedPersonNumber})
+ ]);
+ const allocation=Array.isArray(allocationRows)?allocationRows[0]:allocationRows;
+ const proposed=Array.isArray(personRows)?personRows[0]:personRows;
+ if(allocationError||!allocation)fail("change-allocation-invalid");
+ if(personError||!proposed||proposed.person_id===allocation.current_holder_person_id)fail("change-proposed-person-invalid");
+ const {error}=await supabase.schema("makgotla").from("land_change_requests").insert({
+  authority_id:link.authority_id,allocation_id:allocation.allocation_id,change_type:changeType,
+  applicant_person_id:personId,current_holder_person_id:allocation.current_holder_person_id,
+  proposed_person_id:proposed.person_id,proposed_person_number:proposed.person_number,
+  relationship_to_current_holder:relationship||null,claim_basis:claimBasis,evidence_summary:evidenceSummary,
+  applicant_notes:notes||null,requested_effective_date:requestedDate||null,submitted_by:user.id
+ });
+ if(error){console.error("Community land change submission failed",error.code);fail(error.code==="23505"?"change-duplicate":"change-submit-failed");}
+ redirect("/community/services/land?status=change-submitted");
+}
+
+export async function respondToLandChangeRequest(formData:FormData){
+ const supabase=await createClient();
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user)redirect("/login");
+ const requestId=value(formData,"changeRequestId",64);
+ const response=value(formData,"applicantResponse",4000);
+ if(!uuid.test(requestId)||response.length<2)fail("change-response-invalid");
+ const {data:request,error:requestError}=await supabase.schema("makgotla").from("land_change_requests")
+  .select("id,request_status").eq("id",requestId).eq("request_status","awaiting_information").maybeSingle();
+ if(requestError||!request)fail("change-request-not-open");
+ const {error}=await supabase.schema("makgotla").from("land_change_requests")
+  .update({request_status:"information_submitted",applicant_response:response})
+  .eq("id",requestId).eq("request_status","awaiting_information");
+ if(error){console.error("Land change response failed",error.code);fail("change-response-failed");}
+ redirect("/community/services/land?status=change-response-submitted");
+}
