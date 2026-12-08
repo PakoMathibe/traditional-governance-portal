@@ -462,6 +462,9 @@ export default async function OfficialPortalPage() {
                       <a href="/official/services/proof-of-residence" className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-forest-950 transition hover:bg-stone-50">
                         Proof of Residence applications
                       </a>
+                      <a href="/official/land" className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-forest-950 transition hover:bg-stone-50">
+                        Land and PTO register
+                      </a>
                     </>
                   ) : null}
                   <p className="text-xs text-stone-400">
