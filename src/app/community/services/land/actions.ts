@@ -94,7 +94,7 @@ export async function submitLandChangeRequest(formData:FormData){
  const requestedDate=value(formData,"requestedEffectiveDate",10);
  if(!uuid.test(personId)||allocationNumber.length<3||proposedPersonNumber.length<2||
   !["transfer","succession","occupancy_change"].includes(changeType)||claimBasis.length<2||
-  evidenceSummary.length<2||(requestedDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)))fail("change-invalid");
+  evidenceSummary.length<2||(requestedDate&&!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)))fail("change-invalid");
  const {data:link,error:linkError}=await supabase.schema("makgotla").from("person_account_links")
   .select("authority_id,person_id").eq("user_id",user.id).eq("person_id",personId)
   .eq("link_type","self").eq("verification_status","verified").maybeSingle();
