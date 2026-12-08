@@ -53,62 +53,6 @@ export async function submitLandApplication(formData:FormData){
  redirect("/community/services/land?status=submitted");
 }
 
-
-const allowedMime = new Set(["application/pdf","image/jpeg","image/png"]);
-const allowedCategories = new Set(["identity_support","residence","site_plan","consent","proof_of_payment","supporting_evidence","other"]);
-
-export async function uploadLandApplicationDocument(formData:FormData){
- const supabase=await createClient();
- const {data:{user},error:userError}=await supabase.auth.getUser();
- if(userError||!user)redirect("/login");
- const applicationId=value(formData,"applicationId",64);
- const requestId=value(formData,"requestId",64);
- const category=value(formData,"documentCategory",40);
- const entry=formData.get("document");
- if(!uuid.test(applicationId)||(requestId&&!uuid.test(requestId))||!allowedCategories.has(category))fail("invalid");
- if(!(entry instanceof File)||entry.size<1||entry.size>10*1024*1024||!allowedMime.has(entry.type))fail("invalid-document");
- const signature=new Uint8Array(await entry.slice(0,8).arrayBuffer());
- const validSignature=entry.type==="application/pdf"
-  ? signature[0]===0x25&&signature[1]===0x50&&signature[2]===0x44&&signature[3]===0x46&&signature[4]===0x2d
-  : entry.type==="image/png"
-   ? signature[0]===0x89&&signature[1]===0x50&&signature[2]===0x4e&&signature[3]===0x47&&signature[4]===0x0d&&signature[5]===0x0a&&signature[6]===0x1a&&signature[7]===0x0a
-   : signature[0]===0xff&&signature[1]===0xd8&&signature[2]===0xff;
- if(!validSignature)fail("invalid-document");
- const {data:application,error:applicationError}=await supabase.schema("makgotla").from("land_applications")
-  .select("id,authority_id,applicant_person_id").eq("id",applicationId).maybeSingle();
- if(applicationError||!application)fail("application-not-found");
- const {data:link,error:linkError}=await supabase.schema("makgotla").from("person_account_links")
-  .select("id").eq("user_id",user.id).eq("authority_id",application.authority_id)
-  .eq("person_id",application.applicant_person_id).eq("link_type","self")
-  .eq("verification_status","verified").maybeSingle();
- if(linkError||!link)fail("identity-not-verified");
- if(requestId){
-  const {data:request,error}=await supabase.schema("makgotla").from("land_application_information_requests")
-   .select("id").eq("id",requestId).eq("application_id",applicationId).eq("authority_id",application.authority_id).eq("request_status","open").maybeSingle();
-  if(error||!request)fail("request-not-open");
- }
- const extension=entry.type==="application/pdf"?"pdf":entry.type==="image/jpeg"?"jpg":"png";
- const documentId=crypto.randomUUID();
- const path=application.authority_id+"/"+application.id+"/"+documentId+"."+extension;
- const {data:metadata,error:metadataError}=await supabase.schema("makgotla").from("land_application_documents").insert({
-  authority_id:application.authority_id,application_id:application.id,
-  information_request_id:requestId||null,document_category:category,
-  original_file_name:entry.name.slice(0,255),storage_path:path,mime_type:entry.type,
-  size_bytes:entry.size,uploaded_by:user.id
- }).select("id").single();
- if(metadataError||!metadata) {console.error("Land document metadata insert failed",metadataError?.code);fail("document-save-failed");}
- const {error:uploadError}=await supabase.storage.from("makgotla-land-evidence").upload(path,entry,{contentType:entry.type,upsert:false});
- if(uploadError){
-  await supabase.schema("makgotla").from("land_application_documents").update({upload_status:"upload_failed"}).eq("id",metadata.id);
-  console.error("Land evidence upload failed",uploadError.message);
-  fail("document-upload-failed");
- }
- const {error:completeError}=await supabase.schema("makgotla").from("land_application_documents")
-  .update({upload_status:"available"}).eq("id",metadata.id).eq("uploaded_by",user.id);
- if(completeError){console.error("Land evidence completion update failed",completeError.code);fail("document-processing-failed");}
- redirect("/community/services/land?status=document-uploaded");
-}
-
 export async function respondToLandInformationRequest(formData:FormData){
  const supabase=await createClient();
  const {data:{user},error:userError}=await supabase.auth.getUser();
