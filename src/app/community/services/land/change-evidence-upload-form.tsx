@@ -14,6 +14,7 @@ export function ChangeEvidenceUploadForm({changeRequestId,authorityId}:{changeRe
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
  async function submit(event:FormEvent<HTMLFormElement>){
+  const formElement=event.currentTarget;
   event.preventDefault();setBusy(true);setMessage("");setError("");
   try{
    const form=new FormData(event.currentTarget);
@@ -50,7 +51,7 @@ export function ChangeEvidenceUploadForm({changeRequestId,authorityId}:{changeRe
    const {error:completeError}=await supabase.schema("makgotla").from("land_change_request_documents")
     .update({upload_status:"available"}).eq("id",metadata.id).eq("uploaded_by",user.id);
    if(completeError)throw new Error("The file was uploaded but its record could not be finalised. Contact the authority.");
-   (event.currentTarget as HTMLFormElement).reset();
+   formElement.reset();
    setMessage("Supporting evidence uploaded securely.");
    router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"The upload failed. Please try again.");}
