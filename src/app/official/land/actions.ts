@@ -345,12 +345,16 @@ export async function createLandChangeRequest(formData:FormData){
  const {data:allocation,error:allocationError}=await supabase.schema("makgotla").from("land_allocations")
   .select("id,current_holder_person_id,allocation_status").eq("id",allocationId)
   .eq("authority_id",access.membership.authority_id).maybeSingle();
- if(allocationError||!allocation||!["active","disputed"].includes(allocation.allocation_status))fail("change-allocation-invalid");
+ if(allocationError||!allocation||allocation.allocation_status!=="active")fail("change-allocation-invalid");
  if(![allocation.current_holder_person_id,proposedPersonId].includes(applicantPersonId))fail("change-applicant-invalid");
+ const {data:proposedPerson,error:proposedPersonError}=await supabase.schema("makgotla").from("people")
+  .select("id,person_number,person_status").eq("id",proposedPersonId)
+  .eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(proposedPersonError||!proposedPerson||proposedPerson.person_status!=="active"||!proposedPerson.person_number)fail("change-invalid");
  const {error}=await supabase.schema("makgotla").from("land_change_requests").insert({
   authority_id:access.membership.authority_id,allocation_id:allocation.id,change_type:changeType,
   applicant_person_id:applicantPersonId,current_holder_person_id:allocation.current_holder_person_id,
-  proposed_person_id:proposedPersonId,proposed_household_id:proposedHouseholdId||null,
+  proposed_person_id:proposedPersonId,proposed_person_number:proposedPerson.person_number,proposed_household_id:proposedHouseholdId||null,
   relationship_to_current_holder:relationship||null,claim_basis:claimBasis||null,
   evidence_summary:evidence||null,applicant_notes:notes||null,
   requested_effective_date:effectiveDate||null,submitted_by:access.user.id
