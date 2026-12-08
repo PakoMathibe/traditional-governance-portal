@@ -286,7 +286,7 @@ export async function requestLandApplicationInformation(formData:FormData){
  const supabase=await createClient();
  const {data:application,error:applicationError}=await supabase.schema("makgotla").from("land_applications")
   .select("id,status").eq("id",applicationId).eq("authority_id",access.membership.authority_id).maybeSingle();
- if(applicationError||!application||!["submitted","under_review","information_submitted"].includes(application.status))fail("request-not-allowed");
+ if(applicationError||!application||!["submitted","under_review","awaiting_information","information_submitted"].includes(application.status))fail("request-not-allowed");
  const {error}=await supabase.schema("makgotla").from("land_application_information_requests").insert({
   authority_id:access.membership.authority_id,application_id:applicationId,
   request_text,due_date:dueDate||null,requested_by:access.user.id
