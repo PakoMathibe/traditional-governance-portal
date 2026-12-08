@@ -182,6 +182,8 @@ export default function HomePage() {
           </div>
           <p className="mt-4 text-center text-sm text-white/70">
             Need a residence certificate? <Link href="/community/services/proof-of-residence" className="font-semibold text-gold-300 underline underline-offset-4">Apply for Proof of Residence</Link>.
+            <span className="mx-2 text-white/50">·</span>
+            <Link href="/community/services/land" className="font-semibold text-gold-300 underline underline-offset-4">Apply for land / PTO</Link>.
           </p>
         </div>
       </section>
