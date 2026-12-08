@@ -106,7 +106,7 @@ async function updateApplication(formData: FormData, status: "under_review"|"app
   const rejectionReason = field(formData,"rejectionReason",2000);
   if (!uuid.test(id) || (status === "rejected" && rejectionReason.length < 2)) fail("invalid");
   const supabase = await createClient();
-  const allowed = status === "under_review" ? ["submitted"] : ["submitted","under_review"];
+  const allowed = status === "under_review" ? ["submitted","information_submitted"] : ["submitted","under_review","information_submitted"];
   const { data, error } = await supabase.schema("makgotla").from("land_applications")
     .update({
       status,
@@ -274,4 +274,52 @@ export async function addLandApplicationInternalNote(formData: FormData) {
   });
   if (error) { console.error("Land internal note creation failed",error.code); fail("note-save-failed"); }
   redirect("/official/land?status=note-saved");
+}
+
+
+export async function requestLandApplicationInformation(formData:FormData){
+ const access=await requireAdmin();
+ const applicationId=field(formData,"applicationId",64);
+ const requestText=field(formData,"requestText",4000);
+ const dueDate=field(formData,"dueDate",10);
+ if(!uuid.test(applicationId)||requestText.length<2||!dateValue(dueDate))fail("invalid");
+ const supabase=await createClient();
+ const {data:application,error:applicationError}=await supabase.schema("makgotla").from("land_applications")
+  .select("id,status").eq("id",applicationId).eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(applicationError||!application||!["submitted","under_review","information_submitted"].includes(application.status))fail("request-not-allowed");
+ const {error}=await supabase.schema("makgotla").from("land_application_information_requests").insert({
+  authority_id:access.membership.authority_id,application_id:applicationId,
+  request_text,due_date:dueDate||null,requested_by:access.user.id
+ });
+ if(error){console.error("Land information request creation failed",error.code);fail("request-create-failed");}
+ redirect("/official/land?status=information-requested");
+}
+
+export async function closeLandInformationRequest(formData:FormData){
+ const access=await requireAdmin();
+ const requestId=field(formData,"requestId",64);
+ if(!uuid.test(requestId))fail("invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_application_information_requests")
+  .update({request_status:"closed",closed_by:access.user.id})
+  .eq("id",requestId).eq("authority_id",access.membership.authority_id)
+  .eq("request_status","open").select("id").maybeSingle();
+ if(error||!data){console.error("Land information request closure failed",error?.code);fail("request-close-failed");}
+ redirect("/official/land?status=request-closed");
+}
+
+export async function reviewLandApplicationDocument(formData:FormData){
+ const access=await requireAdmin();
+ const documentId=field(formData,"documentId",64);
+ const status=field(formData,"documentStatus",20);
+ const note=field(formData,"publicReviewNote",1000);
+ if(!uuid.test(documentId)||!["accepted","rejected"].includes(status)||(status==="rejected"&&note.length<2))fail("invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_application_documents")
+  .update({document_status:status,public_review_note:note||null,reviewed_by:access.user.id,reviewed_at:new Date().toISOString()})
+  .eq("id",documentId).eq("authority_id",access.membership.authority_id)
+  .eq("upload_status","available").eq("document_status","pending_review")
+  .select("id").maybeSingle();
+ if(error||!data){console.error("Land document review failed",error?.code);fail("document-review-failed");}
+ redirect("/official/land?status=document-reviewed");
 }
