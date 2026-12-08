@@ -43,7 +43,7 @@ export function EvidenceUploadForm({applicationId,requestOptions}:{applicationId
    if(requestId){
     const {data:request,error:requestError}=await supabase.schema("makgotla").from("land_application_information_requests")
      .select("id").eq("id",requestId).eq("application_id",applicationId)
-     .eq("authority_id",application.authority_id).eq("request_status","open").maybeSingle();
+     .eq("authority_id",application.authority_id).in("request_status",["open","responded"]).maybeSingle();
     if(requestError||!request)throw new Error("That information request is no longer open.");
    }
    const extension=file.type==="application/pdf"?"pdf":file.type==="image/jpeg"?"jpg":"png";
