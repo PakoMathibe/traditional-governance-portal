@@ -1,4 +1,4 @@
-import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome } from "./actions";
+import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome, resolveSuccessionIssue } from "./actions";
 
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
 const label="mb-1 block text-xs font-medium text-stone-600";
@@ -6,7 +6,7 @@ const button="rounded-lg bg-forest-950 px-3 py-2 text-xs font-semibold text-whit
 
 type Person={id:string;legal_first_name:string;legal_surname:string;person_number:string|null};
 type Request={id:string;allocation_id:string;request_status:string;claim_basis:string;proposed_person_id:string};
-type Participant={id:string;change_request_id:string;person_id:string;participant_role:string;relationship_to_deceased:string|null;participation_status:string;consent_status:string;response_note:string|null};
+type Participant={id:string;change_request_id:string;person_id:string;participant_role:string;relationship_to_deceased:string|null;participation_status:string;consent_status:string;response_note:string|null;resolution_status:string;resolution_note:string|null};
 type Verification={id:string;change_request_id:string;verification_type:string;outcome:string;findings:string;evidence_reference:string|null};
 type Hearing={id:string;change_request_id:string;hearing_reference:string;hearing_type:string;scheduled_at:string;venue:string|null;hearing_status:string;minutes_summary:string|null;findings:string|null};
 
@@ -32,6 +32,8 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
        <button className={button}>Add interested person</button>
       </form>
       {ps.length===0?<p className="mt-3 text-xs text-stone-500">No interested persons recorded.</p>:<div className="mt-3 space-y-2">{ps.map(p=><div key={p.id} className="rounded-lg bg-stone-50 p-3"><div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-medium">{personLabel(p.person_id)}</p><span className="text-xs capitalize text-stone-600">{p.participant_role.replaceAll("_"," ")}</span></div><p className="mt-1 text-xs text-stone-500">{p.relationship_to_deceased??"Relationship not recorded"} · {p.consent_status.replaceAll("_"," ")}</p>{p.response_note?<p className="mt-1 whitespace-pre-wrap text-xs">{p.response_note}</p>:null}
+       {p.resolution_status==="pending"&&(p.participant_role==="claimant"||p.consent_status==="objects")?<form action={resolveSuccessionIssue} className="mt-2 grid gap-2 sm:grid-cols-[1fr_2fr_auto]"><input type="hidden" name="participantId" value={p.id}/><select name="resolutionStatus" className={field}><option value="resolved">Resolved by authority process</option><option value="withdrawn">Claim withdrawn</option></select><input name="resolutionNote" required minLength={2} maxLength={2000} className={field} placeholder="Record outcome, agreement or supporting reference"/><button className={button}>Close issue</button></form>:null}
+       {p.resolution_status!=="pending"?<p className="mt-1 text-xs text-emerald-800">Issue {p.resolution_status}: {p.resolution_note}</p>:null}
        {p.participation_status==="invited"?<form action={recordSuccessionConsent} className="mt-2 grid gap-2 sm:grid-cols-[1fr_1.3fr_auto]"><input type="hidden" name="participantId" value={p.id}/><select name="consentStatus" className={field}><option value="consents">Consents</option><option value="objects">Objects</option><option value="no_position">No position</option><option value="not_applicable">Not applicable</option></select><input name="responseNote" maxLength={2000} className={field} placeholder="Record signed / verbal response and reference"/><button className={button}>Record response</button></form>:null}
       </div>)}</div>}
      </div>
