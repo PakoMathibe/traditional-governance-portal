@@ -47,7 +47,7 @@ export default async function OfficialLandPage({searchParams}:{searchParams:Prom
   db.schema("makgotla").from("land_change_request_documents").select("id,change_request_id,document_category,original_file_name,storage_path,mime_type,size_bytes,uploaded_at,upload_status,review_status,public_review_note").eq("authority_id",authorityId).order("uploaded_at",{ascending:false}).limit(3000)
  ]);
  const [successionParticipantR,successionVerificationR,successionHearingR]=await Promise.all([
-  db.schema("makgotla").from("land_succession_participants").select("id,change_request_id,person_id,participant_role,relationship_to_deceased,participation_status,consent_status,response_note").eq("authority_id",authorityId).order("invited_at",{ascending:false}).limit(3000),
+  db.schema("makgotla").from("land_succession_participants").select("id,change_request_id,person_id,participant_role,relationship_to_deceased,participation_status,consent_status,response_note,resolution_status,resolution_note").eq("authority_id",authorityId).order("invited_at",{ascending:false}).limit(3000),
   db.schema("makgotla").from("land_succession_verifications").select("id,change_request_id,verification_type,outcome,findings,evidence_reference").eq("authority_id",authorityId).order("verified_at",{ascending:false}).limit(3000),
   db.schema("makgotla").from("land_succession_hearings").select("id,change_request_id,hearing_reference,hearing_type,scheduled_at,venue,hearing_status,minutes_summary,findings").eq("authority_id",authorityId).order("scheduled_at",{ascending:false}).limit(2000)
  ]);
