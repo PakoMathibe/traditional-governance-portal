@@ -481,3 +481,19 @@ export async function recordSuccessionHearingOutcome(formData:FormData){
  if(error||!data){console.error("Succession hearing outcome failed",error?.code);fail("succession-hearing-failed");}
  redirect("/official/land?status=succession-hearing-updated");
 }
+
+
+export async function resolveSuccessionIssue(formData:FormData){
+ const access=await requireAdmin();
+ const participantId=field(formData,"participantId",64);
+ const status=field(formData,"resolutionStatus",24);
+ const note=field(formData,"resolutionNote",2000);
+ if(!uuid.test(participantId)||!["resolved","withdrawn"].includes(status)||note.length<2)fail("succession-invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_succession_participants")
+  .update({resolution_status:status,resolution_note:note,resolved_by:access.user.id,resolved_at:new Date().toISOString()})
+  .eq("id",participantId).eq("authority_id",access.membership.authority_id).eq("resolution_status","pending")
+  .select("id").maybeSingle();
+ if(error||!data){console.error("Succession issue resolution failed",error?.code);fail("succession-resolution-failed");}
+ redirect("/official/land?status=succession-issue-resolved");
+}
