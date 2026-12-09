@@ -397,3 +397,87 @@ export async function reviewLandChangeDocument(formData:FormData){
  if(error||!data){console.error("Land change document review failed",error?.code);fail("change-document-review-failed");}
  redirect("/official/land?status=change-document-reviewed");
 }
+
+
+export async function addSuccessionParticipant(formData:FormData){
+ const access=await requireAdmin();
+ const requestId=field(formData,"changeRequestId",64);
+ const personId=field(formData,"personId",64);
+ const role=field(formData,"participantRole",32);
+ const relationship=field(formData,"relationshipToDeceased",160);
+ if(!uuid.test(requestId)||!uuid.test(personId)||!["family_member","claimant","beneficiary","witness","representative"].includes(role))fail("succession-invalid");
+ const supabase=await createClient();
+ const {error}=await supabase.schema("makgotla").from("land_succession_participants").insert({
+  authority_id:access.membership.authority_id,change_request_id:requestId,person_id:personId,
+  participant_role:role,relationship_to_deceased:relationship||null,invited_by:access.user.id
+ });
+ if(error){console.error("Succession participant add failed",error.code);fail("succession-participant-failed");}
+ redirect("/official/land?status=succession-participant-added");
+}
+
+export async function recordSuccessionConsent(formData:FormData){
+ const access=await requireAdmin();
+ const participantId=field(formData,"participantId",64);
+ const status=field(formData,"consentStatus",32);
+ const note=field(formData,"responseNote",2000);
+ if(!uuid.test(participantId)||!["consents","objects","no_position","not_applicable"].includes(status)||
+  (status==="objects"&&note.length<2))fail("succession-invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_succession_participants")
+  .update({participation_status:"responded",consent_status:status,response_note:note||null,responded_by:access.user.id,responded_at:new Date().toISOString()})
+  .eq("id",participantId).eq("authority_id",access.membership.authority_id)
+  .eq("participation_status","invited").select("id").maybeSingle();
+ if(error||!data){console.error("Succession consent record failed",error?.code);fail("succession-consent-failed");}
+ redirect("/official/land?status=succession-consent-recorded");
+}
+
+export async function addSuccessionVerification(formData:FormData){
+ const access=await requireAdmin();
+ const requestId=field(formData,"changeRequestId",64);
+ const type=field(formData,"verificationType",32);
+ const outcome=field(formData,"verificationOutcome",24);
+ const findings=field(formData,"findings",4000);
+ const reference=field(formData,"evidenceReference",500);
+ if(!uuid.test(requestId)||!["identity","relationship","death_record","family_structure","customary_process","allocation_record","other"].includes(type)||
+  !["pending","verified","not_verified","inconclusive"].includes(outcome)||findings.length<2)fail("succession-invalid");
+ const supabase=await createClient();
+ const {error}=await supabase.schema("makgotla").from("land_succession_verifications").insert({
+  authority_id:access.membership.authority_id,change_request_id:requestId,verification_type:type,
+  outcome,findings,evidence_reference:reference||null,verified_by:access.user.id
+ });
+ if(error){console.error("Succession verification add failed",error.code);fail("succession-verification-failed");}
+ redirect("/official/land?status=succession-verification-added");
+}
+
+export async function scheduleSuccessionHearing(formData:FormData){
+ const access=await requireAdmin();
+ const requestId=field(formData,"changeRequestId",64);
+ const reference=field(formData,"hearingReference",80);
+ const type=field(formData,"hearingType",32);
+ const scheduledAt=field(formData,"scheduledAt",40);
+ const venue=field(formData,"venue",240);
+ if(!uuid.test(requestId)||reference.length<2||!["succession_review","family_meeting","objection_hearing","mediation","other"].includes(type)||!scheduledAt)fail("succession-invalid");
+ const supabase=await createClient();
+ const {error}=await supabase.schema("makgotla").from("land_succession_hearings").insert({
+  authority_id:access.membership.authority_id,change_request_id:requestId,hearing_reference:reference,
+  hearing_type:type,scheduled_at:scheduledAt,venue:venue||null,recorded_by:access.user.id
+ });
+ if(error){console.error("Succession hearing schedule failed",error.code);fail("succession-hearing-failed");}
+ redirect("/official/land?status=succession-hearing-scheduled");
+}
+
+export async function recordSuccessionHearingOutcome(formData:FormData){
+ const access=await requireAdmin();
+ const hearingId=field(formData,"hearingId",64);
+ const status=field(formData,"hearingStatus",24);
+ const minutes=field(formData,"minutesSummary",5000);
+ const findings=field(formData,"findings",4000);
+ if(!uuid.test(hearingId)||!["held","adjourned","cancelled"].includes(status)||(status==="held"&&minutes.length<2))fail("succession-invalid");
+ const supabase=await createClient();
+ const {data,error}=await supabase.schema("makgotla").from("land_succession_hearings")
+  .update({hearing_status:status,minutes_summary:minutes||null,findings:findings||null})
+  .eq("id",hearingId).eq("authority_id",access.membership.authority_id)
+  .eq("hearing_status","scheduled").select("id").maybeSingle();
+ if(error||!data){console.error("Succession hearing outcome failed",error?.code);fail("succession-hearing-failed");}
+ redirect("/official/land?status=succession-hearing-updated");
+}
