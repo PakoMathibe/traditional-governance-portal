@@ -456,11 +456,12 @@ export async function scheduleSuccessionHearing(formData:FormData){
  const type=field(formData,"hearingType",32);
  const scheduledAt=field(formData,"scheduledAt",40);
  const venue=field(formData,"venue",240);
- if(!uuid.test(requestId)||reference.length<2||!["succession_review","family_meeting","objection_hearing","mediation","other"].includes(type)||!scheduledAt)fail("succession-invalid");
+ if(!uuid.test(requestId)||reference.length<2||!["succession_review","family_meeting","objection_hearing","mediation","other"].includes(type)||!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(scheduledAt))fail("succession-invalid");
+ const scheduledAtIso=new Date(scheduledAt+":00+02:00").toISOString();
  const supabase=await createClient();
  const {error}=await supabase.schema("makgotla").from("land_succession_hearings").insert({
   authority_id:access.membership.authority_id,change_request_id:requestId,hearing_reference:reference,
-  hearing_type:type,scheduled_at:scheduledAt,venue:venue||null,recorded_by:access.user.id
+  hearing_type:type,scheduled_at:scheduledAtIso,venue:venue||null,recorded_by:access.user.id
  });
  if(error){console.error("Succession hearing schedule failed",error.code);fail("succession-hearing-failed");}
  redirect("/official/land?status=succession-hearing-scheduled");
