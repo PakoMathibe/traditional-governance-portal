@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { verifyOfficialAccess } from "@/lib/auth/official-access";
+import { manageAppealHearing } from "./actions";
+type Appeal={id:string;grounds:string;evidence_statement:string;status:string};
+type Hearing={id:string;appeal_id:string;reviewer_id:string;scheduled_at:string;venue:string;status:string;minutes:string|null;recommendation:string|null;reasons:string|null};
+type Reviewer={user_id:string;role_title:string};
+export default async function AppealHearings({searchParams}:{searchParams:Promise<{status?:string}>}){
+ const access=await verifyOfficialAccess();if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official-access");
+ const db=await createClient(),a=access.membership.authority_id;
+ const [ar,hr,rr]=await Promise.all([
+ db.schema("makgotla").from("succession_decision_appeals").select("id,grounds,evidence_statement,status").eq("authority_id",a).order("submitted_at",{ascending:false}).limit(1000),
+ db.schema("makgotla").from("succession_appeal_hearings").select("id,appeal_id,reviewer_id,scheduled_at,venue,status,minutes,recommendation,reasons").eq("authority_id",a).limit(1000),
+ db.schema("makgotla").rpc("appeal_reviewer_options")]);
+ const appeals=(ar.data??[]) as Appeal[], hearings=(hr.data??[]) as Hearing[], reviewers=(rr.data??[]) as Reviewer[],status=(await searchParams).status;
+ const field="mt-1 w-full rounded border border-stone-300 p-2";
+ return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-5">
+ <Link href="/official/land/appeals" className="font-semibold text-forest-800">← Decision appeals</Link>
+ <h1 className="text-2xl font-semibold text-forest-950">Appeal hearings</h1>
+ <p className="text-sm text-stone-600">Assign an independent authority administrator and schedule a hearing. Times are South African time. The assigned reviewer records minutes and the final outcome after the scheduled time.</p>
+ {status?<p role="status">{status==="saved"?"Hearing updated.":"Unable to save. Check the details, reviewer eligibility and hearing time."}</p>:null}
+ {ar.error||hr.error||rr.error?<p role="alert">Some hearing data could not be loaded.</p>:null}
+ {appeals.length===0?<p>No appeals available.</p>:appeals.map(a=>{const h=hearings.find(x=>x.appeal_id===a.id);return <section key={a.id} className="space-y-3 rounded-xl bg-white p-5">
+ <h2 className="font-semibold">Appeal {a.id}</h2><p><b>Grounds:</b> {a.grounds}</p><p><b>Evidence statement:</b> {a.evidence_statement||"None"}</p>
+ {!h&&a.status==="submitted"?<form action={manageAppealHearing} className="space-y-3">
+ <input type="hidden" name="id" value={a.id}/><input type="hidden" name="mode" value="schedule"/>
+ <label className="block">Independent reviewer<select name="reviewer" required className={field}><option value="">Select reviewer</option>{reviewers.map(r=><option key={r.user_id} value={r.user_id}>{r.role_title} · {r.user_id}</option>)}</select></label>
+ <label className="block">Hearing date and time (SAST)<input type="datetime-local" name="time" required className={field}/></label>
+ <label className="block">Venue or meeting location<input name="place" required minLength={2} maxLength={500} className={field}/></label>
+ <button className="rounded bg-forest-950 px-4 py-2 text-white">Schedule hearing</button></form>:null}
+ {h?<><p>Hearing: {h.status} · {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue}</p><p className="text-xs">Reviewer: {h.reviewer_id}</p>
+ {h.status==="adjudicated"?<><p>Outcome: {h.recommendation}</p><p>Minutes: {h.minutes}</p><p>Reasons: {h.reasons}</p></>:h.reviewer_id===access.membership.user_id?<form action={manageAppealHearing} className="space-y-3">
+ <input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="adjudicate"/>
+ <label className="block">Hearing minutes and attendance<textarea name="minutes" required minLength={10} maxLength={8000} rows={4} className={field}/></label>
+ <label className="block">Outcome<select name="outcome" className={field}><option value="upheld">Upheld</option><option value="amended">Amended</option><option value="reversed">Reversed</option><option value="referred_back">Referred back</option></select></label>
+ <label className="block">Reasons and amended terms<textarea name="reasons" required minLength={10} maxLength={4000} rows={4} className={field}/></label>
+ <button className="rounded bg-forest-950 px-4 py-2 text-white">Record adjudication</button></form>:null}</>:null}
+ </section>})}
+ </div></main>;
+}
