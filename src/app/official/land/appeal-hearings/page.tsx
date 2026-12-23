@@ -22,6 +22,7 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-5">
  <Link href="/official/land/appeals" className="font-semibold text-forest-800">← Decision appeals</Link>
  <h1 className="text-2xl font-semibold text-forest-950">Appeal hearings</h1>
+ <Link href="/official/land/appeal-witnesses" className="font-semibold text-forest-800">Manage witness invitations →</Link>
  <p className="text-sm text-stone-600">Assign an independent authority administrator and schedule a hearing. Times are South African time. The assigned reviewer records minutes and the final outcome after the scheduled time.</p>
  {status?<p role="status">{status==="saved"?"Hearing updated.":"Unable to save. Check the details, reviewer eligibility and hearing time."}</p>:null}
  {ar.error||hr.error||rr.error?<p role="alert">Some hearing data could not be loaded.</p>:null}
