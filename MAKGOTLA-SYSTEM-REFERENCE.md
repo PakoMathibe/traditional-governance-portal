@@ -773,3 +773,10 @@ This document is the spec. It does not shrink.
 - The assigned reviewer can review each submission once, recording verified, inconclusive or not verified with reasons. The appellant can see the review outcome and notes. Review is not a legal determination.
 - Evidence is text and references only; no files are uploaded. Existing decisions and land records are unchanged.
 - Deferred: separately verified witness invitations and statements, witness consent, file attachments, conflict declarations, evidence deadlines and end-to-end testing. No production readiness claim.
+
+## Appeal hearing witness invitations — incremental milestone
+
+- Assigned appeal reviewers can invite a verified self-linked person from the same authority before a scheduled hearing, excluding the appellant. The invitation records a reason and the reviewer.
+- Invited people can accept or decline in the community witness workspace. Responses and invitations are recorded in appeal history. Reviewers can see the response in the official workspace.
+- The official appeal hearings and community appeals pages link to the new workspaces. The person selector currently displays IDs, not names. Invitations are in-app records, not proof of legal service.
+- Deferred: independent witness statements, attendance, conflict declarations, invitation notifications, identity verification beyond existing verified self links, name display, attachments and end-to-end testing. No existing Bafokeng records were changed. Vercel deployment and build verification remain outstanding.
