@@ -17,6 +17,7 @@ export default async function Appeals({searchParams}:{searchParams:Promise<{stat
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-3xl space-y-5">
  <Link href="/community/services/succession-inbox" className="text-sm font-semibold text-forest-800">← Succession inbox</Link>
  <h1 className="text-2xl font-semibold text-forest-950">Succession decision appeals</h1>
+ <Link href="/community/services/appeal-witnesses" className="font-semibold text-forest-800">My witness invitations →</Link>
  <p className="text-sm text-stone-600">Submit an appeal against a published decision for which you are a verified hearing participant. One appeal per participant per decision.</p>
  {status?<p role="status">{status==="evidence"?"Evidence submitted.":status==="response"?"Participation response saved.":status==="submitted"?"Appeal submitted.": "Appeal could not be submitted. Check the details or whether you have already appealed."}</p>:null}
  {er.error||ar.error||hr.error||pr.error||evidenceResult.error?<p role="alert">Appeal records could not be loaded.</p>:null}
