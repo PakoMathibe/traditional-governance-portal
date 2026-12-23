@@ -710,3 +710,9 @@ This document is the spec. It does not shrink.
 - Evidence records are immutable after registration except for a single documented review. Review outcomes are verified, inconclusive or not verified. Database checks enforce case and authority linkage; changes are audited.
 - Existing hearing scheduling, attendance and outcome recording remain in place. Evidence review is not a legal determination and does not itself change succession approval rules.
 - Deferred: dedicated evidence file uploads and downloads, hearing outcome linkage to individual evidence, participant notifications, review amendments, and end-to-end testing. Evidence references are not file uploads.
+
+## Hearing evidence bundle — incremental milestone
+
+- The official succession workspace displays a hearing-specific bundle of linked evidence references, summaries and review outcomes, including the number awaiting review.
+- Existing case and hearing records are reused; no database migration or existing records were changed.
+- Deferred: actual file uploads and retrieval, formal linkage of hearing findings to individual evidence, participant notifications and evidence access history. The bundle is a display of registered references, not a downloadable or sealed hearing pack. End-to-end testing remains outstanding.
