@@ -1,4 +1,4 @@
-import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome, resolveSuccessionIssue } from "./actions";
+import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome, resolveSuccessionIssue, recordSuccessionAttendance } from "./actions";
 
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
 const label="mb-1 block text-xs font-medium text-stone-600";
@@ -10,7 +10,8 @@ type Participant={id:string;change_request_id:string;person_id:string;participan
 type Verification={id:string;change_request_id:string;verification_type:string;outcome:string;findings:string;evidence_reference:string|null};
 type Hearing={id:string;change_request_id:string;hearing_reference:string;hearing_type:string;scheduled_at:string;venue:string|null;hearing_status:string;minutes_summary:string|null;findings:string|null};
 
-export function SuccessionWorkspace({requests,people,participants,verifications,hearings}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[]}){
+type Attendance={id:string;hearing_id:string;person_id:string;attendance_status:string;statement_summary:string|null};
+export function SuccessionWorkspace({requests,people,participants,verifications,hearings,attendance}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[];attendance:Attendance[]}){
  const succession=requests.filter(r=>r.request_status!=="withdrawn");
  const personLabel=(id:string)=>{const p=people.find(x=>x.id===id);return p? p.legal_first_name+" "+p.legal_surname+(p.person_number?" · "+p.person_number:""):"Person unavailable";};
  if(!succession.length)return <section className="rounded-2xl border border-stone-200 bg-white p-6"><h2 className="text-lg font-semibold text-forest-950">Succession verification and family process</h2><p className="mt-2 text-sm text-stone-500">Succession cases will appear here when a succession application is submitted.</p></section>;
@@ -52,6 +53,19 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
      <h4 className="font-semibold text-sm text-forest-950">Family meetings and hearings ({hs.length})</h4>
      <form action={scheduleSuccessionHearing} className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input type="hidden" name="changeRequestId" value={r.id}/><input name="hearingReference" required maxLength={80} className={field} placeholder="Hearing reference"/><select name="hearingType" className={field}><option value="succession_review">Succession review</option><option value="family_meeting">Family meeting</option><option value="objection_hearing">Objection hearing</option><option value="mediation">Mediation</option><option value="other">Other</option></select><input name="scheduledAt" type="datetime-local" required className={field}/><input name="venue" maxLength={240} className={field} placeholder="Venue / meeting link"/><button className={button}>Schedule hearing</button></form>
      {hs.map(h=><div key={h.id} className="mt-3 rounded-lg bg-stone-50 p-3"><div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-semibold">{h.hearing_reference} · {h.hearing_type.replaceAll("_"," ")}</p><span className="text-xs capitalize">{h.hearing_status}</span></div><p className="mt-1 text-xs text-stone-500">{new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}{h.venue?" · "+h.venue:""}</p>{h.minutes_summary?<p className="mt-2 whitespace-pre-wrap text-sm">{h.minutes_summary}</p>:null}{h.findings?<p className="mt-1 whitespace-pre-wrap text-xs">{h.findings}</p>:null}
+      <div className="mt-3 space-y-2 border-t border-stone-200 pt-3">
+       <p className="text-xs font-semibold text-forest-950">Attendance and statements</p>
+       {ps.map(p=>{const entry=attendance.find(a=>a.hearing_id===h.id&&a.person_id===p.person_id);return <div key={p.id} className="rounded-lg bg-white p-3">
+        <p className="text-xs font-medium">{personLabel(p.person_id)}</p>
+        {h.hearing_status==="scheduled"?<form action={recordSuccessionAttendance} className="mt-2 grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
+         <input type="hidden" name="hearingId" value={h.id}/><input type="hidden" name="personId" value={p.person_id}/>
+         <select name="attendanceStatus" defaultValue={entry?.attendance_status??"invited"} className={field} aria-label="Attendance status">
+          <option value="invited">Invited</option><option value="present">Present</option><option value="absent">Absent</option><option value="excused">Excused</option>
+         </select><input name="statementSummary" maxLength={4000} defaultValue={entry?.statement_summary??""} className={field} placeholder="Statement summary / reference" aria-label="Statement summary"/>
+         <button className={button}>Save attendance</button>
+        </form>:<p className="mt-1 whitespace-pre-wrap text-xs text-stone-600">{entry?entry.attendance_status:"Not recorded"}{entry?.statement_summary?" · "+entry.statement_summary:""}</p>}
+       </div>})}
+      </div>
       {h.hearing_status==="scheduled"?<form action={recordSuccessionHearingOutcome} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_2fr_auto]"><input type="hidden" name="hearingId" value={h.id}/><select name="hearingStatus" className={field}><option value="held">Held</option><option value="adjourned">Adjourned</option><option value="cancelled">Cancelled</option></select><input name="findings" maxLength={4000} className={field} placeholder="Findings"/><textarea name="minutesSummary" maxLength={5000} rows={2} className={field} placeholder="Minutes / proceedings summary"/><button className={button}>Save outcome</button></form>:null}
      </div>)}
     </div>

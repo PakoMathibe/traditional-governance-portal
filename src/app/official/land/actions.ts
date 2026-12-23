@@ -498,3 +498,30 @@ export async function resolveSuccessionIssue(formData:FormData){
  if(error||!data){console.error("Succession issue resolution failed",error?.code);fail("succession-resolution-failed");}
  redirect("/official/land?status=succession-issue-resolved");
 }
+
+/** Record attendance against an interested party in this hearing's case. */
+export async function recordSuccessionAttendance(formData: FormData) {
+ const access = await requireAdmin();
+ const hearingId = field(formData, "hearingId", 64);
+ const personId = field(formData, "personId", 64);
+ const status = field(formData, "attendanceStatus", 24);
+ const statement = field(formData, "statementSummary", 4000);
+ if (!uuid.test(hearingId) || !uuid.test(personId) ||
+     !["invited","present","absent","excused"].includes(status)) fail("succession-invalid");
+ const db = await createClient();
+ const {data: hearing, error: hearingError} = await db.schema("makgotla").from("land_succession_hearings")
+  .select("id,change_request_id,hearing_status").eq("id",hearingId)
+  .eq("authority_id",access.membership.authority_id).maybeSingle();
+ if (hearingError || !hearing || hearing.hearing_status !== "scheduled") fail("succession-attendance-failed");
+ const {data: participant, error: participantError} = await db.schema("makgotla").from("land_succession_participants")
+  .select("id").eq("authority_id",access.membership.authority_id)
+  .eq("change_request_id",hearing.change_request_id).eq("person_id",personId).limit(1).maybeSingle();
+ if (participantError || !participant) fail("succession-attendance-failed");
+ const {error} = await db.schema("makgotla").from("land_succession_hearing_participants").upsert({
+  authority_id:access.membership.authority_id, hearing_id:hearingId, person_id:personId,
+  attendance_status:status, statement_summary:statement||null, recorded_by:access.user.id,
+  recorded_at:new Date().toISOString()
+ },{onConflict:"hearing_id,person_id"});
+ if (error) { console.error("Succession attendance failed",error.code); fail("succession-attendance-failed"); }
+ redirect("/official/land?status=succession-attendance-saved");
+}

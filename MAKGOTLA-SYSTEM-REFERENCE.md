@@ -684,3 +684,10 @@ This document is the spec. It does not shrink.
 ---
 
 *End of reference document, version 1.0.*
+## Implementation progress: family participation and succession hearings
+
+- Existing land change, succession participant, consent, verification and hearing registers retained.
+- Official-side hearing attendance and statement summaries are recorded against interested parties in the same case. Scheduled hearings can be updated; closed hearings display the recorded attendance.
+- Uses the existing hearing-participant table; no schema migration or existing family record changes were required.
+- Deferred: verified family self-service invitations, direct consent/objection submission, witness evidence uploads, notifications and end-to-end acceptance testing. These require a separately verified participant access workflow and testing with fictional accounts. Official attendance is not proof of consent or legal entitlement.
+- Full permission-catalogue enforcement and the broader Section 18 acceptance scenario remain outstanding.
