@@ -17,6 +17,9 @@ export async function manageAppealHearing(form:FormData){
  const time=String(form.get("time")??""),place=String(form.get("place")??"").trim(),reason=String(form.get("reason")??"").trim();
  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time)||place.length<2||place.length>500||reason.length<10||reason.length>2000)redirect("/official/land/appeal-hearings?status=invalid");
  const result=await db.schema("makgotla").rpc("reschedule_appeal_hearing",{v:id,at_time:time+":00+02:00",place,reason});error=result.error;
+ }else if(mode==="attendance"){
+ const value=String(form.get("attendance")??"");if(!["present","absent","excused"].includes(value))redirect("/official/land/appeal-hearings?status=invalid");
+ const result=await db.schema("makgotla").rpc("record_appeal_attendance",{v:id,attendance_value:value});error=result.error;
  }else if(mode==="adjudicate"){
  const minutes_text=String(form.get("minutes")??"").trim(),outcome_text=String(form.get("outcome")??""),reasons_text=String(form.get("reasons")??"").trim();
  if(minutes_text.length<10||minutes_text.length>8000||reasons_text.length<10||reasons_text.length>4000||!["upheld","amended","reversed","referred_back"].includes(outcome_text))redirect("/official/land/appeal-hearings?status=invalid");
