@@ -746,3 +746,10 @@ This document is the spec. It does not shrink.
 - Submissions and outcomes are recorded in an append-only workflow history. The appellant receives an in-app outcome notification and can view the result.
 - Original decisions remain unchanged. Appeal outcomes do not automatically alter land allocations or implement amended terms.
 - Deferred: configurable statutory deadlines and eligibility rules, appeal hearings, file attachments, independent reviewer assignment, formal service and end-to-end acceptance testing. No legal appeal deadline is enforced by this pilot.
+
+## Appeal hearings and independent adjudication — incremental milestone
+
+- Authority administrators can schedule one hearing per submitted appeal, selecting an active authority administrator other than the original decision publisher as reviewer. The hearing time and venue are visible to the verified appellant, with an in-app notice.
+- After the scheduled time, the assigned reviewer can record minutes (including attendance), outcome and reasons. The workflow records an audit snapshot and publishes the appeal outcome. The original decision remains unchanged.
+- Hearing adjudication is enforced for appeals with a scheduled hearing. Earlier direct appeal decisions remain supported for appeals without a hearing.
+- Deferred: multi-party invitations and attendance registers, evidence submissions for the appeal hearing, rescheduling, reviewer reassignment and conflict declarations, legal deadlines, formal service, implementation of amended land entitlements and end-to-end testing. Minutes are free text, not a verified attendance register. No existing Bafokeng records were changed.
