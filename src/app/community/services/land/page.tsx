@@ -111,6 +111,7 @@ export default async function CommunityLandPage({searchParams}:{searchParams:Pro
  return <main className="min-h-screen bg-[#f7f6f1]">
   <header className="border-b border-stone-200 bg-white"><div className="mx-auto max-w-5xl px-5 py-5 sm:px-8"><Link href="/" className="text-sm font-semibold text-forest-800">← Makgotla home</Link><h1 className="mt-2 text-2xl font-semibold text-forest-950">Land and PTO applications</h1><p className="mt-1 text-sm text-stone-500">Apply for a land allocation and track your authority's recorded decisions</p></div></header>
   <div className="mx-auto max-w-5xl space-y-7 px-5 py-8 sm:px-8">
+   <Link href="/community/services/succession-inbox" className="inline-block rounded-lg border border-forest-800 px-4 py-2 text-sm font-semibold text-forest-900">Succession notifications</Link>
    <Link href="/community/services/family-participation" className="inline-block rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Family succession invitations</Link>
    {message?<p role="status" className="rounded-lg border border-stone-200 bg-white px-4 py-3 text-sm">{message}</p>:null}
    {loadError?<p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Some account or application information could not be loaded. Refresh before submitting.</p>:null}
