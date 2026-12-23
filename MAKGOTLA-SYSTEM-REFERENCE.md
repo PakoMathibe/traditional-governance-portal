@@ -703,3 +703,10 @@ This document is the spec. It does not shrink.
 - Officials can record a documented resolution against a community-submitted objection using the existing participant issue register. The original response remains immutable.
 - Succession approval checks for a resolved or withdrawn issue with a recorded reason; other succession approval checks remain in force. An administrative resolution is not proof of legal entitlement or family consent.
 - Deferred: dedicated witness evidence uploads, hearing outcome linkage, participant notification, resolution amendments and end-to-end testing. These require a fuller evidence and review workflow.
+
+## Witness evidence register — incremental milestone
+
+- Authority administrators can register witness statements, oral evidence and document references against a succession case, optionally linked to a hearing and interested person.
+- Evidence records are immutable after registration except for a single documented review. Review outcomes are verified, inconclusive or not verified. Database checks enforce case and authority linkage; changes are audited.
+- Existing hearing scheduling, attendance and outcome recording remain in place. Evidence review is not a legal determination and does not itself change succession approval rules.
+- Deferred: dedicated evidence file uploads and downloads, hearing outcome linkage to individual evidence, participant notifications, review amendments, and end-to-end testing. Evidence references are not file uploads.
