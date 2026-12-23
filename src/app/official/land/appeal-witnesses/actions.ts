@@ -12,3 +12,12 @@ export async function inviteWitness(f:FormData){
  if(error)redirect("/official/land/appeal-witnesses?status=failed");
  revalidatePath("/official/land/appeal-witnesses");revalidatePath("/community/services/appeal-witnesses");redirect("/official/land/appeal-witnesses?status=saved");
 }
+
+export async function reviewWitnessStatement(f:FormData){
+ const access=await verifyOfficialAccess();if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official-access");
+ const v=String(f.get("id")??""),result=String(f.get("result")??""),notes=String(f.get("notes")??"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)||!["verified","inconclusive","not_verified"].includes(result)||notes.length<10||notes.length>4000)redirect("/official/land/appeal-witnesses?status=failed");
+ const db=await createClient();const {error}=await db.schema("makgotla").rpc("review_appeal_witness_statement",{v,result,notes});
+ if(error)redirect("/official/land/appeal-witnesses?status=failed");
+ revalidatePath("/official/land/appeal-witnesses");revalidatePath("/community/services/appeal-witnesses");redirect("/official/land/appeal-witnesses?status=saved");
+}
