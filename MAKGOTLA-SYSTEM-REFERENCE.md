@@ -716,3 +716,10 @@ This document is the spec. It does not shrink.
 - The official succession workspace displays a hearing-specific bundle of linked evidence references, summaries and review outcomes, including the number awaiting review.
 - Existing case and hearing records are reused; no database migration or existing records were changed.
 - Deferred: actual file uploads and retrieval, formal linkage of hearing findings to individual evidence, participant notifications and evidence access history. The bundle is a display of registered references, not a downloadable or sealed hearing pack. End-to-end testing remains outstanding.
+
+## Succession evidence attachments — incremental milestone
+
+- Authority administrators can attach PDF, JPEG or PNG files (maximum 900 KB) to pending evidence records. Attachments inherit the evidence case and optional hearing linkage.
+- Files use the existing private land-evidence bucket, with time-limited signed retrieval links. Attachment metadata is retained and audited through database records; pending uploads may remain if an upload fails.
+- Existing evidence and community records were not modified. Two additive database migrations create the attachment register and metadata guard.
+- Deferred: community self-service uploads, larger files, malware scanning, attachment replacement and cleanup, per-download access history, notifications and end-to-end acceptance testing. File signature checks are not malware scanning. Do not use real sensitive documents until the full workflow has been tested.
