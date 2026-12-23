@@ -11,6 +11,7 @@ export default async function Appeals({searchParams}:{searchParams:Promise<{stat
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-5">
  <Link href="/official/land" className="text-sm font-semibold text-forest-800">← Land administration</Link>
  <h1 className="text-2xl font-semibold text-forest-950">Decision appeals</h1>
+ <Link href="/official/land/appeal-hearings" className="font-semibold text-forest-800">Manage appeal hearings →</Link>
  <p className="text-sm text-stone-600">An authority administrator other than the original decision publisher must record the appeal outcome.</p>
  {status?<p role="status">{status==="decided"?"Appeal outcome recorded.":"Unable to record outcome. Check the details and independent reviewer requirement."}</p>:null}
  {error?<p role="alert">Appeals could not be loaded.</p>:null}
