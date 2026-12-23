@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
-import { manageAppealHearing } from "./actions";
+import { manageAppealHearing, reviewHearingEvidence } from "./actions";
 type Appeal={id:string;grounds:string;evidence_statement:string;status:string};
 type Hearing={id:string;appeal_id:string;reviewer_id:string;scheduled_at:string;venue:string;status:string;minutes:string|null;recommendation:string|null;reasons:string|null};
 type Reviewer={user_id:string;role_title:string};
@@ -15,6 +15,8 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  db.schema("makgotla").rpc("appeal_reviewer_options")]);
  const pr=await db.schema("makgotla").rpc("official_appeal_participation");
  const participation=(pr.data??[]) as {hearing_id:string;response:string|null;attendance:string|null}[];
+ const evidenceResult=await db.schema("makgotla").rpc("appeal_evidence_register");
+ const evidence=(evidenceResult.data??[]) as {id:string;hearing_id:string;statement:string;reference:string;review_status:string|null;review_notes:string|null}[];
  const appeals=(ar.data??[]) as Appeal[], hearings=(hr.data??[]) as Hearing[], reviewers=(rr.data??[]) as Reviewer[],status=(await searchParams).status;
  const field="mt-1 w-full rounded border border-stone-300 p-2";
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-5">
@@ -35,6 +37,8 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  {h.status==="scheduled"&&h.reviewer_id===access.user.id?<details><summary className="cursor-pointer font-semibold">Record appellant attendance</summary><form action={manageAppealHearing} className="space-y-2"><input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="attendance"/><select name="attendance" className={field}><option value="present">Present</option><option value="absent">Absent</option><option value="excused">Excused</option></select><button className="rounded bg-forest-950 px-4 py-2 text-white">Save attendance</button></form><p className="text-xs">Available after the scheduled hearing time.</p></details>:null}
  <p>Hearing: {h.status} · {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue}</p><p className="text-xs">Reviewer: {h.reviewer_id}</p>
  {h.status==="scheduled"?<details><summary className="cursor-pointer font-semibold">Reschedule hearing</summary><form action={manageAppealHearing} className="space-y-3"><input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="reschedule"/><label className="block">New date and time (SAST)<input type="datetime-local" name="time" required className={field}/></label><label className="block">New venue<input name="place" required minLength={2} maxLength={500} className={field}/></label><label className="block">Reason for rescheduling<textarea name="reason" required minLength={10} maxLength={2000} className={field}/></label><button className="rounded bg-forest-950 px-4 py-2 text-white">Reschedule</button></form></details>:null}
+ {evidence.filter(e=>e.hearing_id===h.id).map(e=><div key={e.id} className="space-y-2 rounded border p-3"><p>{e.statement}</p><p>Reference: {e.reference||"None"}</p><p>Review: {e.review_status??"Pending"}</p><p>{e.review_notes}</p>
+ {!e.review_status&&h.status==="scheduled"&&h.reviewer_id===access.user.id?<form action={reviewHearingEvidence} className="space-y-2"><input type="hidden" name="id" value={e.id}/><select name="result" className={field}><option value="verified">Verified</option><option value="inconclusive">Inconclusive</option><option value="not_verified">Not verified</option></select><label className="block">Review notes<textarea name="notes" required minLength={10} maxLength={4000} className={field}/></label><button className="rounded bg-forest-950 px-3 py-2 text-white">Save review</button></form>:null}</div>)}
  {h.status==="adjudicated"?<><p>Outcome: {h.recommendation}</p><p>Minutes: {h.minutes}</p><p>Reasons: {h.reasons}</p></>:h.reviewer_id===access.user.id?<form action={manageAppealHearing} className="space-y-3">
  <input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="adjudicate"/>
  <label className="block">Hearing minutes and attendance<textarea name="minutes" required minLength={10} maxLength={8000} rows={4} className={field}/></label>
