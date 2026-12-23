@@ -1,3 +1,4 @@
+import { HearingEvidenceBundle } from "./hearing-evidence-bundle";
 import { SuccessionEvidence } from "./succession-evidence";
 import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome, resolveSuccessionIssue, recordSuccessionAttendance } from "./actions";
 
@@ -75,6 +76,7 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
      <h4 className="font-semibold text-sm text-forest-950">Family meetings and hearings ({hs.length})</h4>
      <form action={scheduleSuccessionHearing} className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input type="hidden" name="changeRequestId" value={r.id}/><input name="hearingReference" required maxLength={80} className={field} placeholder="Hearing reference"/><select name="hearingType" className={field}><option value="succession_review">Succession review</option><option value="family_meeting">Family meeting</option><option value="objection_hearing">Objection hearing</option><option value="mediation">Mediation</option><option value="other">Other</option></select><input name="scheduledAt" type="datetime-local" required className={field}/><input name="venue" maxLength={240} className={field} placeholder="Venue / meeting link"/><button className={button}>Schedule hearing</button></form>
      {hs.map(h=><div key={h.id} className="mt-3 rounded-lg bg-stone-50 p-3"><div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-semibold">{h.hearing_reference} · {h.hearing_type.replaceAll("_"," ")}</p><span className="text-xs capitalize">{h.hearing_status}</span></div><p className="mt-1 text-xs text-stone-500">{new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}{h.venue?" · "+h.venue:""}</p>{h.minutes_summary?<p className="mt-2 whitespace-pre-wrap text-sm">{h.minutes_summary}</p>:null}{h.findings?<p className="mt-1 whitespace-pre-wrap text-xs">{h.findings}</p>:null}
+      <HearingEvidenceBundle hearingId={h.id} evidence={evidence}/>
       <div className="mt-3 space-y-2 border-t border-stone-200 pt-3">
        <p className="text-xs font-semibold text-forest-950">Attendance and statements</p>
        {ps.map(p=>{const entry=attendance.find(a=>a.hearing_id===h.id&&a.person_id===p.person_id);return <div key={p.id} className="rounded-lg bg-white p-3">
