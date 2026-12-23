@@ -31,12 +31,7 @@ AS $function$
  and c.change_type='succession' and c.request_status in ('submitted','under_review','awaiting_information','information_submitted'));
 $function$
 ;
-CREATE FUNCTION makgotla.family_invitations()
- RETURNS jsonb
- LANGUAGE sql
- SET search_path TO ''
-AS $function$ select private.family_invitations(); $function$
-;
+
 CREATE FUNCTION private.family_invitations()
  RETURNS jsonb
  LANGUAGE sql
@@ -50,12 +45,7 @@ AS $function$
  where private.family_participant_access(p.id);
 $function$
 ;
-CREATE FUNCTION makgotla.submit_family_response(p_id uuid, p_response text, p_statement text)
- RETURNS boolean
- LANGUAGE sql
- SET search_path TO ''
-AS $function$ select private.submit_family_response(p_id,p_response,p_statement); $function$
-;
+
 CREATE FUNCTION private.submit_family_response(p_id uuid, p_response text, p_statement text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -70,6 +60,7 @@ begin
  return true;
 end; $function$
 ;
+
 CREATE FUNCTION private.guard_family_objections()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -85,6 +76,21 @@ begin
  return new;
 end; $function$
 ;
+
+CREATE FUNCTION makgotla.family_invitations()
+ RETURNS jsonb
+ LANGUAGE sql
+ SET search_path TO ''
+AS $function$ select private.family_invitations(); $function$
+;
+
+CREATE FUNCTION makgotla.submit_family_response(p_id uuid, p_response text, p_statement text)
+ RETURNS boolean
+ LANGUAGE sql
+ SET search_path TO ''
+AS $function$ select private.submit_family_response(p_id,p_response,p_statement); $function$
+;
+
 revoke all on function private.family_participant_access(uuid),private.family_invitations(),private.submit_family_response(uuid,text,text),private.guard_family_objections(),makgotla.family_invitations(),makgotla.submit_family_response(uuid,text,text) from public,anon,authenticated;
 grant execute on function private.family_invitations(),private.submit_family_response(uuid,text,text),makgotla.family_invitations(),makgotla.submit_family_response(uuid,text,text) to authenticated;
 create trigger land_family_objection_guard before update on makgotla.land_change_requests for each row execute function private.guard_family_objections();
