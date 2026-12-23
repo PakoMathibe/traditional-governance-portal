@@ -86,29 +86,7 @@ function Initials({ name }: { name: string }) {
   );
 }
 
-export default function OfficialDashboard({
-  displayName,
-  email,
-  roleLabel,
-  scopeLabel,
-  accountType,
-}: DashboardProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("Overview");
-
-  const navigation =
-    accountType === "platform"
-      ? platformNavigation
-      : authorityNavigation;
-
-  const isOverview = activeSection === "Overview";
-
-  function selectSection(label: string) {
-    setActiveSection(label);
-    setMobileOpen(false);
-  }
-
-  function SidebarContent() {
+function SidebarContent({ navigation, activeSection, selectSection }: { navigation: NavigationItem[]; activeSection: string; selectSection: (label: string) => void }) {
     return (
       <div className="flex h-full flex-col">
         <div className="flex h-[76px] items-center gap-3 border-b border-white/10 px-6">
@@ -178,10 +156,34 @@ export default function OfficialDashboard({
     );
   }
 
+
+export default function OfficialDashboard({
+  displayName,
+  email,
+  roleLabel,
+  scopeLabel,
+  accountType,
+}: DashboardProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("Overview");
+
+  const navigation =
+    accountType === "platform"
+      ? platformNavigation
+      : authorityNavigation;
+
+  const isOverview = activeSection === "Overview";
+
+  function selectSection(label: string) {
+    setActiveSection(label);
+    setMobileOpen(false);
+  }
+
+
   return (
     <div className="min-h-screen bg-[#f5f6f3]">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] bg-forest-950 lg:block">
-        <SidebarContent />
+        <SidebarContent navigation={navigation} activeSection={activeSection} selectSection={selectSection} />
       </aside>
 
       {mobileOpen && (
@@ -204,7 +206,7 @@ export default function OfficialDashboard({
               </button>
             </div>
             <div className="h-[calc(100%-56px)]">
-              <SidebarContent />
+              <SidebarContent navigation={navigation} activeSection={activeSection} selectSection={selectSection} />
             </div>
           </aside>
         </div>
