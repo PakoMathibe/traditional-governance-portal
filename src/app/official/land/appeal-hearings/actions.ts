@@ -29,3 +29,11 @@ export async function manageAppealHearing(form:FormData){
  revalidatePath("/official/land/appeal-hearings");revalidatePath("/official/land/appeals");revalidatePath("/community/services/succession-appeals");
  redirect("/official/land/appeal-hearings?status=saved");
 }
+export async function reviewHearingEvidence(form:FormData){
+ const access=await verifyOfficialAccess();if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official-access");
+ const v=String(form.get("id")??""),result=String(form.get("result")??""),notes=String(form.get("notes")??"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)||!["verified","inconclusive","not_verified"].includes(result)||notes.length<10||notes.length>4000)redirect("/official/land/appeal-hearings?status=invalid");
+ const db=await createClient();const {error}=await db.schema("makgotla").rpc("review_appeal_evidence",{v,result,notes});
+ if(error)redirect("/official/land/appeal-hearings?status=failed");
+ revalidatePath("/official/land/appeal-hearings");revalidatePath("/community/services/succession-appeals");redirect("/official/land/appeal-hearings?status=saved");
+}
