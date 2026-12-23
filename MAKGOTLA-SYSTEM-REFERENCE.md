@@ -766,3 +766,10 @@ This document is the spec. It does not shrink.
 - The assigned reviewer can record present, absent or excused attendance after the scheduled time. The official workspace displays the response and attendance; the appellant can view their own record.
 - The existing hearing scheduling notice serves as the invitation to the appellant. A response is not legal service or proof of attendance. Attendance is not automatically inferred from a response.
 - Deferred: additional verified participants and witnesses, separate invitations, conflict declarations, evidence submissions, attendance lock at adjudication, notifications for responses, and end-to-end testing. Existing Bafokeng records were not changed.
+
+## Appeal hearing evidence register — appellant submission increment
+
+- Verified appellants can submit evidence statements and optional supporting references before a scheduled appeal hearing. Submissions are retained against that hearing and recorded in appeal history.
+- The assigned reviewer can review each submission once, recording verified, inconclusive or not verified with reasons. The appellant can see the review outcome and notes. Review is not a legal determination.
+- Evidence is text and references only; no files are uploaded. Existing decisions and land records are unchanged.
+- Deferred: separately verified witness invitations and statements, witness consent, file attachments, conflict declarations, evidence deadlines and end-to-end testing. No production readiness claim.
