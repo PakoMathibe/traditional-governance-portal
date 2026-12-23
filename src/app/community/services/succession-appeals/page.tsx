@@ -3,20 +3,22 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { submitAppeal } from "./actions";
 type Eligible={decision_id:string;person_id:string;hearing_reference:string;published_at:string};
-type Appeal={decision_id:string;person_id:string;status:string;outcome:string|null;reasons:string|null;submitted_at:string};
+type Appeal={id:string;decision_id:string;person_id:string;status:string;outcome:string|null;reasons:string|null;submitted_at:string};
 export default async function Appeals({searchParams}:{searchParams:Promise<{status?:string}>}){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
- const [er,ar]=await Promise.all([db.schema("makgotla").rpc("my_appealable_decisions"),db.schema("makgotla").from("succession_decision_appeals").select("decision_id,person_id,status,outcome,reasons,submitted_at")]);
+ const [er,ar]=await Promise.all([db.schema("makgotla").rpc("my_appealable_decisions"),db.schema("makgotla").from("succession_decision_appeals").select("id,decision_id,person_id,status,outcome,reasons,submitted_at")]);
+ const hr=await db.schema("makgotla").rpc("my_appeal_hearings");
+ const schedules=(hr.data??[]) as {appeal_id:string;scheduled_at:string;venue:string;status:string}[];
  const eligible=(er.data??[]) as Eligible[], appeals=(ar.data??[]) as Appeal[], status=(await searchParams).status;
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-3xl space-y-5">
  <Link href="/community/services/succession-inbox" className="text-sm font-semibold text-forest-800">← Succession inbox</Link>
  <h1 className="text-2xl font-semibold text-forest-950">Succession decision appeals</h1>
  <p className="text-sm text-stone-600">Submit an appeal against a published decision for which you are a verified hearing participant. One appeal per participant per decision.</p>
  {status?<p role="status">{status==="submitted"?"Appeal submitted.": "Appeal could not be submitted. Check the details or whether you have already appealed."}</p>:null}
- {er.error||ar.error?<p role="alert">Appeal records could not be loaded.</p>:null}
+ {er.error||ar.error||hr.error?<p role="alert">Appeal records could not be loaded.</p>:null}
  {eligible.length===0?<p>No eligible decisions available.</p>:eligible.map(d=>{const a=appeals.find(x=>x.decision_id===d.decision_id&&x.person_id===d.person_id);return <section key={d.decision_id+d.person_id} className="space-y-3 rounded-xl bg-white p-5">
  <h2 className="font-semibold">{d.hearing_reference}</h2>
- {a?<><p>Status: {a.status}</p>{a.outcome?<p>Outcome: {a.outcome}</p>:null}{a.reasons?<p>Reasons: {a.reasons}</p>:null}</>:<form action={submitAppeal} className="space-y-3">
+ {a?<><p>Status: {a.status}</p>{schedules.filter(h=>h.appeal_id===a.id).map(h=><p key={h.appeal_id}>Hearing: {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue} · {h.status}</p>)}{a.outcome?<p>Outcome: {a.outcome}</p>:null}{a.reasons?<p>Reasons: {a.reasons}</p>:null}</>:<form action={submitAppeal} className="space-y-3">
  <input type="hidden" name="decision" value={d.decision_id}/><input type="hidden" name="person" value={d.person_id}/>
  <label className="block text-sm">Grounds for appeal<textarea name="grounds" required minLength={10} maxLength={4000} rows={4} className="mt-1 w-full rounded border p-2"/></label>
  <label className="block text-sm">Supporting evidence statement (optional)<textarea name="evidence" maxLength={4000} rows={3} className="mt-1 w-full rounded border p-2"/></label>
