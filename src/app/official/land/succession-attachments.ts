@@ -7,7 +7,7 @@ export async function uploadSuccessionAttachment(formData:FormData) {
  const access=await verifyOfficialAccess();
  if(access.status==="unauthenticated") redirect("/official-access");
  if(access.status!=="authorised"||access.membership.role_code!=="authority_admin") redirect("/official?error=unauthorised");
- const fail=()=>redirect("/official/land?status=attachment-failed");
+ function fail():never { return redirect("/official/land?status=attachment-failed"); }
  const evidenceId=String(formData.get("evidenceId")??"");
  const file=formData.get("file");
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(evidenceId)||!(file instanceof File)||file.size<1||file.size>900000) fail();
