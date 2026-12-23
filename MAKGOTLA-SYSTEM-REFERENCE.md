@@ -691,3 +691,9 @@ This document is the spec. It does not shrink.
 - Uses the existing hearing-participant table; no schema migration or existing family record changes were required.
 - Deferred: verified family self-service invitations, direct consent/objection submission, witness evidence uploads, notifications and end-to-end acceptance testing. These require a separately verified participant access workflow and testing with fictional accounts. Official attendance is not proof of consent or legal entitlement.
 - Full permission-catalogue enforcement and the broader Section 18 acceptance scenario remain outstanding.
+
+## Family participation — self-service phase
+
+- Added verified adult community member invitation listing, hearing schedule visibility and one-time consent, objection or position statements. Responses are separate from official-assisted records and audited in Supabase.
+- Family objections block succession approval pending a resolution workflow. No automatic entitlement or allocation changes result from a response.
+- Deferred: official response review and objection resolution, evidence uploads, notifications, response amendments and end-to-end acceptance testing. No production readiness claim.
