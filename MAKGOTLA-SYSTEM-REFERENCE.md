@@ -759,3 +759,10 @@ This document is the spec. It does not shrink.
 - Authority administrators can reschedule a scheduled appeal hearing with a new future time, venue and mandatory reason. The prior hearing details and reason are retained in appeal history; the appellant receives an in-app notice.
 - Existing adjudicated hearings and land records are unchanged. This is an incremental part of Sections 16 and 18, not completion of the participation milestone.
 - Deferred: verified multi-party invitations, attendance registers, appeal evidence submissions, conflict declarations, reviewer reassignment, formal service and end-to-end testing. No production readiness claim.
+
+## Appeal hearing participation — appellant attendance increment
+
+- Verified appellants can accept or decline a scheduled future hearing in the community appeal workspace. Responses may be changed before the hearing; each change is recorded in appeal history.
+- The assigned reviewer can record present, absent or excused attendance after the scheduled time. The official workspace displays the response and attendance; the appellant can view their own record.
+- The existing hearing scheduling notice serves as the invitation to the appellant. A response is not legal service or proof of attendance. Attendance is not automatically inferred from a response.
+- Deferred: additional verified participants and witnesses, separate invitations, conflict declarations, evidence submissions, attendance lock at adjudication, notifications for responses, and end-to-end testing. Existing Bafokeng records were not changed.
