@@ -139,7 +139,7 @@ export async function reviewOfficeAppointment(formData: FormData) {
   if (!appointment) fail("not-found");
   if (["ended", "withdrawn"].includes(appointment.appointment_status)) fail("already-closed");
 
-  let update: Record<string, string | null> = {};
+  const update: Record<string, string | null> = {};
   if (action === "verify") {
     if (appointment.appointment_status !== "pending" || appointment.verified_at) fail("invalid-state");
     update = { appointment_status: "active", verified_by: access.user.id, verified_at: new Date().toISOString() };
