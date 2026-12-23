@@ -795,3 +795,11 @@ This document is the spec. It does not shrink.
 - Attendance records are restricted to the assigned reviewer via database functions and recorded in appeal history. Existing records are unchanged.
 - Deferred: conflict escalation and independent reviewer reassignment, resolution of pending conflicts after initial attendance, reviewer conflict declarations, adjudication readiness gates, attendance corrections, notifications and end-to-end testing. Attendance can currently be recorded before the scheduled hearing; verify timing and workflow before production use.
 - Migration applied to Supabase; code committed to main. Build and deployment verification outstanding.
+
+## Appeal conflict escalation — incremental milestone
+
+- Assigned reviewers submit a one-time conflict declaration with reasons. A declared reviewer conflict blocks adjudication.
+- Pending witness conflicts may be decided as resolved or unresolved by a different authority administrator who is not the witness. Decisions and declarations are audited.
+- Adjudication is blocked without a no-conflict reviewer declaration or while declared witness conflicts remain unresolved. Declared witness conflicts must be escalated for independent resolution.
+- Workspace: /official/land/appeal-conflicts, linked from witness management.
+- Deferred: reviewer reassignment, correction or reconsideration of final declarations and unresolved decisions, full readiness checklist, notifications, and end-to-end testing. Existing historical attendance records are not rewritten; previously recorded declared conflicts may require an independent resolution workflow extension. No existing Bafokeng records were changed. Supabase migrations applied; build and deployment verification outstanding.
