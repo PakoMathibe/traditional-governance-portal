@@ -21,3 +21,12 @@ export async function reviewWitnessStatement(f:FormData){
  if(error)redirect("/official/land/appeal-witnesses?status=failed");
  revalidatePath("/official/land/appeal-witnesses");revalidatePath("/community/services/appeal-witnesses");redirect("/official/land/appeal-witnesses?status=saved");
 }
+
+export async function recordAttendance(f:FormData){
+ const access=await verifyOfficialAccess();if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official-access");
+ const v=String(f.get("id")??""),a=String(f.get("attendance")??""),n=String(f.get("notes")??"").trim(),c=String(f.get("conflict")??""),rn=String(f.get("resolution")??"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)||!["present","absent","excused"].includes(a)||!["none","pending","resolved"].includes(c)||n.length<10||n.length>2000||rn.length>2000)redirect("/official/land/appeal-witnesses?status=failed");
+ const db=await createClient();const {error}=await db.schema("makgotla").rpc("record_appeal_witness_attendance",{v,a,n,c,rn});
+ if(error)redirect("/official/land/appeal-witnesses?status=failed");
+ revalidatePath("/official/land/appeal-witnesses");redirect("/official/land/appeal-witnesses?status=saved");
+}
