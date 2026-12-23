@@ -30,6 +30,15 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
      {responses.length===0?<p className="mt-2 text-xs text-stone-500">No self-service responses submitted.</p>:responses.map(f=><div key={f.participant_id} className="mt-2 rounded-lg bg-stone-50 p-3 text-sm">
       <p className="font-medium">{personLabel(ps.find(p=>p.id===f.participant_id)?.person_id??"")} · {f.response.replaceAll("_"," ")}</p>
       <p className="mt-1 whitespace-pre-wrap">{f.statement}</p>
+      {f.response==="objects"?(()=>{const p=ps.find(x=>x.id===f.participant_id);return p?.resolution_status==="pending"?
+       <form action={resolveSuccessionIssue} className="mt-3 space-y-2">
+        <input type="hidden" name="participantId" value={p.id}/>
+        <input type="hidden" name="resolutionStatus" value="resolved"/>
+        <label className={label}>Documented objection outcome</label>
+        <textarea name="resolutionNote" required minLength={2} maxLength={2000} rows={2} className={field} placeholder="Record the hearing outcome, reasons and supporting reference. This does not change the original objection."/>
+        <button className={button}>Record resolution</button>
+       </form>:<p className="mt-2 text-xs text-emerald-800">Issue {p?.resolution_status??"unavailable"} · {p?.resolution_note??"No outcome recorded"}</p>;})():null}
+
       <p className="mt-1 text-xs text-stone-500">{new Date(f.submitted_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p>
      </div>)}
     </div>
