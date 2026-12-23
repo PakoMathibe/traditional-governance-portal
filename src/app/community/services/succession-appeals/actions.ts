@@ -12,3 +12,11 @@ export async function submitAppeal(form:FormData){
  if(error)redirect("/community/services/succession-appeals?status=failed");
  revalidatePath("/community/services/succession-appeals"); redirect("/community/services/succession-appeals?status=submitted");
 }
+export async function respondToHearing(form:FormData){
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
+ const v=String(form.get("appeal")??""),answer=String(form.get("answer")??"");
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)||!["accepted","declined"].includes(answer))redirect("/community/services/succession-appeals?status=failed");
+ const {error}=await db.schema("makgotla").rpc("respond_appeal_hearing",{v,answer});
+ if(error)redirect("/community/services/succession-appeals?status=failed");
+ revalidatePath("/community/services/succession-appeals");revalidatePath("/official/land/appeal-hearings");redirect("/community/services/succession-appeals?status=response");
+}
