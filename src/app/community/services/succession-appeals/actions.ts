@@ -20,3 +20,12 @@ export async function respondToHearing(form:FormData){
  if(error)redirect("/community/services/succession-appeals?status=failed");
  revalidatePath("/community/services/succession-appeals");revalidatePath("/official/land/appeal-hearings");redirect("/community/services/succession-appeals?status=response");
 }
+
+export async function submitHearingEvidence(form:FormData){
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
+ const v=String(form.get("appeal")??""),statement_text=String(form.get("statement")??"").trim(),reference_text=String(form.get("reference")??"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)||statement_text.length<10||statement_text.length>4000||reference_text.length>1000)redirect("/community/services/succession-appeals?status=failed");
+ const {error}=await db.schema("makgotla").rpc("submit_appeal_evidence",{v,statement_text,reference_text});
+ if(error)redirect("/community/services/succession-appeals?status=failed");
+ revalidatePath("/community/services/succession-appeals");revalidatePath("/official/land/appeal-hearings");redirect("/community/services/succession-appeals?status=evidence");
+}
