@@ -13,6 +13,8 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  db.schema("makgotla").from("succession_decision_appeals").select("id,grounds,evidence_statement,status").eq("authority_id",a).order("submitted_at",{ascending:false}).limit(1000),
  db.schema("makgotla").from("succession_appeal_hearings").select("id,appeal_id,reviewer_id,scheduled_at,venue,status,minutes,recommendation,reasons").eq("authority_id",a).limit(1000),
  db.schema("makgotla").rpc("appeal_reviewer_options")]);
+ const pr=await db.schema("makgotla").rpc("official_appeal_participation");
+ const participation=(pr.data??[]) as {hearing_id:string;response:string|null;attendance:string|null}[];
  const appeals=(ar.data??[]) as Appeal[], hearings=(hr.data??[]) as Hearing[], reviewers=(rr.data??[]) as Reviewer[],status=(await searchParams).status;
  const field="mt-1 w-full rounded border border-stone-300 p-2";
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-5">
@@ -29,7 +31,9 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  <label className="block">Hearing date and time (SAST)<input type="datetime-local" name="time" required className={field}/></label>
  <label className="block">Venue or meeting location<input name="place" required minLength={2} maxLength={500} className={field}/></label>
  <button className="rounded bg-forest-950 px-4 py-2 text-white">Schedule hearing</button></form>:null}
- {h?<><p>Hearing: {h.status} · {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue}</p><p className="text-xs">Reviewer: {h.reviewer_id}</p>
+ {h?<><p>Appellant response: {participation.find(p=>p.hearing_id===h.id)?.response??"Pending"} · Attendance: {participation.find(p=>p.hearing_id===h.id)?.attendance??"Not recorded"}</p>
+ {h.status==="scheduled"&&h.reviewer_id===access.user.id?<details><summary className="cursor-pointer font-semibold">Record appellant attendance</summary><form action={manageAppealHearing} className="space-y-2"><input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="attendance"/><select name="attendance" className={field}><option value="present">Present</option><option value="absent">Absent</option><option value="excused">Excused</option></select><button className="rounded bg-forest-950 px-4 py-2 text-white">Save attendance</button></form><p className="text-xs">Available after the scheduled hearing time.</p></details>:null}
+ <p>Hearing: {h.status} · {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue}</p><p className="text-xs">Reviewer: {h.reviewer_id}</p>
  {h.status==="scheduled"?<details><summary className="cursor-pointer font-semibold">Reschedule hearing</summary><form action={manageAppealHearing} className="space-y-3"><input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="reschedule"/><label className="block">New date and time (SAST)<input type="datetime-local" name="time" required className={field}/></label><label className="block">New venue<input name="place" required minLength={2} maxLength={500} className={field}/></label><label className="block">Reason for rescheduling<textarea name="reason" required minLength={10} maxLength={2000} className={field}/></label><button className="rounded bg-forest-950 px-4 py-2 text-white">Reschedule</button></form></details>:null}
  {h.status==="adjudicated"?<><p>Outcome: {h.recommendation}</p><p>Minutes: {h.minutes}</p><p>Reasons: {h.reasons}</p></>:h.reviewer_id===access.user.id?<form action={manageAppealHearing} className="space-y-3">
  <input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="adjudicate"/>
