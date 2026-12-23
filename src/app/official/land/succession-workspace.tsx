@@ -10,8 +10,9 @@ type Participant={id:string;change_request_id:string;person_id:string;participan
 type Verification={id:string;change_request_id:string;verification_type:string;outcome:string;findings:string;evidence_reference:string|null};
 type Hearing={id:string;change_request_id:string;hearing_reference:string;hearing_type:string;scheduled_at:string;venue:string|null;hearing_status:string;minutes_summary:string|null;findings:string|null};
 
+type FamilyResponse={participant_id:string;response:string;statement:string;submitted_at:string};
 type Attendance={id:string;hearing_id:string;person_id:string;attendance_status:string;statement_summary:string|null};
-export function SuccessionWorkspace({requests,people,participants,verifications,hearings,attendance}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[];attendance:Attendance[]}){
+export function SuccessionWorkspace({requests,people,participants,verifications,hearings,attendance,familyResponses}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[];attendance:Attendance[];familyResponses:FamilyResponse[]}){
  const succession=requests.filter(r=>r.request_status!=="withdrawn");
  const personLabel=(id:string)=>{const p=people.find(x=>x.id===id);return p? p.legal_first_name+" "+p.legal_surname+(p.person_number?" · "+p.person_number:""):"Person unavailable";};
  if(!succession.length)return <section className="rounded-2xl border border-stone-200 bg-white p-6"><h2 className="text-lg font-semibold text-forest-950">Succession verification and family process</h2><p className="mt-2 text-sm text-stone-500">Succession cases will appear here when a succession application is submitted.</p></section>;
@@ -19,10 +20,19 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
   <div><h2 className="text-lg font-semibold text-forest-950">Succession verification and family process</h2><p className="mt-1 text-sm text-stone-500">Record interested parties, family responses, verification findings and hearing outcomes. Objections, competing claimants and unresolved verification items block approval.</p></div>
   {succession.map(r=>{
    const ps=participants.filter(p=>p.change_request_id===r.id);
+   const responses=familyResponses.filter(f=>ps.some(p=>p.id===f.participant_id));
    const vs=verifications.filter(v=>v.change_request_id===r.id);
    const hs=hearings.filter(h=>h.change_request_id===r.id);
    return <article key={r.id} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-5">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-wider text-forest-700">Succession case</p><h3 className="mt-1 font-semibold text-forest-950">Proposed successor: {personLabel(r.proposed_person_id)}</h3><p className="mt-1 text-xs text-stone-500">Request {r.id}</p></div><span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold capitalize">{r.request_status.replaceAll("_"," ")}</span></div>
+    <div className="rounded-xl border border-stone-200 p-4">
+     <h4 className="font-semibold text-sm text-forest-950">Community-submitted family responses</h4>
+     {responses.length===0?<p className="mt-2 text-xs text-stone-500">No self-service responses submitted.</p>:responses.map(f=><div key={f.participant_id} className="mt-2 rounded-lg bg-stone-50 p-3 text-sm">
+      <p className="font-medium">{personLabel(ps.find(p=>p.id===f.participant_id)?.person_id??"")} · {f.response.replaceAll("_"," ")}</p>
+      <p className="mt-1 whitespace-pre-wrap">{f.statement}</p>
+      <p className="mt-1 text-xs text-stone-500">{new Date(f.submitted_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p>
+     </div>)}
+    </div>
     <div className="grid gap-4 lg:grid-cols-2">
      <div className="rounded-xl border border-stone-200 p-4">
       <h4 className="font-semibold text-sm text-forest-950">Family members and claimants ({ps.length})</h4>
