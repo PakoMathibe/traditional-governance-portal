@@ -23,6 +23,7 @@ export default async function Decisions({searchParams}:{searchParams:Promise<{st
  const status=(await searchParams).status;
  return <main className="min-h-screen bg-cream-50 p-5"><div className="mx-auto max-w-4xl space-y-5">
  <Link href="/official/land" className="text-sm font-semibold text-forest-800">← Land administration</Link>
+ <Link href="/official/land/appeals" className="inline-block font-semibold text-forest-800">Manage decision appeals →</Link>
  <h1 className="text-2xl font-semibold text-forest-950">Formal hearing decisions</h1>
  <p className="text-sm text-stone-600">Record findings for held hearings. Save a draft before publishing. Published decisions cannot be edited here.</p>
  {status?<p role="status" className="rounded-lg bg-white p-3 text-sm">{status==="saved"?"Draft saved.":status==="published"?"Decision published to hearing participants.":"Decision could not be saved. Check the details and evidence."}</p>:null}
