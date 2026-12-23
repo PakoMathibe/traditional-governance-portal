@@ -730,3 +730,11 @@ This document is the spec. It does not shrink.
 - Database triggers create in-app notices when an official records an invitation in hearing attendance, changes a hearing to held, adjourned or cancelled, or resolves or withdraws a participant issue. Hearing outcome notices go to recorded hearing participants. Notices direct participants to the authority for formal details; private findings and evidence are not included.
 - Notifications are protected by recipient-based row policies. No email or SMS is sent. Existing records were not backfilled or modified.
 - Deferred: formal findings linked to individual evidence, published outcome documents, officer notification history and read-receipt reporting, delivery channels, rescheduling notices, and end-to-end testing with fictional accounts. Notification records are not proof of delivery or legal service.
+
+## Formal succession hearing decisions — incremental milestone
+
+- Authority administrators can save a structured finding, decision and reasons for a held hearing, with optional links to verified evidence from the same case and hearing.
+- A saved draft can be published when its contents match the saved record. Published decisions are immutable through the decision workflow. Draft saves and publication retain actor, timestamp and snapshots in the decision history.
+- Publication generates in-app notices for recorded hearing participants. Verified self-linked participants can view published decisions in their succession inbox; drafts and history are restricted to authority administrators.
+- No land allocation, entitlement or succession approval is changed automatically. Publication is not proof of legal service or a substitute for a lawful decision.
+- Deferred: independent second-person approval, amendments or appeals, evidence-level finding narratives, formal signed documents, delivery receipts and end-to-end acceptance testing. Existing records were not changed.
