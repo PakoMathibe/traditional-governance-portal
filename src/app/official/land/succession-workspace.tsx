@@ -1,3 +1,4 @@
+import { SuccessionEvidence } from "./succession-evidence";
 import { addSuccessionParticipant, recordSuccessionConsent, addSuccessionVerification, scheduleSuccessionHearing, recordSuccessionHearingOutcome, resolveSuccessionIssue, recordSuccessionAttendance } from "./actions";
 
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
@@ -10,9 +11,10 @@ type Participant={id:string;change_request_id:string;person_id:string;participan
 type Verification={id:string;change_request_id:string;verification_type:string;outcome:string;findings:string;evidence_reference:string|null};
 type Hearing={id:string;change_request_id:string;hearing_reference:string;hearing_type:string;scheduled_at:string;venue:string|null;hearing_status:string;minutes_summary:string|null;findings:string|null};
 
+type Evidence={id:string;change_request_id:string;hearing_id:string|null;participant_id:string|null;evidence_type:string;evidence_reference:string;summary:string;review_status:string;review_note:string|null;recorded_at:string};
 type FamilyResponse={participant_id:string;response:string;statement:string;submitted_at:string};
 type Attendance={id:string;hearing_id:string;person_id:string;attendance_status:string;statement_summary:string|null};
-export function SuccessionWorkspace({requests,people,participants,verifications,hearings,attendance,familyResponses}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[];attendance:Attendance[];familyResponses:FamilyResponse[]}){
+export function SuccessionWorkspace({requests,people,participants,verifications,hearings,attendance,familyResponses,evidence}:{requests:Request[];people:Person[];participants:Participant[];verifications:Verification[];hearings:Hearing[];attendance:Attendance[];familyResponses:FamilyResponse[];evidence:Evidence[]}){
  const succession=requests.filter(r=>r.request_status!=="withdrawn");
  const personLabel=(id:string)=>{const p=people.find(x=>x.id===id);return p? p.legal_first_name+" "+p.legal_surname+(p.person_number?" · "+p.person_number:""):"Person unavailable";};
  if(!succession.length)return <section className="rounded-2xl border border-stone-200 bg-white p-6"><h2 className="text-lg font-semibold text-forest-950">Succession verification and family process</h2><p className="mt-2 text-sm text-stone-500">Succession cases will appear here when a succession application is submitted.</p></section>;
@@ -68,6 +70,7 @@ export function SuccessionWorkspace({requests,people,participants,verifications,
       {vs.map(v=><div key={v.id} className="mt-2 rounded-lg bg-stone-50 p-3"><p className="text-xs font-semibold capitalize">{v.verification_type.replaceAll("_"," ")} · {v.outcome.replaceAll("_"," ")}</p><p className="mt-1 whitespace-pre-wrap text-xs">{v.findings}</p>{v.evidence_reference?<p className="mt-1 text-xs text-stone-500">Ref: {v.evidence_reference}</p>:null}</div>)}
      </div>
     </div>
+    <SuccessionEvidence requestId={r.id} evidence={evidence} hearings={hs} participants={ps} people={people}/>
     <div className="rounded-xl border border-stone-200 p-4">
      <h4 className="font-semibold text-sm text-forest-950">Family meetings and hearings ({hs.length})</h4>
      <form action={scheduleSuccessionHearing} className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input type="hidden" name="changeRequestId" value={r.id}/><input name="hearingReference" required maxLength={80} className={field} placeholder="Hearing reference"/><select name="hearingType" className={field}><option value="succession_review">Succession review</option><option value="family_meeting">Family meeting</option><option value="objection_hearing">Objection hearing</option><option value="mediation">Mediation</option><option value="other">Other</option></select><input name="scheduledAt" type="datetime-local" required className={field}/><input name="venue" maxLength={240} className={field} placeholder="Venue / meeting link"/><button className={button}>Schedule hearing</button></form>
