@@ -30,7 +30,7 @@ export default async function AppealHearings({searchParams}:{searchParams:Promis
  <label className="block">Venue or meeting location<input name="place" required minLength={2} maxLength={500} className={field}/></label>
  <button className="rounded bg-forest-950 px-4 py-2 text-white">Schedule hearing</button></form>:null}
  {h?<><p>Hearing: {h.status} · {new Date(h.scheduled_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {h.venue}</p><p className="text-xs">Reviewer: {h.reviewer_id}</p>
- {h.status==="adjudicated"?<><p>Outcome: {h.recommendation}</p><p>Minutes: {h.minutes}</p><p>Reasons: {h.reasons}</p></>:h.reviewer_id===access.membership.user_id?<form action={manageAppealHearing} className="space-y-3">
+ {h.status==="adjudicated"?<><p>Outcome: {h.recommendation}</p><p>Minutes: {h.minutes}</p><p>Reasons: {h.reasons}</p></>:h.reviewer_id===access.user.id?<form action={manageAppealHearing} className="space-y-3">
  <input type="hidden" name="id" value={h.id}/><input type="hidden" name="mode" value="adjudicate"/>
  <label className="block">Hearing minutes and attendance<textarea name="minutes" required minLength={10} maxLength={8000} rows={4} className={field}/></label>
  <label className="block">Outcome<select name="outcome" className={field}><option value="upheld">Upheld</option><option value="amended">Amended</option><option value="reversed">Reversed</option><option value="referred_back">Referred back</option></select></label>
