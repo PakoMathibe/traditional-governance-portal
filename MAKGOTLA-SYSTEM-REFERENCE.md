@@ -723,3 +723,10 @@ This document is the spec. It does not shrink.
 - Files use the existing private land-evidence bucket, with time-limited signed retrieval links. Attachment metadata is retained and audited through database records; pending uploads may remain if an upload fails.
 - Existing evidence and community records were not modified. Two additive database migrations create the attachment register and metadata guard.
 - Deferred: community self-service uploads, larger files, malware scanning, attachment replacement and cleanup, per-download access history, notifications and end-to-end acceptance testing. File signature checks are not malware scanning. Do not use real sensitive documents until the full workflow has been tested.
+
+## Succession participant notifications — incremental milestone
+
+- A community inbox lists hearing invitations, hearing status outcomes and issue resolutions for the signed-in user's verified self-linked person record. The inbox supports marking individual notifications as read.
+- Database triggers create in-app notices when an official records an invitation in hearing attendance, changes a hearing to held, adjourned or cancelled, or resolves or withdraws a participant issue. Hearing outcome notices go to recorded hearing participants. Notices direct participants to the authority for formal details; private findings and evidence are not included.
+- Notifications are protected by recipient-based row policies. No email or SMS is sent. Existing records were not backfilled or modified.
+- Deferred: formal findings linked to individual evidence, published outcome documents, officer notification history and read-receipt reporting, delivery channels, rescheduling notices, and end-to-end testing with fictional accounts. Notification records are not proof of delivery or legal service.
