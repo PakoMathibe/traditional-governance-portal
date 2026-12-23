@@ -753,3 +753,9 @@ This document is the spec. It does not shrink.
 - After the scheduled time, the assigned reviewer can record minutes (including attendance), outcome and reasons. The workflow records an audit snapshot and publishes the appeal outcome. The original decision remains unchanged.
 - Hearing adjudication is enforced for appeals with a scheduled hearing. Earlier direct appeal decisions remain supported for appeals without a hearing.
 - Deferred: multi-party invitations and attendance registers, evidence submissions for the appeal hearing, rescheduling, reviewer reassignment and conflict declarations, legal deadlines, formal service, implementation of amended land entitlements and end-to-end testing. Minutes are free text, not a verified attendance register. No existing Bafokeng records were changed.
+
+## Appeal hearing participation — rescheduling increment
+
+- Authority administrators can reschedule a scheduled appeal hearing with a new future time, venue and mandatory reason. The prior hearing details and reason are retained in appeal history; the appellant receives an in-app notice.
+- Existing adjudicated hearings and land records are unchanged. This is an incremental part of Sections 16 and 18, not completion of the participation milestone.
+- Deferred: verified multi-party invitations, attendance registers, appeal evidence submissions, conflict declarations, reviewer reassignment, formal service and end-to-end testing. No production readiness claim.
