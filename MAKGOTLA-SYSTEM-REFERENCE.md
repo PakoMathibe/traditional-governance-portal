@@ -787,3 +787,11 @@ This document is the spec. It does not shrink.
 - The assigned authority reviewer can assess each statement once as verified, inconclusive or not verified, with reasons. The witness can view the review. Submission and review are recorded in appeal history.
 - Witness and reviewer workspaces are linked from the appeal pages. Statement records are restricted to the verified witness and assigned reviewer through database functions.
 - Deferred: witness attendance register, handling or escalation of declared conflicts, independent reviewer conflict declarations, attachments, notifications, statement amendments, legal service and end-to-end testing. Review does not establish truth or automatically change a decision. No existing Bafokeng records were changed; deployment and build verification remain outstanding.
+
+
+## Appeal witness attendance — incremental milestone
+
+- Assigned authority reviewers can record present, absent or excused attendance once for accepted witnesses, with notes and a conflict status (none, pending or resolved). Resolved conflicts require a written explanation; declared conflicts cannot be marked none.
+- Attendance records are restricted to the assigned reviewer via database functions and recorded in appeal history. Existing records are unchanged.
+- Deferred: conflict escalation and independent reviewer reassignment, resolution of pending conflicts after initial attendance, reviewer conflict declarations, adjudication readiness gates, attendance corrections, notifications and end-to-end testing. Attendance can currently be recorded before the scheduled hearing; verify timing and workflow before production use.
+- Migration applied to Supabase; code committed to main. Build and deployment verification outstanding.
