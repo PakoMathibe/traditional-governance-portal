@@ -780,3 +780,10 @@ This document is the spec. It does not shrink.
 - Invited people can accept or decline in the community witness workspace. Responses and invitations are recorded in appeal history. Reviewers can see the response in the official workspace.
 - The official appeal hearings and community appeals pages link to the new workspaces. The person selector currently displays IDs, not names. Invitations are in-app records, not proof of legal service.
 - Deferred: independent witness statements, attendance, conflict declarations, invitation notifications, identity verification beyond existing verified self links, name display, attachments and end-to-end testing. No existing Bafokeng records were changed. Vercel deployment and build verification remain outstanding.
+
+## Independent appeal witness statements — incremental milestone
+
+- Accepted, verified witnesses may submit one independent text statement and a mandatory conflict-of-interest declaration before the scheduled hearing. A yes/no declaration and explanation are retained.
+- The assigned authority reviewer can assess each statement once as verified, inconclusive or not verified, with reasons. The witness can view the review. Submission and review are recorded in appeal history.
+- Witness and reviewer workspaces are linked from the appeal pages. Statement records are restricted to the verified witness and assigned reviewer through database functions.
+- Deferred: witness attendance register, handling or escalation of declared conflicts, independent reviewer conflict declarations, attachments, notifications, statement amendments, legal service and end-to-end testing. Review does not establish truth or automatically change a decision. No existing Bafokeng records were changed; deployment and build verification remain outstanding.
