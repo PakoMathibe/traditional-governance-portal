@@ -1,3 +1,4 @@
+import { uploadSuccessionAttachment } from "./succession-attachments";
 import { addSuccessionEvidence, reviewSuccessionEvidence } from "./actions";
 type Evidence={id:string;change_request_id:string;hearing_id:string|null;participant_id:string|null;evidence_type:string;evidence_reference:string;summary:string;review_status:string;review_note:string|null;recorded_at:string};
 type Hearing={id:string;hearing_reference:string};
@@ -5,7 +6,7 @@ type Participant={id:string;person_id:string};
 type Person={id:string;legal_first_name:string;legal_surname:string};
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
 const button="rounded-lg bg-forest-950 px-3 py-2 text-xs font-semibold text-white";
-export function SuccessionEvidence({requestId,evidence,hearings,participants,people}:{requestId:string;evidence:Evidence[];hearings:Hearing[];participants:Participant[];people:Person[]}) {
+export function SuccessionEvidence({requestId,evidence,hearings,participants,people,attachments}:{requestId:string;evidence:Evidence[];hearings:Hearing[];participants:Participant[];people:Person[];attachments:{id:string;evidence_id:string;name:string;url:string|null}[]}) {
  const name=(id:string)=>{const p=people.find(x=>x.id===id);return p?p.legal_first_name+" "+p.legal_surname:"Person unavailable";};
  const rows=evidence.filter(e=>e.change_request_id===requestId);
  return <section className="rounded-xl border border-stone-200 p-4 space-y-3">
@@ -25,6 +26,8 @@ export function SuccessionEvidence({requestId,evidence,hearings,participants,peo
  <p>Reference: {e.evidence_reference}</p><p className="whitespace-pre-wrap">{e.summary}</p>
  {e.hearing_id?<p className="text-xs">Hearing: {hearings.find(h=>h.id===e.hearing_id)?.hearing_reference??"Unavailable"}</p>:null}
  {e.participant_id?<p className="text-xs">Person: {name(participants.find(p=>p.id===e.participant_id)?.person_id??"")}</p>:null}
+ {attachments.filter(a=>a.evidence_id===e.id).map(a=><p key={a.id} className="text-xs">{a.url?<a href={a.url} target="_blank" rel="noreferrer" className="font-semibold underline">{a.name}</a>:a.name+" (unavailable)"}</p>)}
+ {e.review_status==="pending"?<form action={uploadSuccessionAttachment} className="flex flex-wrap items-center gap-2"><input type="hidden" name="evidenceId" value={e.id}/><input type="file" name="file" required accept="application/pdf,image/jpeg,image/png" className="text-xs"/><button className={button}>Attach file</button><p className="w-full text-xs text-stone-500">PDF, JPEG or PNG; maximum 900 KB.</p></form>:null}
  {e.review_status==="pending"?<form action={reviewSuccessionEvidence} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
  <input type="hidden" name="evidenceId" value={e.id}/>
  <select name="reviewStatus" className={field} aria-label="Review outcome"><option value="verified">Verified</option><option value="inconclusive">Inconclusive</option><option value="not_verified">Not verified</option></select>
