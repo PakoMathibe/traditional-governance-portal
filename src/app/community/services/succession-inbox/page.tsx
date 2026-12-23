@@ -21,6 +21,7 @@ export default async function SuccessionInbox(){
  <p className="mt-1 text-sm text-stone-600">Hearing invitations, outcomes and issue updates for your verified person record.</p>
  </div></header>
  <section className="mx-auto max-w-4xl space-y-3 px-5 py-8">
+ <Link href="/community/services/succession-appeals" className="inline-block font-semibold text-forest-800">Submit or view decision appeals →</Link>
  <h2 className="text-lg font-semibold">Published hearing decisions</h2>
  {published.error?<p role="alert">Decisions could not be loaded.</p>:decisions.length===0?<p className="text-sm text-stone-600">No published decisions.</p>:decisions.map(d=><article key={d.id} className="space-y-2 rounded-xl border border-stone-200 bg-white p-5"><p className="text-xs text-stone-500">{d.published_at?new Date(d.published_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):""}</p><p><b>Finding:</b> {d.finding}</p><p><b>Decision:</b> {d.decision}</p><p><b>Reasons:</b> {d.reasons}</p></article>)}
  <h2 className="text-lg font-semibold">Notifications</h2>
