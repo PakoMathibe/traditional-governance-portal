@@ -738,3 +738,11 @@ This document is the spec. It does not shrink.
 - Publication generates in-app notices for recorded hearing participants. Verified self-linked participants can view published decisions in their succession inbox; drafts and history are restricted to authority administrators.
 - No land allocation, entitlement or succession approval is changed automatically. Publication is not proof of legal service or a substitute for a lawful decision.
 - Deferred: independent second-person approval, amendments or appeals, evidence-level finding narratives, formal signed documents, delivery receipts and end-to-end acceptance testing. Existing records were not changed.
+
+## Succession decision appeals — incremental milestone
+
+- Verified self-linked hearing participants may submit one appeal per published decision and person, with grounds and an optional evidence statement, from the succession inbox.
+- Authority administrators can review appeals and record an upheld, amended, reversed or referred-back outcome with reasons. The original decision publisher cannot record the appeal outcome.
+- Submissions and outcomes are recorded in an append-only workflow history. The appellant receives an in-app outcome notification and can view the result.
+- Original decisions remain unchanged. Appeal outcomes do not automatically alter land allocations or implement amended terms.
+- Deferred: configurable statutory deadlines and eligibility rules, appeal hearings, file attachments, independent reviewer assignment, formal service and end-to-end acceptance testing. No legal appeal deadline is enforced by this pilot.
