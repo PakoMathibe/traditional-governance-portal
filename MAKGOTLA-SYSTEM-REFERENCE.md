@@ -803,3 +803,10 @@ This document is the spec. It does not shrink.
 - Adjudication is blocked without a no-conflict reviewer declaration or while declared witness conflicts remain unresolved. Declared witness conflicts must be escalated for independent resolution.
 - Workspace: /official/land/appeal-conflicts, linked from witness management.
 - Deferred: reviewer reassignment, correction or reconsideration of final declarations and unresolved decisions, full readiness checklist, notifications, and end-to-end testing. Existing historical attendance records are not rewritten; previously recorded declared conflicts may require an independent resolution workflow extension. No existing Bafokeng records were changed. Supabase migrations applied; build and deployment verification outstanding.
+
+## Independent reviewer appointment and reassignment — incremental milestone
+
+- A different authority administrator can reassign a scheduled appeal hearing with written reasons. Candidates must be active authority-wide administrators, excluding the original decision publisher, verified appellant or witnesses, previous reviewers and declared conflicted candidates.
+- Previous declarations are retained; replacement reviewers must make their own declaration before adjudication. Hearing responsibility follows the current reviewer.
+- Appointment history and appeal audit events retain previous and new reviewers, reasons and actor. Workspace: /official/land/appeal-reviewers, linked from conflict management.
+- Deferred: appointment notifications, formal acceptance, full readiness checklist, operational conflict verification and end-to-end testing. Supabase migrations applied and code committed to main; build and deployment verification outstanding. Existing Bafokeng records unchanged.
