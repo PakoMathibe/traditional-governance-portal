@@ -697,3 +697,9 @@ This document is the spec. It does not shrink.
 - Added verified adult community member invitation listing, hearing schedule visibility and one-time consent, objection or position statements. Responses are separate from official-assisted records and audited in Supabase.
 - Family objections block succession approval pending a resolution workflow. No automatic entitlement or allocation changes result from a response.
 - Deferred: official response review and objection resolution, evidence uploads, notifications, response amendments and end-to-end acceptance testing. No production readiness claim.
+
+## Family objection resolution — incremental milestone
+
+- Officials can record a documented resolution against a community-submitted objection using the existing participant issue register. The original response remains immutable.
+- Succession approval checks for a resolved or withdrawn issue with a recorded reason; other succession approval checks remain in force. An administrative resolution is not proof of legal entitlement or family consent.
+- Deferred: dedicated witness evidence uploads, hearing outcome linkage, participant notification, resolution amendments and end-to-end testing. These require a fuller evidence and review workflow.
