@@ -525,3 +525,30 @@ export async function recordSuccessionAttendance(formData: FormData) {
  if (error) { console.error("Succession attendance failed",error.code); fail("succession-attendance-failed"); }
  redirect("/official/land?status=succession-attendance-saved");
 }
+
+export async function addSuccessionEvidence(formData: FormData) {
+ const access=await requireAdmin();
+ const requestId=field(formData,"changeRequestId",64), hearing=field(formData,"hearingId",64), participant=field(formData,"participantId",64);
+ const type=field(formData,"evidenceType",32), reference=field(formData,"evidenceReference",500), summary=field(formData,"summary",4000);
+ if(!uuid.test(requestId)||(hearing&&!uuid.test(hearing))||(participant&&!uuid.test(participant))||
+ !["witness_statement","document_reference","oral_evidence","other"].includes(type)||reference.length<2||summary.length<2) fail("evidence-invalid");
+ const db=await createClient();
+ const {error}=await db.schema("makgotla").from("land_succession_evidence").insert({
+ authority_id:access.membership.authority_id,change_request_id:requestId,hearing_id:hearing||null,participant_id:participant||null,
+ evidence_type:type,evidence_reference:reference,summary,recorded_by:access.user.id
+ });
+ if(error){console.error("Evidence recording failed",error.code);fail("evidence-failed");}
+ redirect("/official/land?status=evidence-saved");
+}
+
+export async function reviewSuccessionEvidence(formData: FormData) {
+ const access=await requireAdmin();
+ const id=field(formData,"evidenceId",64), status=field(formData,"reviewStatus",24), note=field(formData,"reviewNote",2000);
+ if(!uuid.test(id)||!["verified","inconclusive","not_verified"].includes(status)||note.length<2) fail("evidence-invalid");
+ const db=await createClient();
+ const {data,error}=await db.schema("makgotla").from("land_succession_evidence")
+ .update({review_status:status,review_note:note,reviewed_by:access.user.id,reviewed_at:new Date().toISOString()})
+ .eq("id",id).eq("authority_id",access.membership.authority_id).eq("review_status","pending").select("id").maybeSingle();
+ if(error||!data){console.error("Evidence review failed",error?.code);fail("evidence-failed");}
+ redirect("/official/land?status=evidence-reviewed");
+}
