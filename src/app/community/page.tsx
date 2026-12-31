@@ -16,8 +16,6 @@ const nav = [
   { href: "/community", label: "Home", icon: "⌂" },
   { href: "/community/services", label: "Services", icon: "▦" },
   { href: "/community/applications", label: "Applications", icon: "▤" },
-  { href: "/community/services/proof-of-residence", label: "Residence", icon: "▤" },
-  { href: "/community/services/land", label: "Land / PTO", icon: "⌖" },
   { href: "/community/services/family-participation", label: "Family", icon: "♧" },
 ];
 
