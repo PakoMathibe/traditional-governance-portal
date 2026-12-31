@@ -170,7 +170,7 @@ function LoginForm() {
 
         <div className="mt-6 text-center">
           <p className="text-sm text-stone-600">
-            Don't have a community account?
+            Don&apos;t have a community account?
           </p>
 
           <Link
