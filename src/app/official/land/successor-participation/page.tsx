@@ -26,6 +26,7 @@ export default async function Participation({searchParams}:{searchParams:Promise
  <button className="rounded bg-forest-950 px-4 py-2 text-white">Invite successor</button></form>:null}
  </section>})}
  {!reviews.error&&(reviews.data??[]).length===0?<p>No approved successor assessments.</p>:null}
+ <p><Link href="/official/land/family-register">Manage succession family register →</Link></p>
  <p>Successors can respond at <Link href="/successor-invitations">My successor invitations</Link>.</p>
  </div></main>;
 }
