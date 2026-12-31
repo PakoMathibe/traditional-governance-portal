@@ -16,8 +16,7 @@ create table if not exists makgotla.governance_document_versions (
 create index if not exists governance_document_versions_doc_idx on makgotla.governance_document_versions(document_id,version_number desc);
 alter table makgotla.governance_document_versions enable row level security;
 create policy governance_document_versions_admin_select on makgotla.governance_document_versions for select to authenticated using(private.has_authority_admin_access(authority_id));
-create policy governance_document_versions_admin_insert on makgotla.governance_document_versions for insert to authenticated with check(private.has_authority_admin_access(authority_id) and uploaded_by=(select auth.uid()));
-grant select,insert on makgotla.governance_document_versions to authenticated;
+grant select on makgotla.governance_document_versions to authenticated;
 
 create table if not exists makgotla.governance_document_events (
  id bigint generated always as identity primary key,
@@ -46,10 +45,10 @@ begin
  if new.id<>old.id or new.authority_id<>old.authority_id or new.uploaded_by<>old.uploaded_by or new.created_at<>old.created_at then
   raise exception 'Document identity fields are immutable';
  end if;
- if old.document_status in ('approved','published','archived') and
+ if old.document_status in ('submitted','approved','published','archived') and
    (new.title,new.category,new.reference_number,new.description,new.meeting_id,new.resolution_id,new.body_id,new.effective_date)
    is distinct from (old.title,old.category,old.reference_number,old.description,old.meeting_id,old.resolution_id,old.body_id,old.effective_date) then
-  raise exception 'Approved document metadata cannot be silently changed';
+  raise exception 'Submitted or approved document metadata cannot be silently changed';
  end if;
  if (new.storage_path,new.original_file_name,new.mime_type,new.size_bytes,new.version_number)
    is distinct from (old.storage_path,old.original_file_name,old.mime_type,old.size_bytes,old.version_number) then
@@ -98,6 +97,8 @@ drop trigger if exists governance_documents_guard_update on makgotla.governance_
 create trigger governance_documents_guard_update before update on makgotla.governance_documents for each row execute function private.guard_governance_document_update();
 drop trigger if exists governance_documents_capture_change on makgotla.governance_documents;
 create trigger governance_documents_capture_change after insert or update on makgotla.governance_documents for each row execute function private.capture_governance_document_change();
+
+drop policy if exists governance_records_admin_delete on storage.objects;
 
 create or replace function private.reject_governance_document_event_mutation()
 returns trigger language plpgsql set search_path='' as $$ begin raise exception 'Governance document audit events are append-only'; end; $$;
