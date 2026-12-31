@@ -91,6 +91,7 @@ export default async function CommunityNotificationsPage({
       </header>
 
       <div className="mx-auto max-w-5xl space-y-5 px-5 py-7 sm:px-8">
+        <Link href="/community/announcements" className="block rounded-xl border border-stone-200 bg-white p-4 font-semibold text-forest-800">Community announcements →</Link>
         {statusMessage ? <p role={params.status === "error" ? "alert" : "status"} className="rounded-xl border border-stone-200 bg-white p-4 text-sm">{statusMessage}</p> : null}
         {loadError ? (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
