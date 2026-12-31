@@ -1,3 +1,4 @@
+import { markAnnouncementRead } from "./actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ export default async function CommunityAnnouncements() {
   const {data:links,error:linkError} = await db.schema("makgotla").from("person_account_links").select("authority_id").eq("user_id",user.id).eq("link_type","self").eq("verification_status","verified");
   const ids = [...new Set((links ?? []).map(x=>x.authority_id as string))];
   const result = ids.length ? await db.schema("makgotla").from("community_announcements").select("id,authority_id,title,body,kind,published_at").in("authority_id",ids).eq("status","published").order("published_at",{ascending:false}).limit(100) : null;
+  const {data:deliveries} = await db.schema("makgotla").from("community_announcement_deliveries").select("announcement_id,read_at").eq("user_id",user.id);
   const items = (result?.data ?? []) as Item[];
   return <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
     <header className="border-b bg-white"><div className="mx-auto max-w-3xl px-5 py-5">
@@ -24,6 +26,7 @@ export default async function CommunityAnnouncements() {
         <p className="text-xs uppercase text-stone-500">{x.kind} · {new Date(x.published_at).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p>
         <h2 className="mt-2 text-lg font-semibold text-forest-950">{x.title}</h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{x.body}</p>
+        {deliveries?.find(d=>d.announcement_id===x.id)?.read_at ? <p className="mt-3 text-xs text-stone-500">Read</p> : <form action={markAnnouncementRead} className="mt-3"><input type="hidden" name="id" value={x.id}/><button className="text-sm font-semibold text-forest-800">Mark as read</button></form>}
       </article>)}
     </div>
   </main>;
