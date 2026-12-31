@@ -43,7 +43,7 @@ export default async function RegisterPage({
     }
 
     authorities = data ?? [];
-  } catch (error) {
+  } catch {
     console.error("Authority list could not be loaded.");
     authorityLookupFailed = true;
   }
