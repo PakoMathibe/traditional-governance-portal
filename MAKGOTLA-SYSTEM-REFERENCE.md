@@ -830,3 +830,8 @@ This document is the spec. It does not shrink.
 - An administrator other than the adjudicator records a plan; a different administrator from the planner records completion evidence. Both actions are audited in appeal history.
 - Workspace: /official/land/appeal-implementation, linked from decision appeals.
 - This is a tracking register only: it does not automatically modify allocations, holders, occupancy or legal rights. Actual controlled land changes, rehearing creation, notification integration and end-to-end testing remain deferred. No existing Bafokeng records changed. Supabase migration applied; build and deployment verification pending.
+
+
+## Appeal execution authorisation
+
+Implemented: authority-scoped proposal and independent approval register for recorded appeal implementation records, with audit history and a linked official page. Actions are no change, holder change, revoke or refer back. This is authorisation only: no allocation, holder or legal right is changed. Actual execution, outcome/action validation, successor verification, reversals and end-to-end testing remain deferred. Build and deployment verification pending.
