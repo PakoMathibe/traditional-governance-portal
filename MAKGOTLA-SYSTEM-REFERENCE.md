@@ -1579,3 +1579,9 @@ Next delivery:
 - Authority administrators can save minutes for held meetings, propose linked resolutions and record approved, rejected, deferred or withdrawn decisions. Approved resolutions appear in the existing implementation-action workspace.
 - Uses existing meeting minutes and resolution tables; no migration or existing data changes. Decisions are restricted to proposed resolutions in the UI action.
 - Deferred: formal minutes approval and version history, voting and recusal rules, amendments to deferred decisions, configurable permissions and authenticated acceptance testing. No production deployment performed.
+
+### S28 — Formal minutes approval and version history (initial implementation)
+
+- Added an authority-scoped minutes version register with draft, submitted, approved and rejected states. Submitted minutes require a different authority administrator to approve or return them; the submitter cannot approve their own version.
+- Approval mirrors the approved text to the existing meeting minutes field for compatibility. Existing non-empty minutes are preserved and imported as version 1 drafts; no meeting or community records are deleted or overwritten during migration.
+- Deferred: configurable approval roles, meeting-chair/quorum approval policy, digital signatures, attachments, retention rules and immutable database-enforced audit history. Authenticated acceptance and CI remain pending; no production deployment performed.
