@@ -14,7 +14,7 @@ export default async function FamilyRegister({searchParams}:{searchParams:Promis
  ]);
  const status=(await searchParams).status;
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
- <Link href="/official/land/successor-participation">← Beneficiary participation</Link>
+ <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/official/land/successor-participation">← Beneficiary participation</Link><Link className="font-medium text-green-900 underline" href="/official/land/family-objections">Family objections &amp; readiness →</Link></div>
  <h1 className="text-2xl font-semibold">Succession family register</h1>
  <p>Nominate family participants for independent relationship review. Verification does not establish inheritance rights.</p>
  {status?<p role="status">{status==="saved"?"Record saved.":"Unable to save. Check the details and reviewer permissions."}</p>:null}
