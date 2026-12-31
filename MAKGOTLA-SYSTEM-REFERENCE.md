@@ -1379,3 +1379,20 @@ Verification:
 - No Vercel deployment was triggered. Production remains on the older deployment recorded in S10/S12 and does not yet contain the dashboard repair.
 
 Release gate: obtain a green current-main CI run (lint, type-check and production build), then perform authenticated browser acceptance checks for authority-admin and governance-official accounts. Only then consider a Vercel production deployment.
+
+
+### S14 — CI release gates green (31 December 2026)
+
+- Current validated source commit: `5f25c5c654bd4c0a57e270cd7168e804f4ddca82`.
+- GitHub Actions run: `53030031243` — conclusion `success`.
+- Dependency installation: passed.
+- ESLint: passed.
+- TypeScript check (`npx tsc --noEmit`): passed.
+- Next.js production build (`npm run build`): passed.
+- No lint suppressions, skipped checks or relaxed TypeScript settings were introduced.
+- The workflow concurrency group was versioned to `makgotla-ci-v2` to release the current-main validation run from an older workflow execution that remained stuck in progress without starting job steps. The normal same-branch cancellation behaviour remains enabled for the new group.
+- This is source/build validation only. No authenticated browser acceptance tests have yet been performed.
+- Vercel production has not been updated. The previous production deployment still references the older `ec5b32b4cae60c587c2162f93807b92af1fc816e` source commit. The dashboard navigation repair and CI fixes are therefore committed and build-verified in GitHub, but not yet confirmed on the live domain.
+- No Supabase database, storage, membership, appointment or authority records were changed.
+
+Next release gate: conduct role-specific browser acceptance against a staged build (authority administrator and governance official), confirm the route-level redirects and authority scoping, then promote the tested production deployment. Do not deploy directly to the live domain before those checks.
