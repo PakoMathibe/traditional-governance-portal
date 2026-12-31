@@ -1567,3 +1567,9 @@ Next delivery:
 - Added authority-admin invitations to scheduled meetings, RSVP register, and a community calendar of invitations for verified self-linked people. Members can accept, decline or mark tentative. Responses are stored per person and meeting.
 - Added additive invitation table and scoped database functions; no existing authority records changed. Migrations included in repository.
 - Deferred: attendance recording, quorum calculation, reminders, calendar-wide public events, invitation cancellation, and authenticated end-to-end acceptance. RSVP is not attendance. No production deployment performed.
+
+### S26 — Meeting attendance and quorum (initial implementation)
+
+- Authority administrators can record present, apology, absent and excused attendance for active body memberships on the meeting date, using the existing attendance table. RSVP remains separate.
+- The register shows distinct present people and compares against the meeting's configured numeric quorum. Zero means not configured. This is indicative: voting eligibility, recusals, proxy rules and historical membership changes are not modelled.
+- No database migration or existing records changed. Deferred: minutes integration, formal quorum certification, attendance change history and configurable permission catalogue integration. Authenticated acceptance and CI verification remain pending; no production deployment performed.
