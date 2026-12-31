@@ -978,7 +978,7 @@ Acknowledgement confirms receipt, not agreement with the outcome or waiver of an
 Implemented:
 - Supabase Cron schedules a daily reminder dispatcher at 07:00 South African time (05:00 UTC).
 - Unacknowledged published appeal outcomes receive a reminder after seven days and then weekly while still unacknowledged. Reminders are sent only where the intended recipient still has a verified self-account link.
-- Implementation plans receive in-app reminders seven, three and one day before their target date. Plans still incomplete one and seven days after the target date generate escalation notices.
+- Implementation plans receive in-app reminders seven, three and one day before their target date. Plans still incomplete one and seven days after the target date generate escalation notices. Deadline date comparisons explicitly use `Africa/Johannesburg`, avoiding UTC date-boundary shifts.
 - Execution proposals awaiting independent approval for at least three days generate weekly escalation notices to active authority administrators with verified self-account links, excluding the original proposer.
 - A private dispatch ledger uses a unique authority/appeal/recipient/event key so each reminder stage is issued once. Weekly reminders use distinct age-window keys.
 - The notification event catalogue now includes appeal reminder and escalation types. The existing notification inbox displays these messages and allows recipients to mark them as read.
