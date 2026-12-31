@@ -4,6 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { familyResponseAction } from "./actions";
 import { uploadFamilyObjectionEvidence } from "./evidence-actions";
 
+type FamilyInvitation={participant_id:string;appeal_id:string;relationship:string;response:string|null;statement:string|null;evidence_reference:string|null;review_status:string|null;review_note:string|null};
+type FamilyResponse={id:string;participant_id:string};
+type FamilyAttachment={id:string;response_id:string;original_file_name:string;mime_type:string;size_bytes:number;storage_path:string};
+
 export default async function FamilySuccessionInvitations({searchParams}:{searchParams:Promise<{status?:string}>}) {
  const db=await createClient();
  const {data:{user}}=await db.auth.getUser();
