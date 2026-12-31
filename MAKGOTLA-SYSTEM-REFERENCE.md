@@ -1536,3 +1536,11 @@ Next delivery:
 - Test Authority remains active with one fictional person and household; no residence or land applications exist yet. Authority B remains in setup with no people or households.
 - No records changed during these checks. No application code or deployment changed.
 - Pending: authenticated browser login, mobile layout, profile editing, application submission and tracking, document downloads, notifications, and full cross-account acceptance. Empty application lists do not demonstrate successful submission. Do not mark S21 complete until these are exercised.
+
+
+### S22 — Community announcements (initial implementation)
+
+- Added authority-wide announcement, notice and newsletter drafts, publication and withdrawal in the authority administrator workspace. Community members with a verified self link can read published items for their authority through the Inbox's announcements link.
+- Added the additive `community_announcements` migration to Supabase and the repository. No existing authority or community records were modified.
+- Scope: authority-wide only. Village/ward/unit targeting, per-member inbox delivery and read receipts, scheduled publication, draft editing and configurable permission-catalog integration remain outstanding. Current publishing uses the existing authority-admin access check.
+- Acceptance pending: authenticated cross-account isolation, publishing/withdrawal, member feed and mobile browser testing. No production deployment has been made for S22; GitHub CI must pass before release. Do not treat this as a completed communications module.
