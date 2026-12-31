@@ -816,3 +816,10 @@ This document is the spec. It does not shrink.
 - Added a readiness checklist for reviewer independence, evidence review, witness responses and attendance, unresolved witness conflicts, and scheduled hearing time. The hearing status transition is guarded in the database.
 - The checklist is visible in the appeal hearings workspace. Evidence may be inconclusive or not verified if reviewed; readiness does not determine the merits of an appeal.
 - Deferred: formal final-decision publication and notification workflow, reviewer acceptance, concurrency and end-to-end testing. Supabase migration applied and UI committed to main; build and deployment verification outstanding. No existing Bafokeng records were changed.
+
+## Formal appeal decision publication — incremental milestone
+
+- Added formal publication by an authority administrator other than the adjudicator, with a publication note, timestamp and audit event. The appellant receives an in-app succession notification.
+- Verified self-linked appellants can view published decisions and acknowledge receipt at /appeal-decisions; acknowledgement is audited. Publication workspace: /official/land/appeal-publication, linked from decision appeals.
+- Existing adjudicated outcomes may already be visible in the succession inbox; this adds formal notice rather than retroactively withholding them. Family disclosure, delivery receipts, external notifications and inbox navigation integration remain deferred pending consent and access design.
+- Supabase migrations applied and code committed to main. Build, deployment and end-to-end verification pending. No existing Bafokeng records changed.
