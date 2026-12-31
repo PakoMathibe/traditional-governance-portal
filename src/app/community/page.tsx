@@ -66,7 +66,7 @@ export default async function CommunityPortalPage({
       supabase.schema("makgotla").from("proof_of_residence_applications").select("id,authority_id,applicant_person_id,application_number,status,submitted_at,purpose").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
       supabase.schema("makgotla").from("land_applications").select("id,authority_id,applicant_person_id,application_number,status,submitted_at,application_type").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
     ]);
-    people = ((peopleResult.data ?? []) as Person[]).filter(belongsToVerifiedAccount);
+    people = ((peopleResult.data ?? []) as Person[]).filter((person) => verifiedLinkPairs.has(`${person.authority_id}:${person.id}`));
     memberships = ((membershipResult.data ?? []) as Membership[]).filter(belongsToVerifiedAccount);
     householdMemberships = ((householdResult.data ?? []) as HouseholdMembership[]).filter(belongsToVerifiedAccount);
     loadError = loadError || Boolean(peopleResult.error || membershipResult.error || householdResult.error || proofResult.error || landResult.error);
