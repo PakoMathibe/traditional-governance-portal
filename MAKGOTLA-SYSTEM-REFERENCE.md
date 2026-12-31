@@ -845,3 +845,10 @@ Implemented: independent execution receipts for upheld/no-change and referred-ba
 ## Controlled succession and holder transfer — reconciliation phase
 
 Implemented: read-only authority-admin reconciliation of holder-change appeal proposals against the original request, allocation and change history. Reports already-applied, changed-since, missing or unapproved records. Existing approved land change requests already update holders and occupancies; this phase deliberately does not repeat those mutations. The check is not proof of successor identity or legal entitlement. Independent successor verification, amended/reversed decision execution, revocation, and end-to-end fictional-data testing remain deferred. Build and deployment verification pending.
+
+
+## Successor readiness — initial review
+
+Implemented: read-only authority-admin workspace /official/land/successor-readiness, linked from holder reconciliation. Displays proposed person status, verified self-account link, presence of a relationship description and existing reconciliation result. Supabase function deployed; no land records changed.
+
+These indicators are not identity certification, verified kinship or legal entitlement. Independent evidence validation, beneficiary approval, eligibility decisions, controlled execution and end-to-end fictional-data testing remain deferred. Build and Vercel deployment verification pending.
