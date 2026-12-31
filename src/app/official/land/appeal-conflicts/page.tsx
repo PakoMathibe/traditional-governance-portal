@@ -27,7 +27,7 @@ type Row={hearing_id:string;invitation_id:string|null;reviewer_declared:boolean;
 export default async function Page({searchParams}:{searchParams:Promise<{status?:string}>}){
  const a=await authorised(),db=await createClient();
  const [reg,hear,att]=await Promise.all([db.schema("makgotla").rpc("appeal_conflict_register"),db.schema("makgotla").from("succession_appeal_hearings").select("id").eq("authority_id",a.membership.authority_id).eq("reviewer_id",a.user.id).eq("status","scheduled"),db.schema("makgotla").rpc("appeal_witness_attendance_register")]);
- const rows=(reg.data??[]) as Row[], own=new Set((hear.data??[]).map(x=>x.id)), pending=new Set(((att.data??[]) as {invitation_id:string;conflict_resolution:string}[]).filter(x=>x.conflict_resolution==="pending").map(x=>x.invitation_id));
+ const rows=(reg.data??[]) as Row[], own=new Set((hear.data??[]).map(x=>x.id));
  const status=(await searchParams).status;
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4"><Link href="/official/land/appeal-witnesses">← Witness management</Link><h1 className="text-2xl font-semibold">Appeal conflict management</h1><Link className="underline" href="/official/land/appeal-reviewers">Independent reviewer appointments</Link>
  <p>Reviewers must declare conflicts before adjudication. Pending witness conflicts require a separate authority administrator to decide.</p>
