@@ -83,7 +83,7 @@ export default async function FamilyRelationshipsPage({ searchParams }: { search
         <div className="grid gap-7 lg:grid-cols-[380px_minmax(0,1fr)]">
           <section className="h-fit rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-forest-950">Record a relationship</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-500">Relationships are directional. For example, “A is parent of B”. Record the reverse relationship separately only where it is useful to the authority's records.</p>
+            <p className="mt-2 text-sm leading-6 text-stone-500">Relationships are directional. For example, “A is parent of B”. Record the reverse relationship separately only where it is useful to the authority&apos;s records.</p>
             {people.length >= 2 ? (
               <form action={createPersonRelationship} className="mt-5 space-y-4">
                 <div>
