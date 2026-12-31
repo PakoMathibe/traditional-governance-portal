@@ -14,6 +14,8 @@ type Application = { id: string; authority_id: string; application_number: strin
 
 const nav = [
   { href: "/community", label: "Home", icon: "⌂" },
+  { href: "/community/services", label: "Services", icon: "▦" },
+  { href: "/community/applications", label: "Applications", icon: "▤" },
   { href: "/community/services/proof-of-residence", label: "Residence", icon: "▤" },
   { href: "/community/services/land", label: "Land / PTO", icon: "⌖" },
   { href: "/community/services/family-participation", label: "Family", icon: "♧" },
@@ -124,7 +126,8 @@ export default async function CommunityPortalPage({
             <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Dumela, {firstName}.</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">Access your community records, apply for services and follow the progress of your requests.</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/community/services/proof-of-residence" className="rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-forest-950 hover:bg-gold-300">Apply for a certificate</Link>
+              <Link href="/community/services" className="rounded-lg bg-gold-400 px-4 py-2.5 text-sm font-semibold text-forest-950 hover:bg-gold-300">Browse community services</Link>
+              <Link href="/community/applications" className="rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">My applications</Link>
               <Link href="/community/services/land" className="rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Land / PTO services</Link>
             </div>
           </section>
@@ -160,7 +163,7 @@ export default async function CommunityPortalPage({
           )}
 
           <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold text-forest-950">My recent applications</h2><p className="mt-1 text-xs text-stone-500">Applications submitted through the available online services.</p></div><Link href="/community/services/land" className="text-xs font-semibold text-forest-800 underline underline-offset-4">View services</Link></div>
+            <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold text-forest-950">My recent applications</h2><p className="mt-1 text-xs text-stone-500">Applications submitted through the available online services.</p></div><Link href="/community/applications" className="text-xs font-semibold text-forest-800 underline underline-offset-4">View all applications</Link></div>
             {applications.length ? <div className="mt-4 divide-y divide-stone-100">{applications.map((application) => <article key={application.id} className="flex flex-col justify-between gap-2 py-4 first:pt-0 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold text-stone-800">{application.kind} · {application.application_number}</p><p className="mt-1 text-xs text-stone-500">{authorityName(application.authority_id)} · {dateLabel(application.submitted_at)}</p></div><span className="w-fit rounded-full bg-cream-100 px-3 py-1 text-xs font-semibold capitalize text-stone-700">{statusLabel(application.status)}</span></article>)}</div> : <p className="mt-4 rounded-xl bg-cream-50 p-4 text-sm text-stone-500">No online applications are linked to your account yet.</p>}
           </section>
 
