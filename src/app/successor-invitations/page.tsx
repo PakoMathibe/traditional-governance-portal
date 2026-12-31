@@ -9,7 +9,7 @@ export default async function Invitations({searchParams}:{searchParams:Promise<{
  const {data,error}=await db.schema("makgotla").rpc("my_successor_invitations");
  const status=(await searchParams).status;
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-3xl space-y-4">
- <Link href="/">← Portal home</Link>
+ <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/">← Portal home</Link><Link className="font-medium text-green-900 underline" href="/family-succession-invitations">Family succession invitations →</Link></div>
  <h1 className="text-2xl font-semibold">My successor invitations</h1>
  <p>Respond to invitations linked to your verified personal account. Consent does not transfer legal rights.</p>
  {status?<p role="status">{status==="saved"?"Response recorded.":"Unable to respond. Check the deadline and account link."}</p>:null}
