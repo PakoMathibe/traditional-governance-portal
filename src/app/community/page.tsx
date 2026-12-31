@@ -63,8 +63,8 @@ export default async function CommunityPortalPage({
       supabase.schema("makgotla").from("people").select("id,authority_id,legal_first_name,legal_surname,person_status").in("id", personIds),
       supabase.schema("makgotla").from("community_memberships").select("authority_id,person_id,membership_status").in("person_id", personIds),
       supabase.schema("makgotla").from("household_memberships").select("id,authority_id,household_id,person_id,relationship_to_household,is_household_representative").in("person_id", personIds).eq("membership_status", "active"),
-      supabase.schema("makgotla").from("proof_of_residence_applications").select("id,authority_id,application_number,status,submitted_at,purpose").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
-      supabase.schema("makgotla").from("land_applications").select("id,authority_id,application_number,status,submitted_at,application_type").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
+      supabase.schema("makgotla").from("proof_of_residence_applications").select("id,authority_id,applicant_person_id,application_number,status,submitted_at,purpose").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
+      supabase.schema("makgotla").from("land_applications").select("id,authority_id,applicant_person_id,application_number,status,submitted_at,application_type").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
     ]);
     people = ((peopleResult.data ?? []) as Person[]).filter(belongsToVerifiedAccount);
     memberships = ((membershipResult.data ?? []) as Membership[]).filter(belongsToVerifiedAccount);
