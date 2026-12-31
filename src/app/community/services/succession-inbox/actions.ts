@@ -14,3 +14,12 @@ export async function acknowledgeNotice(formData:FormData){
  revalidatePath("/community/services/succession-inbox");
  redirect("/community/services/succession-inbox");
 }
+
+export async function acknowledgeAppealDecision(formData:FormData){
+ const id=String(formData.get("id")??"");
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))redirect("/community/services/succession-inbox");
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
+ const {error}=await db.schema("makgotla").rpc("acknowledge_appeal_decision",{v:id});
+ if(error)console.error("Appeal acknowledgement failed",error.code);
+ revalidatePath("/community/services/succession-inbox");redirect("/community/services/succession-inbox");
+}
