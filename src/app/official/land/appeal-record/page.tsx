@@ -38,7 +38,7 @@ export default async function AppealCaseRecord({searchParams}:{searchParams:Prom
  const events=(timeline.data??[]) as Event[];
  const generatedAt=new Date().toISOString();
  return <main className="min-h-screen bg-[#f7f6f1] p-5 print:bg-white print:p-0"><div className="mx-auto max-w-5xl space-y-5 print:max-w-none">
-  <nav className="flex flex-wrap justify-between gap-3 print:hidden"><Link href="/official/land/appeals">← Appeals register</Link><div className="flex gap-3"><Link href={"/official/land/appeal-timeline?appeal="+appealId}>Lifecycle timeline</Link><button onClick={undefined} className="rounded border bg-white px-3 py-2" type="button">Use browser Print</button></div></nav>
+  <nav className="flex flex-wrap justify-between gap-3 print:hidden"><Link href="/official/land/appeals">← Appeals register</Link><div className="flex gap-3"><Link href={"/official/land/appeal-timeline?appeal="+appealId}>Lifecycle timeline</Link><span className="rounded border bg-white px-3 py-2 text-sm">Print this page with Ctrl+P / Cmd+P</span></div></nav>
   <header className="rounded-xl bg-white p-6 print:rounded-none print:border-b print:border-black">
    <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Makgotla · Appeal case record</p>
    <h1 className="mt-2 text-3xl font-bold">{appeal.case_reference}</h1>
