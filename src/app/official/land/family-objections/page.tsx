@@ -44,7 +44,10 @@ export default async function FamilyObjections({searchParams}:{searchParams:Prom
  for(const a of attachmentRows) attachmentMap.set(a.response_id,[...(attachmentMap.get(a.response_id)??[]),a]);
  const pMap=new Map(participantRows.map((p)=>[p.id,p]));
  const appealIds=[...new Set(participantRows.map((p)=>p.appeal_id))];
- const readiness=await Promise.all(appealIds.map(async(id)=>{\n  const result=await db.schema("makgotla").rpc("succession_family_readiness",{p_appeal_id:id});\n  return {id,data:result.data as FamilyReadiness|null,error:result.error};\n }));
+ const readiness=await Promise.all(appealIds.map(async(id)=>{
+  const result=await db.schema("makgotla").rpc("succession_family_readiness",{p_appeal_id:id});
+  return {id,data:result.data as FamilyReadiness|null,error:result.error};
+ }));
  const status=(await searchParams).status;
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-5xl space-y-5">
   <Link href="/official/land/family-register">← Family register</Link>
