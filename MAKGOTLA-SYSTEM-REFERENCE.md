@@ -1553,3 +1553,10 @@ Next delivery:
 - Added database migrations for unit memberships, deliveries, publication/withdrawal and read actions, and draft-only editing constraints. No existing community records were intentionally modified; existing published authority-wide announcements, if any, were backfilled with delivery records.
 - Limitations: no scheduled publishing, draft editing UI, email/push delivery or configurable permission-catalog integration yet. Membership changes after publication do not alter the delivery snapshot. Audience selection currently lists up to 500 people.
 - Acceptance pending: authenticated multi-account publication, targeting, withdrawal, read receipts and mobile testing. CI must pass before deployment. No Vercel deployment performed for S23.
+
+
+### S24 — Meeting scheduling register (initial implementation)
+
+- Added an authority-admin meeting register using the existing governance bodies and meetings tables. Administrators can schedule meetings with SAST start/end, venue, agenda, type and quorum, and move scheduled meetings to held, postponed or cancelled.
+- No database migration or existing records changed. The register is limited to 200 most recent meetings. Postponed meetings cannot yet be rescheduled in this UI.
+- Deferred: community calendar, invitations, RSVP, attendance register, quorum calculation, minutes, resolutions and follow-up tasks; configurable permission catalogue integration and authenticated acceptance. No production deployment performed. CI verification required.

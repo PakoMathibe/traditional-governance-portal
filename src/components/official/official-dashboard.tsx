@@ -462,6 +462,12 @@ export default function OfficialDashboard({
                 </div>
               </section>
             </>
+          ) : activeSection === "Meetings" && accountType === "authority_admin" ? (
+            <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
+              <h2 className="text-lg font-bold text-forest-950">Meetings and attendance</h2>
+              <p className="mt-2 text-sm text-stone-600">Schedule governance meetings and manage the meeting register.</p>
+              <a href="/official/meetings" className="mt-5 inline-block rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Open meetings register</a>
+            </section>
           ) : activeSection === "Announcements" && accountType === "authority_admin" ? (
             <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
               <h2 className="text-lg font-bold text-forest-950">Community announcements</h2>
