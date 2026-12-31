@@ -1518,3 +1518,11 @@ Next delivery:
 - The Vercel runtime-log query for errors/fatal events in the first 15 minutes after release returned no matching logs. The external browser inspection endpoint could not access the Vercel site, so this is not a substitute for authenticated browser acceptance.
 - The deployment contains the family/household view, succession notification inbox, document wallet and shared mobile navigation described in S18. No Supabase database or production records were changed.
 - The portal is deployed, but not yet fully accepted as production-ready: both demo authorities remain in \`setup\`; registration remains blocked by the intentional active-authority check; no dedicated community test credentials were supplied; and the wider Community Portal Section 2.1 capabilities listed in S18 remain outstanding.
+
+
+### S20 — Controlled community test setup
+
+- With authorisation, activated Makgotla Test Authority only (c69f9dd3-b0fb-4589-8551-408cb8ca0aed). The second authority was not changed.
+- Created fictional person TEST-COMMUNITY-001, household TEST-HH-001 and active membership TEST-MEMBER-001. Linked communitytest@orange-juice.co.za as verified self; recorded authortest as verifier.
+- Verified the authority status, person/household link, active membership and verified account link by database query. No passwords changed.
+- This is test-data provisioning, not authenticated browser acceptance. Login, RLS isolation, registration, applications, documents and mobile behaviour still require end-to-end testing. No application code or deployment changed in this step.
