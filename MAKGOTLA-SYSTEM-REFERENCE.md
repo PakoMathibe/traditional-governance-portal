@@ -1229,3 +1229,94 @@ Recovery decision:
 6. After baseline adoption, maintain forward-only, timestamped migration files in Git for every subsequent schema change.
 
 Status: investigation confirms the reproducibility gap and identifies the limits of recoverable Git history. Baseline extraction, clean-environment replay and schema equivalence testing remain outstanding.
+
+
+### S10 — Full project, module and deployment reconciliation (31 December 2026)
+
+This update reconciles the canonical requirements, GitHub `main`, live Supabase, and Vercel. It does not replace or remove Sections 1–20 or earlier implementation notes.
+
+#### Repository and product alignment
+
+Verified on GitHub `main`:
+- The application is a Next.js App Router project using React, Supabase SSR and PostgreSQL.
+- There are 45 `page.tsx` route files under `src/app` at this snapshot.
+- There are 20 checked-in SQL migration files under `supabase/migrations`.
+- No tracked test/spec files and no `.github/workflows` CI workflow were found.
+- `package.json` exposes `dev`, `build`, `start` and `lint`; it has no test or type-check script.
+- `README.md` was still the generic create-next-app starter document at the time of inspection.
+- `vercel.json` explicitly sets `git.deploymentEnabled: false`; Git pushes are therefore not expected to auto-deploy through the normal Vercel Git integration.
+
+The original product direction remains intact: a reusable, configurable operational management platform for traditional authorities, with separate community and governance-administration experiences. The current code has meaningful implemented slices, but it is not yet the full ERP-like platform described in Sections 1–18.
+
+#### Implemented application slices verified in the route tree
+
+The repository contains application routes for:
+- Authentication, registration, password recovery and official access.
+- Community land applications and land-change requests.
+- Community proof-of-residence service.
+- Family participation, succession inbox, succession appeals, witness participation and successor invitations.
+- Official people, household, family, guardianship, Losika, leadership, councils, registrations and resolutions.
+- Official land/PTO, succession, evidence, hearings, reviewer conflicts, witnesses, notices, decisions, publication, implementation, execution, case records and lifecycle reporting.
+
+These are real application code paths, not merely database table names. However, route presence alone does not prove complete permissions, end-to-end functionality or acceptance. The current official portal still describes six top-level governance modules as "Soon"/"In preparation". Its authority-admin overview exposes links to selected existing routes, but the main dashboard navigation remains incomplete. The separate `src/components/official/official-dashboard.tsx` contains local state navigation that changes the active heading without routing to module pages; its actual usage must be verified before replacing or removing it.
+
+#### Major requirements not yet delivered as complete modules
+
+The following requirements remain absent or materially incomplete relative to the original reference:
+- Authority-configurable role creation, role-permission assignment, user-role assignment and fine-grained authority/unit/record scope. Official access still uses fixed role codes `authority_admin` and `governance_official`.
+- A complete organisation structure builder and historical structure versioning.
+- Full employee/workforce management, acting appointments, leave cover and assignment queues.
+- Complete configurable forms, work queues, workflow stages, assignment, escalation and service/fee configuration as reusable platform capabilities.
+- Finance, levies, fees, contributions, fines, payments, reconciliation and receipts.
+- Burial, graveyard/Mabitla, Diphiri and grave mapping.
+- Livestock and grazing.
+- Initiation administration with appropriate sensitivity controls.
+- General Lekgotla dispute/case management.
+- Full meetings, gatherings and events management.
+- Newsletters, general announcements, community/lekgotla messaging and external notification delivery.
+- A complete authority administration workspace, platform administration workspace, reporting suite and audit viewer.
+
+The above are not silently removed from scope. They remain required product work, not features that should be inferred complete from partial database objects or dashboard labels.
+
+#### Live database snapshot
+
+Read-only checks against the connected Supabase project found:
+- 120 migration-history entries versus 20 repository migration files; no exact filename/version-ID matches.
+- 81 tables, 146 functions, 112 non-internal triggers, 167 policies, 315 indexes and 6 extensions across the inspected `makgotla`, `private` and `public` schemas.
+- Two authority records, both in `setup` status; one authority membership; one user profile.
+- Zero people, households, land allocations, land-change requests, succession appeals and audit events at the time of the count.
+- One Storage bucket, `makgotla-land-evidence`, configured private.
+- Six private-schema tables have RLS disabled.
+- Nine Makgotla tables have RLS enabled but no policies. These may be intentionally RPC-only; their access model must be verified rather than guessed.
+- The current security advisor reports 62 authenticated-callable SECURITY DEFINER functions, nine RLS-enabled/no-policy findings, and leaked-password protection not enabled.
+- The current performance advisor reports 94 unindexed foreign keys, six auth/RLS init-plan warnings, 168 unused indexes and nine multiple-permissive-policy warnings.
+- A privilege check currently reports `USAGE` on schema `private` for `authenticated` as true and for `anon` as false. This must be reconciled with table grants and the earlier privilege inspection; do not assume the private schema is unreachable to authenticated users.
+
+These advisor results are review findings, not proof that each function or policy is exploitable. Every SECURITY DEFINER RPC must be reviewed for identity, authority scope, input validation and intended caller before changing grants. Do not bulk-revoke or bulk-add policies.
+
+#### Vercel reconciliation
+
+Verified Vercel project: `traditional-governance-portal` (`prj_WoSsXHRMJMADQqHMkuP0ROwqgOKp`).
+- Latest production deployment is READY, but its source commit is `ec5b32b4cae60c587c2162f93807b92af1fc816e`.
+- Current GitHub `main` is `353fcff4fd14b394d71e73c32bf8651173098b94`.
+- Production is therefore behind the current repository. The latest succession checksum/audit application changes and subsequent documentation changes are not in the currently aliased production deployment.
+- The custom `traditional-governance-portal.vercel.app` domain is verified and attached to the project.
+- Vercel project metadata reports `live: false`, despite the latest deployment being READY and aliased to the production domain. This state needs clarification.
+- `vercel.json` disables Git deployments. No automatic deployment should be assumed.
+- No deployment was triggered as part of this reconciliation. A production release is deferred until the current commit passes build, type-check, lint and functional acceptance gates. This avoids promoting unverified changes or consuming the free-tier deployment allowance unnecessarily.
+
+#### Direction and delivery controls
+
+The project is still aligned with the initial plan. The drift is in delivery sequencing and completion evidence: the succession/appeals workflow has received deep incremental development while core configurable platform capabilities and several major operational modules remain incomplete.
+
+From this checkpoint onward:
+1. Keep Sections 1–18 as the product acceptance baseline.
+2. Maintain a requirements-to-route/database/permission/test mapping; do not mark a requirement complete because a table or page exists.
+3. Finish migration reproducibility before further structural database development.
+4. Establish build, type-check, lint and automated test gates before production releases.
+5. Repair the actual official navigation and distinguish implemented routes from "Soon" modules.
+6. Deliver configurable authorization before adding more modules that depend on it.
+7. Keep Vercel production on a known, tested commit; do not promote current `main` until release checks pass.
+8. Preserve fictional demo data and all existing records. Do not manufacture appointments, test outcomes or production data.
+
+Status: full reconciliation completed at the inspection/documentation level. The system is **not yet feature-complete or production-verified**. The original product scope remains the target; this update makes the gaps explicit rather than narrowing the plan.
