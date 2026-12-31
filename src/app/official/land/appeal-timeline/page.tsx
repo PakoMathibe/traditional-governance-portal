@@ -16,7 +16,7 @@ export default async function AppealTimeline({searchParams}:{searchParams:Promis
   if(appealId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appealId)) redirect("/official/land/appeal-timeline");
   const db=await createClient();
   const [appeals,timeline]=await Promise.all([
-    db.schema("makgotla").from("succession_decision_appeals").select("id,submitted_at,status,outcome")
+    db.schema("makgotla").from("succession_decision_appeals").select("id,case_reference,submitted_at,status,outcome")
       .eq("authority_id",access.membership.authority_id).order("submitted_at",{ascending:false}).limit(500),
     db.schema("makgotla").rpc("appeal_lifecycle_timeline",{p_appeal_id:appealId||null})
   ]);
@@ -27,14 +27,14 @@ export default async function AppealTimeline({searchParams}:{searchParams:Promis
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><Link href="/official/land/appeals">← Decision appeals</Link><h1 className="mt-2 text-2xl font-semibold">Appeal lifecycle timeline</h1>
       <p className="text-sm text-slate-600">Chronological audit view of appeal events within this authority.</p></div>
-      <div className="flex flex-wrap gap-2"><Link className="rounded border bg-white px-3 py-2" href="/official/land/appeal-implementation">Implementation</Link>
+      <div className="flex flex-wrap gap-2">{selected?<Link className="rounded border bg-white px-3 py-2" href={"/official/land/appeal-record?appeal="+selected.id}>Open case report</Link>:null}<Link className="rounded border bg-white px-3 py-2" href="/official/land/appeal-implementation">Implementation</Link>
       <Link className="rounded border bg-white px-3 py-2" href="/official/land/appeal-execution">Execution</Link></div>
     </div>
     <section className="rounded-xl bg-white p-4"><form method="get" className="flex flex-wrap items-end gap-3">
       <label className="min-w-64 flex-1 text-sm">Filter by appeal
         <select name="appeal" defaultValue={appealId} className="mt-1 w-full rounded border p-2">
           <option value="">All appeals</option>
-          {(appeals.data??[]).map(a=><option key={a.id} value={a.id}>{a.id.slice(0,8)} · {a.status}{a.outcome?" · "+a.outcome:""}</option>)}
+          {(appeals.data??[]).map(a=><option key={a.id} value={a.id}>{a.case_reference} · {a.status}{a.outcome?" · "+a.outcome:""}</option>)}
         </select>
       </label>
       <button className="rounded bg-forest-950 px-4 py-2 text-white">Apply filter</button>
