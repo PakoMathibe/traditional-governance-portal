@@ -872,3 +872,27 @@ This phase covers the proposed successor only, not wider family invitations. Con
 Implemented: authority administrators can nominate an existing person within the same authority for an appeal, recording a relationship and evidence reference. A different administrator can verify or reject the nomination with reasons. The register retains nomination and review actors and timestamps. Workspace: /official/land/family-register, linked from beneficiary participation. Supabase migration applied; UI committed to main.
 
 This is a relationship review register only. Verification does not establish legal entitlement. Family invitations, verified recipient responses, supporting document uploads, objection resolution and readiness blocking remain deferred. No existing land allocations or occupancies were changed. Build, deployment and end-to-end testing remain pending.
+
+
+---
+
+## Implementation update — 31 December 2026
+
+### Succession family participation and objection resolution
+
+**Implemented in the current build:**
+- A community-facing family invitation inbox at `/family-succession-invitations`, limited to verified self-account links for people whose family nomination has been independently verified.
+- Family responses: consent, formal objection, or no position, with a statement retained in the succession record.
+- Objections require an evidence reference or supporting information. This release records references and written explanations; direct family evidence-file upload is not yet enabled in this workflow.
+- An authority administration objection queue at `/official/land/family-objections`.
+- Independent objection review: the nominator and the objector cannot review that objection. A reviewer must record a reason and outcome.
+- An appeal-level readiness check. Every verified family participant must respond, and all objections must be reviewed before the family participation stage is marked ready.
+- Additive database objects only. Existing land allocations, occupancies, succession decisions and historical records are not changed by this milestone.
+
+**Deferred / not yet production-complete:**
+- Direct upload and secure retrieval of family objection evidence files.
+- Delivery of invitations by configured email/SMS channels (the verified invitation inbox is available; notification delivery remains a separate operational dependency).
+- Full end-to-end testing with separate verified family, nominator and independent reviewer test accounts.
+- Legal review of authority-specific succession rules and objection outcomes before operational use.
+
+This implementation records participation and process readiness. It does not determine inheritance rights or automatically change land ownership, allocation or occupancy.
