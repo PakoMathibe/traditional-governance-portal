@@ -11,6 +11,7 @@ export default async function HolderReconciliation(){
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
  <Link href="/official/land/appeal-execution">← Execution authorisation</Link>
  <h1 className="text-2xl font-semibold">Holder execution reconciliation</h1>
+ <Link href="/official/land/successor-readiness">Review successor readiness →</Link>
  <p>Read-only checks against the original change request and allocation history. This page does not change land records or certify a successor.</p>
  {error?<p role="alert">Unable to load authorisations.</p>:null}
  {!error&&checks.length===0?<p>No holder-change proposals found.</p>:null}
