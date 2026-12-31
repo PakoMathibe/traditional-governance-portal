@@ -71,13 +71,21 @@ export default async function CommunityNotificationsPage({
     loadError = loadError || Boolean(notificationResult.error || authorityResult.error);
   }
 
+  const {data: announcementDeliveries, error: announcementError} = await supabase.schema("makgotla")
+    .from("community_announcement_deliveries").select("announcement_id,read_at,community_announcements(id,title,kind,published_at)")
+    .eq("user_id",user.id).limit(100);
+  loadError = loadError || Boolean(announcementError);
+  const announcements = (announcementDeliveries ?? []).flatMap(d => {
+    const a = d.community_announcements as unknown as {id:string;title:string;kind:string;published_at:string}|null;
+    return a ? [{...a,read_at:d.read_at}] : [];
+  });
   const params = await searchParams;
   const statusMessage = params.status === "read"
     ? "Notification marked as read."
     : params.status === "error"
       ? "That notification could not be updated. Refresh and try again."
       : null;
-  const unreadCount = notifications.filter((item) => !item.read_at).length;
+  const unreadCount = notifications.filter((item) => !item.read_at).length + announcements.filter(item => !item.read_at).length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
@@ -91,7 +99,10 @@ export default async function CommunityNotificationsPage({
       </header>
 
       <div className="mx-auto max-w-5xl space-y-5 px-5 py-7 sm:px-8">
-        <Link href="/community/announcements" className="block rounded-xl border border-stone-200 bg-white p-4 font-semibold text-forest-800">Community announcements →</Link>
+        <section className="rounded-xl border border-stone-200 bg-white p-4">
+          <Link href="/community/announcements" className="font-semibold text-forest-800">Community announcements →</Link>
+          {announcements.map(a=><p key={a.id} className="mt-2 text-sm"><Link href="/community/announcements" className="text-forest-800">{a.title}</Link> · {a.read_at ? "Read" : "Unread"}</p>)}
+        </section>
         {statusMessage ? <p role={params.status === "error" ? "alert" : "status"} className="rounded-xl border border-stone-200 bg-white p-4 text-sm">{statusMessage}</p> : null}
         {loadError ? (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
