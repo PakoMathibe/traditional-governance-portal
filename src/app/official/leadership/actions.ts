@@ -210,7 +210,7 @@ export async function closeOfficeVacancy(formData: FormData) {
   if (lookupError) fail("unavailable");
   if (!vacancy || vacancy.vacancy_status !== "open" || closeDate < vacancy.opened_at) fail("invalid-vacancy");
 
-  let update: Record<string, string | null> = {
+  const update: Record<string, string | null> = {
     vacancy_status: mode === "fill" ? "filled" : "closed",
     closed_at: closeDate,
     closed_by: access.user.id,
