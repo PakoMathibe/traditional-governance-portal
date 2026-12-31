@@ -16,6 +16,8 @@ create table if not exists makgotla.governance_document_versions (
 create index if not exists governance_document_versions_doc_idx on makgotla.governance_document_versions(document_id,version_number desc);
 alter table makgotla.governance_document_versions enable row level security;
 create policy governance_document_versions_admin_select on makgotla.governance_document_versions for select to authenticated using(private.has_authority_admin_access(authority_id));
+drop policy if exists governance_document_versions_admin_insert on makgotla.governance_document_versions;
+revoke insert,update,delete on makgotla.governance_document_versions from authenticated;
 grant select on makgotla.governance_document_versions to authenticated;
 
 create table if not exists makgotla.governance_document_events (
@@ -92,6 +94,8 @@ begin
  return new;
 end; $$;
 revoke all on function private.capture_governance_document_change() from public,anon,authenticated;
+
+drop policy if exists governance_records_admin_delete on storage.objects;
 
 drop trigger if exists governance_documents_guard_update on makgotla.governance_documents;
 create trigger governance_documents_guard_update before update on makgotla.governance_documents for each row execute function private.guard_governance_document_update();
