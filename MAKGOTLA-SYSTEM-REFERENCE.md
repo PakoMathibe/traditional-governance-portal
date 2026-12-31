@@ -1585,3 +1585,13 @@ Next delivery:
 - Added an authority-scoped minutes version register with draft, submitted, approved and rejected states. Submitted minutes require a different authority administrator to approve or return them; the submitter cannot approve their own version.
 - Approval mirrors the approved text to the existing meeting minutes field for compatibility. Existing non-empty minutes are preserved and imported as version 1 drafts; no meeting or community records are deleted or overwritten during migration.
 - Deferred: configurable approval roles, meeting-chair/quorum approval policy, digital signatures, attachments, retention rules and immutable database-enforced audit history. Authenticated acceptance and CI remain pending; no production deployment performed.
+
+
+### S29 — Governance document register (initial implementation)
+
+- Added an authority-scoped governance document register for constitutions, customary instruments, policies, procedures, approved meeting minutes, resolutions, reports and circulars. Records can optionally link to an authority governance body, meeting or resolution.
+- Added private Supabase Storage bucket `makgotla-governance-records`, restricted to PDF, DOCX, XLSX, JPEG and PNG files up to 10 MB. Storage object policies use the authority ID in the first path segment and the existing authority-admin access helper; files are not public.
+- Added `makgotla.governance_documents` with authority-scoped metadata, reference number uniqueness per authority, version number, effective date, uploader/reviewer fields and draft/submitted/approved/published/rejected/archived states. Authority administrators can upload, submit, approve/return and publish/archive records. Private signed links expire after 10 minutes.
+- The register is currently administrator-only. Publishing is a workflow status inside the governance register; it does not expose files or records to community accounts. No existing authority, meeting, resolution, document-wallet, land evidence or community data was changed.
+- Limitations: each upload is version 1; replacement/version supersession, digital signatures, immutable review audit, configurable approval roles, retention/legal holds, bulk import, and member-facing publication are deferred. Document records and files have not been populated with test data.
+- Supabase schema and bucket were created through an additive migration. CI, authenticated upload/download and cross-authority storage isolation tests remain pending. No Vercel deployment performed.
