@@ -208,7 +208,7 @@ export default async function TraditionalLeadershipPage({ searchParams }: { sear
           </div>
         </section>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Governance safeguard:</strong> Makgotla records the authority's entered office and appointment information. It does not decide who is customarily entitled to an office, determine legal recognition, resolve succession disputes or replace applicable customary and statutory processes. A customary office does not grant system access.</div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Governance safeguard:</strong> Makgotla records the authority&apos;s entered office and appointment information. It does not decide who is customarily entitled to an office, determine legal recognition, resolve succession disputes or replace applicable customary and statutory processes. A customary office does not grant system access.</div>
         <p className="text-xs leading-6 text-stone-500">All records are authority-scoped, restricted to authority administrators, audited on insert/update and protected against deletion. Existing appointments remain in history when an office type is deactivated.</p>
       </div>
     </main>
