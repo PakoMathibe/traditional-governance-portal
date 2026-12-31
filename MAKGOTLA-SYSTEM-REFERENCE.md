@@ -1320,3 +1320,26 @@ From this checkpoint onward:
 8. Preserve fictional demo data and all existing records. Do not manufacture appointments, test outcomes or production data.
 
 Status: full reconciliation completed at the inspection/documentation level. The system is **not yet feature-complete or production-verified**. The original product scope remains the target; this update makes the gaps explicit rather than narrowing the plan.
+
+
+### S11 — Official dashboard navigation repair (31 December 2026)
+
+Implementation committed to GitHub `main`:
+- Commit: `5527317078ac782264db21e3cb92a5a56427e597`.
+- Updated `src/app/official/page.tsx`, the active server-rendered official portal route.
+- Replaced the six generic “Soon” placeholders with a grouped catalogue of 16 links to existing authority-administration routes.
+- Groups cover community records, governance structures, land and community services, and succession oversight.
+- Added matching desktop sidebar navigation, mobile navigation and dashboard cards. Each card opens its actual route rather than changing a local heading.
+- Kept the existing official-access verification, platform-administrator separation, authority context lookup and governance-unit context lookup.
+- The dashboard only displays the administration route catalogue to an authority administrator. A scoped governance official sees an explicit explanation that fine-grained module permissions are not yet configured; the dashboard does not imply that this access model is complete.
+- The destination pages independently call `verifyOfficialAccess()` and enforce the authority-administrator role before loading authority records. The routes were checked in the current GitHub tree; the 16 destination paths exist.
+- No database, storage, membership, appointment, authority or other application records were changed.
+- The separate `src/components/official/official-dashboard.tsx` was not replaced: the active `/official` route is implemented directly in `src/app/official/page.tsx`; no evidence was found that the separate component is the live route renderer.
+
+Verification limits:
+- Source-level route existence and access-guard inspection completed.
+- A full Next.js build, TypeScript check, ESLint run and browser acceptance test have **not** been executed in this environment. The change must not be described as build-verified or production-ready.
+- No Vercel deployment was triggered. Production remains on its previously recorded deployment until the current main commit passes release checks.
+- The six generic dashboard placeholders are removed from the active authority-admin dashboard, but this does not mean the entire product requirements catalogue is complete. Finance, Mabitla, livestock, initiation, general disputes, configurable RBAC and other outstanding modules remain in scope as recorded in S10.
+
+Next gate: run clean install, lint, TypeScript and production build checks, then perform separate-account browser checks for authority-admin and governance-official navigation before considering a Vercel production promotion.
