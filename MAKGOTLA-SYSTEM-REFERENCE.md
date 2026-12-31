@@ -1007,3 +1007,21 @@ Limitations / deferred:
 - Actor identities are represented by user IDs; an authorised identity directory can resolve names in a later milestone without broadening personal-data access.
 - The timeline assembles existing records. Historical events that were never written to source tables cannot be reconstructed.
 - Build/lint, separate-account end-to-end tests and Vercel deployment remain outstanding.
+
+
+## Appeal case references and working reports — incremental milestone
+
+Implemented:
+- Added authority-scoped case references in the format APL-YYYY-000001. Existing appeals were backfilled deterministically per authority and submission year; new appeal inserts receive the next reference through a concurrency-safe counter and trigger.
+- Added a printable case report for authority administrators, combining appeal particulars, authority details, hearings, notice service metadata, family participation, family-response attachment metadata, hearing evidence references, publication and implementation status, and the lifecycle chronology.
+- Added navigation from the appeals register and filtered timeline to the case report.
+- The report deliberately omits attachment storage paths, signed URLs, family statements, and hearing evidence statement contents. It lists attachment metadata only.
+- The report is explicitly labelled UNSIGNED / NOT CERTIFIED and includes blank preparation and authorisation fields. Browser printing is the current output method; no PDF package or signing infrastructure was introduced.
+
+Limitations / deferred:
+- Case reference format is a Makgotla operational identifier, not a statutory or authority-approved numbering standard. Authority-level prefix and numbering policy configuration remains deferred.
+- The report is a printable HTML working record, not a tamper-evident PDF, certified copy or digitally signed record. No signature, seal, certificate validation or immutable report snapshot is implemented.
+- Document index currently covers family-response attachments and hearing evidence references. Other succession evidence attachments remain accessible through their existing workflows and are not duplicated here.
+- Build/lint and separate-account end-to-end verification remain outstanding. No production appeal, land, hearing or attachment records were changed beyond backfilling the new case reference column. No Vercel deployment was made.
+
+This milestone supports appeal file organisation and review. It does not determine evidence admissibility, inheritance entitlement or the legal effect of an appeal outcome.
