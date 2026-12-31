@@ -1025,3 +1025,26 @@ Limitations / deferred:
 - Build/lint and separate-account end-to-end verification remain outstanding. No production appeal, land, hearing or attachment records were changed beyond backfilling the new case reference column. No Vercel deployment was made.
 
 This milestone supports appeal file organisation and review. It does not determine evidence admissibility, inheritance entitlement or the legal effect of an appeal outcome.
+
+
+## Succession document integrity and audit controls — incremental milestone
+
+Implemented in Supabase:
+- Added SHA-256 checksum and checksum-recorded timestamp fields to `land_succession_attachments` and `succession_family_response_attachments`.
+- Family objection evidence completion now requires a syntactically valid SHA-256 checksum. The upload action computes it from the uploaded bytes using the Web Crypto API.
+- Authority-admin succession attachment uploads compute the checksum server-side from the received file bytes and persist it as part of the pending-to-available transition.
+- Added private `private.succession_document_audit_events` metadata ledger for document registration and upload completion. The ledger records uploader/actor, authority, source row, storage metadata and checksum; it does not store file contents.
+- Added database triggers to block deletion and to make an available document's metadata immutable. A replacement must be represented as a new document record; in-place overwrite is not supported.
+- Removed the legacy one-argument family attachment completion RPC so callers cannot bypass the checksum requirement. The two-argument RPC is authenticated-only.
+- Appeal case report now displays available family attachment checksums and when they were recorded.
+
+Security / integrity boundaries:
+- Storage bucket remains private. Existing insert/read policies remain in place; no public access or replacement/upsert permission was added.
+- SHA-256 is calculated by the application at upload time and recorded in the database. This is a checksum for later comparison, not an independent server-side re-read/verification of the stored object and not a digital signature.
+- Historical attachment records are retained and have no retroactively generated checksum. Their checksum fields remain null.
+- Malware scanning, retention schedules, legal holds, immutable object-lock storage, and a user-facing replacement/version workflow remain deferred. New replacement files must be added as separate records; no delete or overwrite mechanism is exposed.
+- No existing document rows or file objects were modified. No Bafokeng/demo records were seeded or changed.
+
+Testing / deployment:
+- Database migrations applied. Application code committed to `main`; build/lint and separate-user upload tests remain outstanding. There are no active authority-admin memberships in the database, so the authority-admin upload flow cannot currently be exercised end-to-end.
+- No Vercel deployment was triggered.
