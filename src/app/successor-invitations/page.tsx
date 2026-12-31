@@ -17,7 +17,7 @@ export default async function Invitations({searchParams}:{searchParams:Promise<{
  {!error&&(data??[]).length===0?<p>No invitations available.</p>:null}
  {(data??[]).map(r=><section key={r.appeal_id} className="space-y-2 rounded-xl bg-white p-5">
  <h2 className="font-semibold">Appeal {r.appeal_id}</h2><p>{r.invitation_note}</p><p>Deadline: {r.deadline}</p>
- {r.response?<><p>Response: {r.response}</p><p>{r.response_note}</p></>:new Date(r.deadline).getTime()<=Date.now()?<p>Response deadline passed.</p>:<form action={respondAction} className="space-y-2">
+ {r.response?<><p>Response: {r.response}</p><p>{r.response_note}</p></>:<form action={respondAction} className="space-y-2">
  <input type="hidden" name="id" value={r.appeal_id}/>
  <label className="block">Response<select name="answer" className="w-full rounded border p-2"><option value="consent">Consent</option><option value="objection">Object</option></select></label>
  <label className="block">Reasons<textarea name="note" required minLength={10} maxLength={4000} className="w-full rounded border p-2"/></label>
