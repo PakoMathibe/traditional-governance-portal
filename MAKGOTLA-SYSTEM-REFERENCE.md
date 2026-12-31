@@ -852,3 +852,10 @@ Implemented: read-only authority-admin reconciliation of holder-change appeal pr
 Implemented: read-only authority-admin workspace /official/land/successor-readiness, linked from holder reconciliation. Displays proposed person status, verified self-account link, presence of a relationship description and existing reconciliation result. Supabase function deployed; no land records changed.
 
 These indicators are not identity certification, verified kinship or legal entitlement. Independent evidence validation, beneficiary approval, eligibility decisions, controlled execution and end-to-end fictional-data testing remain deferred. Build and Vercel deployment verification pending.
+
+
+## Independent successor evidence review
+
+Implemented: authority-scoped evidence reference, relationship and eligibility assessments for authorised holder-change proposals. A different administrator can approve or reject with reasons; submission and decision actors and timestamps are retained. Verified self-account link and relationship description are prerequisites; approval rechecks the proposed person and prerequisites. Workspace: /official/land/successor-readiness.
+
+This is an assessment register, not legal entitlement certification or an execution mechanism. No land records changed. Reconsideration of rejected assessments, evidence document verification, legal eligibility rules, beneficiary participation and controlled execution remain deferred. Supabase migrations applied and UI committed to main; build, deployment and end-to-end testing pending.
