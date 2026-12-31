@@ -1355,3 +1355,27 @@ Next gate: run clean install, lint, TypeScript and production build checks, then
 - Existing known lint/type issues must be fixed based on actual CI output; do not weaken or skip the checks merely to obtain a green result.
 
 Release status remains unchanged: no Vercel deployment was triggered. The latest Vercel production deployment still references commit `ec5b32b4cae60c587c2162f93807b92af1fc816e`, behind the current `main`. The active `/official` dashboard navigation changes are therefore in GitHub but not yet confirmed in production.
+
+
+### S13 — CI-driven type and lint stabilisation (31 December 2026)
+
+The first CI execution exposed real repository issues rather than a deployment problem. The findings were used to correct application code; the checks were not disabled.
+
+Changes committed on `main` after the initial CI run:
+- Escaped JSX apostrophes in login, official dashboard, family and land pages.
+- Removed unused registration catch binding and unused family relationship type.
+- Corrected leadership action variable mutability so the review action can select the appropriate update payload while the vacancy action keeps an immutable initial payload.
+- Removed render-time `Date.now()` checks from witness and successor invitation pages. The underlying authenticated database RPCs enforce hearing/deadline rules using database time; the UI no longer duplicates those checks during render.
+- Replaced explicit `any` annotations with record types in community land, family invitation, family objection, authority land and council workflows.
+- Fixed malformed escaped newline sequences in the family objection page.
+- Added typed result shapes to holder reconciliation, successor readiness and successor invitation pages.
+
+Verification:
+- ESLint passed on commit `81938c42aa47bb6e910a57da387a932dacce6045` after the parsing issue was isolated and corrected in the following commit.
+- The TypeScript run on `81938c42aa47bb6e910a57da387a932dacce6045` then reported missing local family-invitation type declarations, implicit result types in holder/successor readiness, and incorrect mutability in the leadership review action. These were corrected in subsequent commits.
+- The current source includes those TypeScript corrections, but the complete CI run for the current `main` commit has not yet completed. No TypeScript or production-build pass is claimed until the current run reports success.
+- The production build step remains gated behind TypeScript success.
+- No Supabase schema, storage, or record changes were made during this milestone.
+- No Vercel deployment was triggered. Production remains on the older deployment recorded in S10/S12 and does not yet contain the dashboard repair.
+
+Release gate: obtain a green current-main CI run (lint, type-check and production build), then perform authenticated browser acceptance checks for authority-admin and governance-official accounts. Only then consider a Vercel production deployment.
