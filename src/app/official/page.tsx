@@ -275,7 +275,7 @@ export default async function OfficialPortalPage() {
                 <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5">
                   <p className="text-sm font-semibold text-amber-950">Scoped module access is not yet configured</p>
                   <p className="mt-2 text-sm leading-6 text-amber-900">
-                    The platform still needs authority-managed roles and fine-grained unit permissions. No additional administration links are shown here, and direct access remains subject to each route's server-side checks.
+                    The platform still needs authority-managed roles and fine-grained unit permissions. No additional administration links are shown here, and direct access remains subject to each route&apos;s server-side checks.
                   </p>
                 </div>
               )}
