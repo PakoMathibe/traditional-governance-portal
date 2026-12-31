@@ -24,7 +24,7 @@ export async function uploadSuccessionAttachment(formData:FormData) {
  if(error||!attachment) fail();
  const {error:uploadError}=await db.storage.from("makgotla-land-evidence").upload(path,bytes,{contentType:file.type,upsert:false});
  if(uploadError) fail();
- const {data:finished,error:finishError}=await db.schema("makgotla").from("land_succession_attachments").update({upload_status:"available"}).eq("id",attachment.id).eq("upload_status","pending").select("id").maybeSingle();
+ const {data:finished,error:finishError}=await db.schema("makgotla").from("land_succession_attachments").update({upload_status:"available",sha256:Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),value=>value.toString(16).padStart(2,"0")).join(""),integrity_recorded_at:new Date().toISOString()}).eq("id",attachment.id).eq("upload_status","pending").select("id").maybeSingle();
  if(finishError||!finished) fail();
  redirect("/official/land?status=attachment-saved");
 }
