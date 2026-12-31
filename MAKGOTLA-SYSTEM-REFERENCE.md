@@ -1199,3 +1199,33 @@ The stabilisation milestone is complete only when all of the following are evide
 ### Scope and data protection
 
 This assessment did not change application records, authority records, memberships, appointments, land allocations, succession cases, documents, storage objects or deployment configuration. It did not create fictional authority data or promote any user to an administrative role. The original requirements in Sections 1–20 remain intact.
+
+
+### S9 — Migration source recovery investigation (31 December 2026)
+
+A direct comparison was performed against the connected Supabase project's migration ledger and the GitHub repository's recursive `main` tree.
+
+Verified findings:
+- Supabase reports 120 migration-history entries, from `20261205080129_init` through `20261231192047_remove_legacy_family_attachment_completion`.
+- The live ledger is distributed across seven dates: 5 December (1), 6 December (4), 7 December (28), 8 December (25), 9 December (7), 23 December (26) and 31 December (29).
+- GitHub `main` contains 20 SQL files under `supabase/migrations/`.
+- None of the 20 repository filenames has an exact version-ID match with the 120 live ledger entries. This is a filename/version mismatch, not proof by itself that every SQL statement is missing; source contents still require semantic comparison.
+- GitHub's commit history for `supabase/migrations/` contains 21 commits, with the earliest reachable path commit dated 23 December 2026. No earlier migration files for the 5–9 December foundation were found in the reachable path history.
+- The current live schema inventory reports 81 tables, 146 functions, 112 non-internal triggers, 167 policies, 315 indexes and 6 extensions across `makgotla`, `private` and `public`.
+- The repository's 20 migration files therefore cannot, on their own, demonstrate a complete replay of the live schema.
+
+Recovery-source review:
+- The GitHub repository history is a trustworthy source for the migration files actually committed there, but it does not contain the early December migration directory.
+- The Supabase migration ledger is trustworthy for version/name/order metadata, but it does not contain the SQL bodies of those migrations.
+- Prior project conversation retrieval surfaced one earlier standalone SQL artifact concerning `private.has_authority_access()` and `private.has_unit_access()`; it did not recover the original SQL bodies or migration IDs for the 5–9 December migration set.
+- No missing migration has been fabricated, renamed, marked as applied or replayed. No schema or data changes were made during this investigation.
+
+Recovery decision:
+1. Continue searching reachable repository history and prior project artifacts for exact original SQL. Do not infer SQL from migration names.
+2. Treat the live database as the authoritative source for the current schema state, but not as proof of historical migration contents.
+3. If exact historical SQL cannot be recovered, create a clearly labelled, reviewed **current-state baseline** from a schema-only extraction of the live database. Do not represent that baseline as the original 120 migrations.
+4. Validate the baseline by replaying it into a separate clean database/environment, then compare tables, constraints, indexes, functions, triggers, policies, grants, extensions and required Storage configuration.
+5. Preserve the existing production-like database and its migration ledger. Do not use migration repair or history edits to disguise missing source.
+6. After baseline adoption, maintain forward-only, timestamped migration files in Git for every subsequent schema change.
+
+Status: investigation confirms the reproducibility gap and identifies the limits of recoverable Git history. Baseline extraction, clean-environment replay and schema equivalence testing remain outstanding.
