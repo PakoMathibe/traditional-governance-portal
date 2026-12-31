@@ -990,3 +990,20 @@ Limitations / deferred:
 - Only verified self-linked authority administrators receive administrative escalations. If an administrator has no verified person-account link, the system does not create a notification for that account.
 - No existing appeal, land allocation, occupancy or execution decision was modified by the migration. The dispatcher creates notifications only when an eligible reminder condition is met.
 - Build/lint, separate-account end-to-end tests and Vercel deployment remain outstanding.
+
+
+## Appeal lifecycle timeline and reporting — incremental milestone
+
+Implemented:
+- Added an authority-admin-only lifecycle timeline for all appeals or one selected appeal.
+- Timeline combines appeal submission and history, hearing creation/adjudication, notice issue/service/acknowledgement, evidence submission/review, witness invitations/responses/statements/attendance, reviewer conflict declarations/reassignments, conflict reviews, outcome publication/acknowledgement, execution proposal/approval/receipt, implementation planning/completion, and automated reminder dispatches.
+- Added CSV export using the same authority-scoped database function and authenticated administrator session.
+- The database function checks the authenticated user and active authority-admin appointment. It is not executable by anonymous or public roles.
+- Evidence and witness statement contents are not reproduced in the timeline; the view shows workflow metadata and review events only. The CSV follows the same boundary.
+- Timeline timestamps are displayed in South African time. No case records or land records were modified.
+
+Limitations / deferred:
+- The current export is a CSV event log, not a signed evidentiary bundle or certified report.
+- Actor identities are represented by user IDs; an authorised identity directory can resolve names in a later milestone without broadening personal-data access.
+- The timeline assembles existing records. Historical events that were never written to source tables cannot be reconstructed.
+- Build/lint, separate-account end-to-end tests and Vercel deployment remain outstanding.
