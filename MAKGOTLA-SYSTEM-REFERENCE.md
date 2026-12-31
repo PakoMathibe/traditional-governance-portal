@@ -1544,3 +1544,12 @@ Next delivery:
 - Added the additive `community_announcements` migration to Supabase and the repository. No existing authority or community records were modified.
 - Scope: authority-wide only. Village/ward/unit targeting, per-member inbox delivery and read receipts, scheduled publication, draft editing and configurable permission-catalog integration remain outstanding. Current publishing uses the existing authority-admin access check.
 - Acceptance pending: authenticated cross-account isolation, publishing/withdrawal, member feed and mobile browser testing. No production deployment has been made for S22; GitHub CI must pass before release. Do not treat this as a completed communications module.
+
+
+### S23 — Targeted community communications (initial implementation)
+
+- Authority administrators can assign people to governance units and select a unit or the whole authority when creating an announcement. Unit membership is explicit; targeting does not automatically include descendants.
+- Publishing creates per-account delivery records for verified self links at publication time. The community inbox displays delivered announcements and unread status; members can mark them read. Withdrawal removes published content from member visibility.
+- Added database migrations for unit memberships, deliveries, publication/withdrawal and read actions, and draft-only editing constraints. No existing community records were intentionally modified; existing published authority-wide announcements, if any, were backfilled with delivery records.
+- Limitations: no scheduled publishing, draft editing UI, email/push delivery or configurable permission-catalog integration yet. Membership changes after publication do not alter the delivery snapshot. Audience selection currently lists up to 500 people.
+- Acceptance pending: authenticated multi-account publication, targeting, withdrawal, read receipts and mobile testing. CI must pass before deployment. No Vercel deployment performed for S23.
