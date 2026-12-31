@@ -13,11 +13,11 @@ export default async function FamilySuccessionInvitations({searchParams}:{search
  const participantIds=(data??[]).map((r:any)=>r.participant_id);
  const {data:responses}=participantIds.length
   ? await db.schema("makgotla").from("succession_family_responses").select("id,participant_id").eq("user_id",user.id).in("participant_id",participantIds)
-  : {data:[] as any[]};
+  : {data:[] as FamilyResponse[]};
  const responseIds=(responses??[]).map((r:any)=>r.id);
  const {data:attachments}=responseIds.length
   ? await db.schema("makgotla").from("succession_family_response_attachments").select("id,response_id,original_file_name,mime_type,size_bytes,storage_path").eq("upload_status","available").in("response_id",responseIds)
-  : {data:[] as any[]};
+  : {data:[] as FamilyAttachment[]};
  const attachmentLinks=await Promise.all((attachments??[]).map(async(a:any)=>{
   const {data:link}=await db.storage.from("makgotla-land-evidence").createSignedUrl(a.storage_path,300);
   return [a.id,link?.signedUrl??null] as const;
