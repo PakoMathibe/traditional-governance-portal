@@ -46,6 +46,9 @@ export default async function CommunityPortalPage({
   const verifiedLinks = accountLinks.filter((item) => item.verification_status === "verified");
   const personIds = [...new Set(verifiedLinks.map((item) => item.person_id))];
   const authorityIds = [...new Set(verifiedLinks.map((item) => item.authority_id))];
+  const verifiedLinkPairs = new Set(verifiedLinks.map((item) => `${item.authority_id}:${item.person_id}`));
+  const belongsToVerifiedAccount = (item: { authority_id: string; person_id: string }) =>
+    verifiedLinkPairs.has(`${item.authority_id}:${item.person_id}`);
 
   let people: Person[] = [];
   let memberships: Membership[] = [];
@@ -63,13 +66,13 @@ export default async function CommunityPortalPage({
       supabase.schema("makgotla").from("proof_of_residence_applications").select("id,authority_id,application_number,status,submitted_at,purpose").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
       supabase.schema("makgotla").from("land_applications").select("id,authority_id,application_number,status,submitted_at,application_type").in("applicant_person_id", personIds).order("submitted_at", { ascending: false }).limit(10),
     ]);
-    people = (peopleResult.data ?? []) as Person[];
-    memberships = (membershipResult.data ?? []) as Membership[];
-    householdMemberships = (householdResult.data ?? []) as HouseholdMembership[];
+    people = ((peopleResult.data ?? []) as Person[]).filter(belongsToVerifiedAccount);
+    memberships = ((membershipResult.data ?? []) as Membership[]).filter(belongsToVerifiedAccount);
+    householdMemberships = ((householdResult.data ?? []) as HouseholdMembership[]).filter(belongsToVerifiedAccount);
     loadError = loadError || Boolean(peopleResult.error || membershipResult.error || householdResult.error || proofResult.error || landResult.error);
     applications = [
-      ...((proofResult.data ?? []) as Array<{ id: string; authority_id: string; application_number: string; status: string; submitted_at: string; purpose: string }>).map((item) => ({ ...item, kind: "Proof of residence", description: item.purpose })),
-      ...((landResult.data ?? []) as Array<{ id: string; authority_id: string; application_number: string; status: string; submitted_at: string; application_type: string }>).map((item) => ({ ...item, kind: "Land / PTO", description: item.application_type })),
+      ...((proofResult.data ?? []) as Array<{ id: string; authority_id: string; applicant_person_id: string; application_number: string; status: string; submitted_at: string; purpose: string }>).filter((item) => belongsToVerifiedAccount({ authority_id: item.authority_id, person_id: item.applicant_person_id })).map((item) => ({ ...item, kind: "Proof of residence", description: item.purpose })),
+      ...((landResult.data ?? []) as Array<{ id: string; authority_id: string; applicant_person_id: string; application_number: string; status: string; submitted_at: string; application_type: string }>).filter((item) => belongsToVerifiedAccount({ authority_id: item.authority_id, person_id: item.applicant_person_id })).map((item) => ({ ...item, kind: "Land / PTO", description: item.application_type })),
     ].sort((a, b) => b.submitted_at.localeCompare(a.submitted_at)).slice(0, 8);
   }
 
