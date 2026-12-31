@@ -16,6 +16,7 @@ export default async function Execution({searchParams}:{searchParams:Promise<{st
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
  <Link href="/official/land/appeal-implementation">← Implementation register</Link>
  <h1 className="text-2xl font-semibold">Execution authorisation</h1>
+ <Link href="/official/land/holder-reconciliation">Holder execution reconciliation →</Link>
  <p>Prepare and independently authorise proposed actions for completed appeal implementation records. Authorisation does not change land rights or allocations.</p>
  {status?<p role="status">{status==="saved"?"Authorisation record saved.":"Unable to save. Check permissions and details."}</p>:null}
  {records.error||proposals.error||receipts.error?<p role="alert">Unable to load execution records.</p>:null}
