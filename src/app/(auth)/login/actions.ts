@@ -70,5 +70,5 @@ export async function signIn(
     return { error: "Incorrect username/email or password." };
   }
 
-  redirect("/");
+  redirect("/community");
 }
