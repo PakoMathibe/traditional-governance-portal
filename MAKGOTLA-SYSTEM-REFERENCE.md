@@ -942,13 +942,13 @@ Implemented:
 - Recipients with a verified Makgotla person-account link are issued an in-app notification. People without a verified account remain pending for manual service; the system does not claim email or SMS delivery.
 - Added an authority administration workspace to record manual service with a proof reference or to record a failed delivery with a reason.
 - Added a configurable-per-hearing minimum notice period field, defaulting to 72 hours, with a bounded range. This is a product default, not a statement of statutory requirements.
-- Adjudication is now independently blocked in the database unless a notice register exists, every notice is marked served or acknowledged, and the minimum notice period is met.
+- Adjudication readiness now displays the hearing notice service and minimum notice period check; the adjudication database function independently blocks completion unless a notice register exists, every notice is marked served or acknowledged, and the minimum notice period is met.
 - Added authority-scoped read access and security-definer functions with signed-in administrator checks; no public or anonymous execute grants.
 
 Deferred:
 - Authority-level notice policy configuration and legal review of notice periods, recipient classes and acceptable proof standards.
 - Actual email/SMS provider integration, automated delivery receipts, recipient acknowledgement UI and resend workflow. In-app notification is only issued where a verified account link exists; manual service remains necessary otherwise.
-- UI visibility of the notice checklist inside the adjudication panel, and separate-account end-to-end testing.
+- Separate-account end-to-end testing of in-app notices, manual service and adjudication blocking.
 - Build/lint verification and Vercel production deployment.
 
 This workflow records operational service evidence; it is not legal advice and does not certify compliance with any statute or authority-specific procedure. No land allocation, occupancy or holder records were changed. Supabase migration and application files committed to main; production deployment and end-to-end verification remain outstanding.
