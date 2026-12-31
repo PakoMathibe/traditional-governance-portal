@@ -1595,3 +1595,12 @@ Next delivery:
 - The register is currently administrator-only. Publishing is a workflow status inside the governance register; it does not expose files or records to community accounts. No existing authority, meeting, resolution, document-wallet, land evidence or community data was changed.
 - Limitations: each upload is version 1; replacement/version supersession, digital signatures, immutable review audit, configurable approval roles, retention/legal holds, bulk import, and member-facing publication are deferred. Document records and files have not been populated with test data.
 - Supabase schema and bucket were created through an additive migration. CI, authenticated upload/download and cross-authority storage isolation tests remain pending. No Vercel deployment performed.
+
+
+### S30 — Governance document versioning and audit trail (initial implementation)
+
+- Added immutable version snapshots for governance document files. Existing register entries are backfilled as their current version; each new upload creates a separate version record with its own private storage path, filename, MIME type, size, uploader and timestamp. Earlier file versions remain available through expiring signed links.
+- Approved and published records can receive a replacement version. The replacement increments the version number and returns the document to draft for review; it does not overwrite the previous file. Archived documents are read-only.
+- Added database-enforced workflow transition checks and protection against silently changing approved/published document identity and content metadata. Added append-only document events for registration, status changes and version uploads, including reviewer identity, timestamp and review notes. Event rows cannot be updated or deleted through the application roles.
+- Existing documents were preserved; their current files were registered as the baseline version and a baseline event was recorded. No document content or authority/community records were deleted.
+- Limitations: the audit trail is append-only for authenticated application roles, not a tamper-proof external archive against database-owner privileges. Review separation-of-duties, digital signatures, checksum verification, retention/legal holds, restore tooling, and configurable approval roles remain deferred. Authenticated multi-account tests, storage isolation tests and CI verification remain pending. No Vercel deployment performed.
