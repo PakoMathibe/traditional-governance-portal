@@ -10,30 +10,33 @@ export default async function FamilySuccessionInvitations({searchParams}:{search
  if(!user) redirect("/login");
  const {data,error}=await db.schema("makgotla").rpc("my_succession_family_invitations");
  const status=(await searchParams).status;
- const participantIds=(data??[]).map((r:any)=>r.participant_id);
+ const invitations=(data??[]) as FamilyInvitation[];
+ const participantIds=invitations.map((r)=>r.participant_id);
  const {data:responses}=participantIds.length
   ? await db.schema("makgotla").from("succession_family_responses").select("id,participant_id").eq("user_id",user.id).in("participant_id",participantIds)
   : {data:[] as FamilyResponse[]};
- const responseIds=(responses??[]).map((r:any)=>r.id);
+ const responseRows=(responses??[]) as FamilyResponse[];
+ const responseIds=responseRows.map((r)=>r.id);
  const {data:attachments}=responseIds.length
   ? await db.schema("makgotla").from("succession_family_response_attachments").select("id,response_id,original_file_name,mime_type,size_bytes,storage_path").eq("upload_status","available").in("response_id",responseIds)
   : {data:[] as FamilyAttachment[]};
- const attachmentLinks=await Promise.all((attachments??[]).map(async(a:any)=>{
+ const attachmentRows=(attachments??[]) as FamilyAttachment[];
+ const attachmentLinks=await Promise.all(attachmentRows.map(async(a)=>{
   const {data:link}=await db.storage.from("makgotla-land-evidence").createSignedUrl(a.storage_path,300);
   return [a.id,link?.signedUrl??null] as const;
  }));
  const linkMap=new Map(attachmentLinks);
- const attachmentMap=new Map<string,any[]>();
- for(const a of attachments??[]) attachmentMap.set(a.response_id,[...(attachmentMap.get(a.response_id)??[]),a]);
- const responseMap=new Map((responses??[]).map((r:any)=>[r.participant_id,r.id]));
+ const attachmentMap=new Map<string,FamilyAttachment[]>();
+ for(const a of attachmentRows) attachmentMap.set(a.response_id,[...(attachmentMap.get(a.response_id)??[]),a]);
+ const responseMap=new Map(responseRows.map((r)=>[r.participant_id,r.id]));
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-3xl space-y-4">
   <Link href="/">← Portal home</Link>
   <h1 className="text-2xl font-semibold">Family succession participation</h1>
-  <p className="text-sm text-stone-600">These invitations are shown only where your Makgotla account is verified as the person’s own account. A response records your position; it does not determine inheritance or land rights.</p>
+  <p className="text-sm text-stone-600">These invitations are shown only where your Makgotla account is verified as the person&apos;s own account. A response records your position; it does not determine inheritance or land rights.</p>
   {status?<p role="status">{status==="saved"?"Your response has been recorded.":status==="upload-saved"?"Your supporting document has been securely uploaded.":status==="upload-error"?"The upload could not be completed. Use a PDF, JPG or PNG file under 9 MB and try again.":"We could not record the response. Check the details or contact the authority."}</p>:null}
   {error?<p role="alert">Unable to load family invitations.</p>:null}
   {!error&&(data??[]).length===0?<section className="rounded-xl bg-white p-5">There are no verified family participation invitations linked to this account.</section>:null}
-  {(data??[]).map((r:any)=>{
+  {invitations.map((r)=>{
    const responseId=responseMap.get(r.participant_id) as string|undefined;
    const files=responseId?attachmentMap.get(responseId)??[]:[];
    return <section key={r.participant_id} className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
@@ -53,7 +56,7 @@ export default async function FamilySuccessionInvitations({searchParams}:{search
     </form>}
     {r.response==="objects"&&responseId?<div className="space-y-2 border-t border-stone-200 pt-3">
      <h3 className="text-sm font-semibold">Supporting documents</h3>
-     {files.map((a:any)=><p key={a.id} className="text-sm"><a className="underline" href={linkMap.get(a.id)??"#"}>{a.original_file_name}</a> <span className="text-stone-500">({Math.ceil(a.size_bytes/1024)} KB)</span></p>)}
+     {files.map((a)=><p key={a.id} className="text-sm"><a className="underline" href={linkMap.get(a.id)??"#"}>{a.original_file_name}</a> <span className="text-stone-500">({Math.ceil(a.size_bytes/1024)} KB)</span></p>)}
      {r.review_status==="pending"?<form action={uploadFamilyObjectionEvidence} encType="multipart/form-data" className="space-y-2">
       <input type="hidden" name="response_id" value={responseId}/>
       <label className="block text-sm">Upload PDF, JPG or PNG (maximum 9 MB)<input name="file" type="file" accept="application/pdf,image/jpeg,image/png" required className="mt-1 block w-full text-sm"/></label>
