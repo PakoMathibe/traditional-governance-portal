@@ -932,3 +932,23 @@ Deferred:
 - End-to-end testing with separate authority, appellant, successor and family accounts; build verification and Vercel deployment.
 
 This milestone is procedural workflow control only. It does not determine family entitlement, decide objections automatically, or modify any land allocation, occupancy or holder record. Supabase migration applied and application changes committed to main; production deployment and end-to-end verification remain outstanding.
+
+
+## Hearing notices and proof of service — incremental milestone
+
+Implemented:
+- Added an authority-scoped hearing notice register for the appellant, verified family participants and invited witnesses.
+- The issue-notices action resolves recipients from the appeal, family participation register and hearing witness invitations; it does not accept arbitrary recipient IDs from the browser.
+- Recipients with a verified Makgotla person-account link are issued an in-app notification. People without a verified account remain pending for manual service; the system does not claim email or SMS delivery.
+- Added an authority administration workspace to record manual service with a proof reference or to record a failed delivery with a reason.
+- Added a configurable-per-hearing minimum notice period field, defaulting to 72 hours, with a bounded range. This is a product default, not a statement of statutory requirements.
+- Adjudication is now independently blocked in the database unless a notice register exists, every notice is marked served or acknowledged, and the minimum notice period is met.
+- Added authority-scoped read access and security-definer functions with signed-in administrator checks; no public or anonymous execute grants.
+
+Deferred:
+- Authority-level notice policy configuration and legal review of notice periods, recipient classes and acceptable proof standards.
+- Actual email/SMS provider integration, automated delivery receipts, recipient acknowledgement UI and resend workflow. In-app notification is only issued where a verified account link exists; manual service remains necessary otherwise.
+- UI visibility of the notice checklist inside the adjudication panel, and separate-account end-to-end testing.
+- Build/lint verification and Vercel production deployment.
+
+This workflow records operational service evidence; it is not legal advice and does not certify compliance with any statute or authority-specific procedure. No land allocation, occupancy or holder records were changed. Supabase migration and application files committed to main; production deployment and end-to-end verification remain outstanding.
