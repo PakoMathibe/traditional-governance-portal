@@ -23,7 +23,7 @@ export async function createAnnouncement(form: FormData) {
   if (title.length < 3 || title.length > 180 || body.length < 3 || body.length > 10000 || !["announcement","notice","newsletter"].includes(kind)) go("invalid");
   const db = await createClient();
   const { error } = await db.schema("makgotla").from("community_announcements").insert({
-    authority_id: a.membership.authority_id, created_by: a.user.id, title, body, kind
+    authority_id: a.membership.authority_id, created_by: a.user.id, title, body, kind, target_unit_id: String(form.get("unit") ?? "") || null
   });
   if (error) go("error");
   refresh(); go("created");
@@ -33,10 +33,24 @@ export async function changeAnnouncement(form: FormData) {
   const id = String(form.get("id") ?? "");
   const action = String(form.get("action") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) || !["publish","withdraw"].includes(action)) go("invalid");
-  const db = await createClient(), now = new Date().toISOString();
-  const values = action === "publish" ? {status:"published", published_at:now, updated_at:now} : {status:"withdrawn", withdrawn_at:now, updated_at:now};
-  const { data, error } = await db.schema("makgotla").from("community_announcements").update(values)
-    .eq("id",id).eq("authority_id",a.membership.authority_id).eq("status",action === "publish" ? "draft" : "published").select("id").maybeSingle();
-  if (error || !data) go("error");
+  const db = await createClient();
+  const { error } = await db.schema("makgotla").rpc(action === "publish" ? "publish_community_announcement" : "withdraw_community_announcement", {p_id:id});
+  if (error) go("error");
   refresh(); go(action === "publish" ? "published" : "withdrawn");
+}
+export async function assignUnit(form: FormData) {
+  const a = await admin();
+  const unit = String(form.get("unit") ?? ""), person = String(form.get("person") ?? "");
+  if (!unit || !person) go("invalid");
+  const db = await createClient();
+  const {error} = await db.schema("makgotla").from("community_unit_memberships").insert({authority_id:a.membership.authority_id,unit_id:unit,person_id:person});
+  if(error) go("error");
+  refresh(); go("assigned");
+}
+export async function removeUnit(form: FormData) {
+  const a = await admin();
+  const db = await createClient();
+  const {error} = await db.schema("makgotla").from("community_unit_memberships").delete().eq("authority_id",a.membership.authority_id).eq("unit_id",String(form.get("unit") ?? "")).eq("person_id",String(form.get("person") ?? ""));
+  if(error) go("error");
+  refresh(); go("removed");
 }
