@@ -15,7 +15,7 @@ export default async function Implementation({searchParams}:{searchParams:Promis
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
  <Link href="/official/land/appeals">← Decision appeals</Link>
  <h1 className="text-2xl font-semibold">Appeal implementation register</h1>
- <Link href="/official/land/appeal-execution">Execution authorisation →</Link>
+ <div className="flex flex-wrap gap-3"><Link href="/official/land/appeal-execution">Execution authorisation →</Link><Link href="/official/land/appeal-timeline">Appeal lifecycle timeline →</Link></div>
  <p>Record an implementation plan and independent completion confirmation. This register does not automatically change land allocations or legal rights.</p>
  {status?<p role="status">{status==="saved"?"Implementation record saved.":"Unable to save. Check permissions and details."}</p>:null}
  {ar.error||pr.error||rr.error?<p role="alert">Unable to load implementation records.</p>:null}
