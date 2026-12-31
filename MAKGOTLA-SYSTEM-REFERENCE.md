@@ -1441,3 +1441,28 @@ Next delivery sequence:
 5. Recover/reconstruct migration provenance safely and replay a clearly labelled baseline on an isolated test database.
 6. Promote to Vercel only after role-based browser acceptance and health checks.
 
+
+
+### S16 — Community service centre and consolidated application history (31 December 2026)
+
+Implementation committed to GitHub `main`:
+- Added `src/app/community/services/page.tsx` as a member-facing service catalogue.
+- Added `src/app/community/applications/page.tsx` as a consolidated application-history view.
+- Updated `src/app/community/page.tsx` to link to the service centre and application history from the dashboard and mobile/desktop navigation.
+- The catalogue lists only the three existing member-facing workflows: proof of residence, land / PTO, and invitation-only family succession participation. It explicitly identifies finance/payments, livestock, initiation, burial/graveyard and general Lekgotla case services as not yet available.
+- The history page combines the signed-in member's proof-of-residence and land applications, using only verified self person-account links and matching both authority and person IDs. It displays references, category, description, submission date, status and available proof-of-residence certificate details, with links back to the existing service pages.
+- The history queries use the authenticated Supabase server client. The live RLS policies were inspected: proof-of-residence reads are restricted through `private.can_access_person`; land application reads are restricted through authority-admin access or `private.can_access_person`. The page also filters results against the signed-in user's verified self-link pairs.
+- No database schema, RLS, Storage, authority status, membership, appointment or production records were changed. No fictional records were created.
+
+Verification and limitations:
+- The previous main commit `f9d42ca6188bcbfcc3afeceb78409a11113c11e8` has a completed successful CI run `53032056443` (dependency install, ESLint, TypeScript and production build).
+- The service-centre and application-history changes are new commits and still require their own full CI run. The GitHub workflow-run lookup had not yet returned a run for the latest application-history commit when this note was prepared; do not infer a pass from the earlier run.
+- No authenticated browser acceptance was possible in this milestone. No community test credentials were supplied, and passwords were not guessed or reset.
+- Both live authority records remain in `setup`; neither was activated. New registration therefore remains blocked until the authority onboarding decision is made.
+- Vercel production was not deployed or changed. The production deployment remains behind current `main`.
+- This is a service navigation and consolidated read-only tracking improvement, not a complete member portal. Payment history, receipts, documents, notices, communications, complaints and the other service modules remain outstanding.
+
+Next gate:
+1. Obtain a dedicated community test account and approved authority onboarding decision; perform authenticated tests for profile update, verified/unverified identity, service eligibility and application visibility.
+2. Confirm this milestone's own CI run is green.
+3. Continue with community document access and notification/communication foundations only after access policies and ownership are mapped.
