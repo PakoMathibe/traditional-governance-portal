@@ -1560,3 +1560,10 @@ Next delivery:
 - Added an authority-admin meeting register using the existing governance bodies and meetings tables. Administrators can schedule meetings with SAST start/end, venue, agenda, type and quorum, and move scheduled meetings to held, postponed or cancelled.
 - No database migration or existing records changed. The register is limited to 200 most recent meetings. Postponed meetings cannot yet be rescheduled in this UI.
 - Deferred: community calendar, invitations, RSVP, attendance register, quorum calculation, minutes, resolutions and follow-up tasks; configurable permission catalogue integration and authenticated acceptance. No production deployment performed. CI verification required.
+
+
+### S25 — Meeting invitations and community calendar
+
+- Added authority-admin invitations to scheduled meetings, RSVP register, and a community calendar of invitations for verified self-linked people. Members can accept, decline or mark tentative. Responses are stored per person and meeting.
+- Added additive invitation table and scoped database functions; no existing authority records changed. Migrations included in repository.
+- Deferred: attendance recording, quorum calculation, reminders, calendar-wide public events, invitation cancellation, and authenticated end-to-end acceptance. RSVP is not attendance. No production deployment performed.

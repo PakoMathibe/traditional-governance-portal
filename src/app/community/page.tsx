@@ -14,6 +14,7 @@ type Application = { id: string; authority_id: string; application_number: strin
 
 const nav = [
   { href: "/community", label: "Home", icon: "⌂" },
+  { href: "/community/calendar", label: "Calendar", icon: "▦" },
   { href: "/community/services", label: "Services", icon: "▦" },
   { href: "/community/applications", label: "Applications", icon: "▤" },
   { href: "/community/family", label: "Family", icon: "♧" },
