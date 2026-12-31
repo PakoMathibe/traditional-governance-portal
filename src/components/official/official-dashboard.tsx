@@ -385,6 +385,18 @@ export default function OfficialDashboard({
                 </div>
               </section>
 
+              {accountType === "authority_admin" && (
+                <section className="mt-6 rounded-xl border border-stone-200 bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-semibold text-forest-950">Governance documents</h2>
+                      <p className="mt-1 text-sm text-stone-500">Register, review and control official governance records.</p>
+                    </div>
+                    <a href="/official/documents" className="rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Open document register →</a>
+                  </div>
+                </section>
+              )}
+
               <section className="mt-8 grid gap-5 xl:grid-cols-[1.5fr_1fr]">
                 <div className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
                   <div className="flex items-center justify-between">
