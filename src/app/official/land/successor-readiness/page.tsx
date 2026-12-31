@@ -4,6 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
 import { successorReviewAction } from "./actions";
 
+type SuccessorProposal={appeal_id:string;allocation_id:string};
+type SuccessorEvidenceReview={appeal_id:string;evidence_reference:string;relationship_assessment:string;eligibility_assessment:string;decision:string|null;decision_reason:string|null;submitted_by:string};
+type SuccessorReadinessRow={appeal_id:string;proposed_person_id:string|null;person_status:string|null;verified_self_link:boolean;relationship_recorded:boolean;reconciliation:string};
+
 export default async function SuccessorReadiness({searchParams}:{searchParams:Promise<{status?:string}>}) {
  const access=await verifyOfficialAccess();
  if(access.status!=="authorised"||access.membership.role_code!=="authority_admin") redirect("/official-access");
@@ -12,9 +16,11 @@ export default async function SuccessorReadiness({searchParams}:{searchParams:Pr
  db.schema("makgotla").from("appeal_execution_authorisations").select("appeal_id,allocation_id").eq("authority_id",a).eq("proposed_action","holder_change").limit(1000),
  db.schema("makgotla").from("successor_evidence_reviews").select("*").eq("authority_id",a).limit(1000)]);
  const status=(await searchParams).status;
- const checks=await Promise.all((proposals.data??[]).map(async p=>{
+ const proposalRows=(proposals.data??[]) as SuccessorProposal[];
+ const reviewRows=(reviews.data??[]) as SuccessorEvidenceReview[];
+ const checks=await Promise.all(proposalRows.map(async p=>{
  const result=await db.schema("makgotla").rpc("appeal_successor_readiness",{v:p.appeal_id});
- return {id:p.appeal_id,allocation:p.allocation_id,rows:result.data,error:result.error};
+ return {id:p.appeal_id,allocation:p.allocation_id,rows:result.data as SuccessorReadinessRow[]|null,error:result.error};
  }));
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
  <Link href="/official/land/holder-reconciliation">← Holder reconciliation</Link>
@@ -24,7 +30,7 @@ export default async function SuccessorReadiness({searchParams}:{searchParams:Pr
  {status?<p role="status">{status==="saved"?"Review saved.":"Unable to save. Check prerequisites and permissions."}</p>:null}
  {proposals.error||reviews.error?<p role="alert">Unable to load review records.</p>:null}
  {!proposals.error&&checks.length===0?<p>No holder-change proposals found.</p>:null}
- {checks.map(c=>{const review=(reviews.data??[]).find(r=>r.appeal_id===c.id);return <section key={c.id} className="space-y-3 rounded-xl bg-white p-5">
+ {checks.map(c=>{const review=reviewRows.find(r=>r.appeal_id===c.id);return <section key={c.id} className="space-y-3 rounded-xl bg-white p-5">
  <h2 className="font-semibold">Appeal {c.id}</h2><p>Allocation: {c.allocation}</p>
  {c.error?<p role="alert">Readiness check unavailable.</p>:(c.rows??[]).map(r=><div key={r.appeal_id}>
  <p>Proposed person: {r.proposed_person_id??"Not linked"}</p><p>Person status: {r.person_status??"Not found"}</p>
