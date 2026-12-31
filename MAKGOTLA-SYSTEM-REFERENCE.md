@@ -1508,3 +1508,13 @@ Next delivery:
 1. Obtain approval for the demo authority onboarding state and a dedicated community test account; then run authenticated acceptance of all member routes.
 2. Design the missing community communications, enquiries/complaints, finance/payments/receipts and service-request data models with RLS and auditable workflows. These are additive schema projects and must be handled separately from the unresolved historical migration recovery.
 3. Add official certificate generation and general document repository only after authority branding, document numbering, signing/verification and storage permissions are agreed.
+
+### S19 — Community portal CI verification and production release (31 December 2026)
+
+- The initial Community Portal implementation commit \`5feaf6b1764049629e87b63587965bafe81f5e00\` exposed one ESLint immutability error in secure document-link generation. The issue was corrected by collecting signed-link results before updating the page's error state; an unused helper was removed from the family page.
+- Final code commit: \`7def9cf70222f833ada2c5ed16085a2f0027ec60\`.
+- GitHub Actions run \`53043500072\` completed successfully. Dependency installation, ESLint, TypeScript and Next.js production build all passed.
+- Vercel production deployment \`dpl_HWWNAHtxfy5YBKzCeNTuZHRS4ZbV\` completed with state \`READY\`, targeting the production alias \`https://traditional-governance-portal.vercel.app\`. Vercel reported build completion in 19 seconds and assigned the production alias without an alias error.
+- The Vercel runtime-log query for errors/fatal events in the first 15 minutes after release returned no matching logs. The external browser inspection endpoint could not access the Vercel site, so this is not a substitute for authenticated browser acceptance.
+- The deployment contains the family/household view, succession notification inbox, document wallet and shared mobile navigation described in S18. No Supabase database or production records were changed.
+- The portal is deployed, but not yet fully accepted as production-ready: both demo authorities remain in \`setup\`; registration remains blocked by the intentional active-authority check; no dedicated community test credentials were supplied; and the wider Community Portal Section 2.1 capabilities listed in S18 remain outstanding.
