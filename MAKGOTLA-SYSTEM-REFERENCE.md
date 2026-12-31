@@ -914,3 +914,21 @@ Deferred:
 - Legal review of document handling, retention and authority-specific succession procedures.
 
 This is evidence collection and controlled access, not a finding on the truth of evidence or inheritance entitlement. Existing land allocations, occupancies and historical records are unchanged. Supabase migration applied and code committed to main; production deployment and end-to-end verification remain outstanding.
+
+
+## Succession hearing convening readiness — incremental milestone
+
+Implemented:
+- Added a pre-convening checklist for each submitted succession appeal: at least one verified family participant, a response from every verified family participant, and no unresolved formal objections.
+- The authority hearing workspace displays the checklist and provides direct navigation to the family register and objection review workspace.
+- The schedule form is presented only when all family checks pass.
+- The database scheduling function independently enforces the same gate, so bypassing the user interface cannot convene a hearing while family participation is incomplete.
+- The post-scheduling adjudication readiness checklist now includes family participation and objection resolution.
+- Existing adjudication guard continues to require every readiness check to pass before the hearing can be marked adjudicated.
+
+Deferred:
+- A formal notice-delivery register with delivery channel, recipient, timestamp, delivery status and proof of service. Current scheduling retains its existing notification behaviour; it is not a full proof-of-service workflow.
+- Hearing venue capacity, quorum and authority-configurable notice periods.
+- End-to-end testing with separate authority, appellant, successor and family accounts; build verification and Vercel deployment.
+
+This milestone is procedural workflow control only. It does not determine family entitlement, decide objections automatically, or modify any land allocation, occupancy or holder record. Supabase migration applied and application changes committed to main; production deployment and end-to-end verification remain outstanding.
