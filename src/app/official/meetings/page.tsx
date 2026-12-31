@@ -25,6 +25,7 @@ export default async function Meetings({searchParams}:{searchParams:Promise<{sta
     <div className="mx-auto max-w-4xl space-y-5 px-5 py-6">
       <Link href="/official/meetings/invitations" className="inline-block font-semibold text-forest-800">Manage invitations and RSVPs →</Link>
       <Link href="/official/meetings/attendance" className="ml-4 inline-block font-semibold text-forest-800">Attendance and quorum →</Link>
+      <Link href="/official/meetings/minutes" className="ml-4 inline-block font-semibold text-forest-800">Minutes and resolutions →</Link>
       {status && messages[status] && <p role="status" className="rounded-lg bg-white p-3">{messages[status]}</p>}
       {(error || bodyError) && <p role="alert">Meeting data could not be loaded.</p>}
       <section className="rounded-xl border bg-white p-5">

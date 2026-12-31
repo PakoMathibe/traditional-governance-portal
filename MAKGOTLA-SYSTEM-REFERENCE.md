@@ -1573,3 +1573,9 @@ Next delivery:
 - Authority administrators can record present, apology, absent and excused attendance for active body memberships on the meeting date, using the existing attendance table. RSVP remains separate.
 - The register shows distinct present people and compares against the meeting's configured numeric quorum. Zero means not configured. This is indicative: voting eligibility, recusals, proxy rules and historical membership changes are not modelled.
 - No database migration or existing records changed. Deferred: minutes integration, formal quorum certification, attendance change history and configurable permission catalogue integration. Authenticated acceptance and CI verification remain pending; no production deployment performed.
+
+### S27 — Meeting minutes and resolutions (initial implementation)
+
+- Authority administrators can save minutes for held meetings, propose linked resolutions and record approved, rejected, deferred or withdrawn decisions. Approved resolutions appear in the existing implementation-action workspace.
+- Uses existing meeting minutes and resolution tables; no migration or existing data changes. Decisions are restricted to proposed resolutions in the UI action.
+- Deferred: formal minutes approval and version history, voting and recusal rules, amendments to deferred decisions, configurable permissions and authenticated acceptance testing. No production deployment performed.
