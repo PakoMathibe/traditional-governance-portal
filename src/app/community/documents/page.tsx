@@ -116,13 +116,16 @@ export default async function CommunityDocumentsPage() {
     );
     loadError = loadError || Boolean(error);
 
-    await Promise.all(documents.filter((item) => item.upload_status === "available").map(async (item) => {
+    const signedResults = await Promise.all(documents.filter((item) => item.upload_status === "available").map(async (item) => {
       const { data: signed, error: signedError } = await supabase.storage
         .from("makgotla-land-evidence")
         .createSignedUrl(item.storage_path, 300);
-      if (signed?.signedUrl) signedUrls[item.id] = signed.signedUrl;
-      if (signedError) loadError = true;
+      return { id: item.id, signedUrl: signed?.signedUrl ?? null, failed: Boolean(signedError) };
     }));
+    for (const result of signedResults) {
+      if (result.signedUrl) signedUrls[result.id] = result.signedUrl;
+    }
+    loadError = loadError || signedResults.some((result) => result.failed);
   }
 
   const issuedCertificates = proofApplications.filter((item) =>

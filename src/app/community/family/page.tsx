@@ -66,14 +66,6 @@ type Authority = { id: string; name: string };
 function currentDate() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
 }
-function dateLabel(value: string) {
-  return new Date(value + "T00:00:00").toLocaleDateString("en-ZA", {
-    timeZone: "Africa/Johannesburg",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 function activeOnDate(row: { starts_at: string | null; ends_at: string | null }, today: string) {
   return (!row.starts_at || row.starts_at <= today) && (!row.ends_at || row.ends_at >= today);
 }
