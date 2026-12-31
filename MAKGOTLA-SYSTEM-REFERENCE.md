@@ -866,3 +866,9 @@ This is an assessment register, not legal entitlement certification or an execut
 Implemented: authority administrators can invite the verified proposed successor after an approved evidence assessment, with a message and UTC response deadline. The verified self-linked recipient can submit one consent or objection with reasons at /successor-invitations. Invitations and responses retain actor and timestamp. Admin workspace: /official/land/successor-participation, linked from successor readiness.
 
 This phase covers the proposed successor only, not wider family invitations. Consent is not a legal transfer. Objection resolution, expiry handling beyond response blocking, notifications, family participation and controlled execution remain deferred. No existing land records changed. Supabase migration applied; code committed to main. Build, deployment and end-to-end testing pending.
+
+## Succession family participant register — initial phase
+
+Implemented: authority administrators can nominate an existing person within the same authority for an appeal, recording a relationship and evidence reference. A different administrator can verify or reject the nomination with reasons. The register retains nomination and review actors and timestamps. Workspace: /official/land/family-register, linked from beneficiary participation. Supabase migration applied; UI committed to main.
+
+This is a relationship review register only. Verification does not establish legal entitlement. Family invitations, verified recipient responses, supporting document uploads, objection resolution and readiness blocking remain deferred. No existing land allocations or occupancies were changed. Build, deployment and end-to-end testing remain pending.
