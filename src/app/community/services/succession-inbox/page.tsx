@@ -4,7 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { acknowledgeNotice, acknowledgeAppealDecision } from "./actions";
 
 type PublishedDecision={id:string;finding:string;decision:string;reasons:string;published_at:string|null};
-type Notice={id:string;event_type:string;message:string;created_at:string;read_at:string|null};\ntype AppealPublication={appeal_id:string;published_at:string;acknowledged_at:string|null};\ntype AppealOutcome={id:string;outcome:string|null;reasons:string|null};
+type Notice={id:string;event_type:string;message:string;created_at:string;read_at:string|null};
+type AppealPublication={appeal_id:string;published_at:string;acknowledged_at:string|null};
+type AppealOutcome={id:string;outcome:string|null;reasons:string|null};
 export default async function SuccessionInbox(){
  const db=await createClient();
  const {data:{user},error:authError}=await db.auth.getUser();
