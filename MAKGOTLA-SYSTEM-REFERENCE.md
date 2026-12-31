@@ -859,3 +859,10 @@ These indicators are not identity certification, verified kinship or legal entit
 Implemented: authority-scoped evidence reference, relationship and eligibility assessments for authorised holder-change proposals. A different administrator can approve or reject with reasons; submission and decision actors and timestamps are retained. Verified self-account link and relationship description are prerequisites; approval rechecks the proposed person and prerequisites. Workspace: /official/land/successor-readiness.
 
 This is an assessment register, not legal entitlement certification or an execution mechanism. No land records changed. Reconsideration of rejected assessments, evidence document verification, legal eligibility rules, beneficiary participation and controlled execution remain deferred. Supabase migrations applied and UI committed to main; build, deployment and end-to-end testing pending.
+
+
+## Beneficiary participation — successor invitation phase
+
+Implemented: authority administrators can invite the verified proposed successor after an approved evidence assessment, with a message and UTC response deadline. The verified self-linked recipient can submit one consent or objection with reasons at /successor-invitations. Invitations and responses retain actor and timestamp. Admin workspace: /official/land/successor-participation, linked from successor readiness.
+
+This phase covers the proposed successor only, not wider family invitations. Consent is not a legal transfer. Objection resolution, expiry handling beyond response blocking, notifications, family participation and controlled execution remain deferred. No existing land records changed. Supabase migration applied; code committed to main. Build, deployment and end-to-end testing pending.
