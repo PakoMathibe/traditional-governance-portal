@@ -1343,3 +1343,15 @@ Verification limits:
 - The six generic dashboard placeholders are removed from the active authority-admin dashboard, but this does not mean the entire product requirements catalogue is complete. Finance, Mabitla, livestock, initiation, general disputes, configurable RBAC and other outstanding modules remain in scope as recorded in S10.
 
 Next gate: run clean install, lint, TypeScript and production build checks, then perform separate-account browser checks for authority-admin and governance-official navigation before considering a Vercel production promotion.
+
+
+### S12 — Initial continuous-integration gate added (31 December 2026)
+
+- Added `.github/workflows/ci.yml` on `main` (commit `96335dadb7ddee07bf64a46ddadac237de842cf3`).
+- The workflow runs on pushes and pull requests targeting `main`.
+- It installs the locked dependencies with `npm ci`, then runs ESLint, `npx tsc --noEmit` and `npm run build` on Node.js 26.
+- The workflow has read-only repository permissions and cancels superseded runs for the same ref.
+- The GitHub Actions connector did not return a workflow run or commit status for this commit at the time of this note. Therefore the workflow is **added but not yet verified as executing**, and no lint, type-check or build pass is claimed.
+- Existing known lint/type issues must be fixed based on actual CI output; do not weaken or skip the checks merely to obtain a green result.
+
+Release status remains unchanged: no Vercel deployment was triggered. The latest Vercel production deployment still references commit `ec5b32b4cae60c587c2162f93807b92af1fc816e`, behind the current `main`. The active `/official` dashboard navigation changes are therefore in GitHub but not yet confirmed in production.
