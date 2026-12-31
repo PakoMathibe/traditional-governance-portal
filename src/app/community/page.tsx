@@ -16,7 +16,9 @@ const nav = [
   { href: "/community", label: "Home", icon: "⌂" },
   { href: "/community/services", label: "Services", icon: "▦" },
   { href: "/community/applications", label: "Applications", icon: "▤" },
-  { href: "/community/services/family-participation", label: "Family", icon: "♧" },
+  { href: "/community/family", label: "Family", icon: "♧" },
+  { href: "/community/notifications", label: "Inbox", icon: "♢" },
+  { href: "/community/documents", label: "Documents", icon: "▧" },
 ];
 
 function dateLabel(value: string) {
@@ -171,13 +173,16 @@ export default async function CommunityPortalPage({
           <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <Link href="/community/services/proof-of-residence" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Community service</p><h2 className="mt-2 font-semibold text-forest-950">Proof of residence</h2><p className="mt-2 text-sm leading-6 text-stone-500">Apply for a residence certificate and track its progress.</p></Link>
             <Link href="/community/services/land" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Land administration</p><h2 className="mt-2 font-semibold text-forest-950">Land and PTO</h2><p className="mt-2 text-sm leading-6 text-stone-500">Submit land applications, provide evidence and respond to information requests.</p></Link>
+            <Link href="/community/family" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Family records</p><h2 className="mt-2 font-semibold text-forest-950">Family and household</h2><p className="mt-2 text-sm leading-6 text-stone-500">View verified household, family relationship and Losika records.</p></Link>
             <Link href="/community/services/family-participation" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Family participation</p><h2 className="mt-2 font-semibold text-forest-950">Succession matters</h2><p className="mt-2 text-sm leading-6 text-stone-500">Respond to family participation and succession requests where invited.</p></Link>
+            <Link href="/community/notifications" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Your updates</p><h2 className="mt-2 font-semibold text-forest-950">Notifications</h2><p className="mt-2 text-sm leading-6 text-stone-500">Review succession and family participation updates sent to your account.</p></Link>
+            <Link href="/community/documents" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Official records</p><h2 className="mt-2 font-semibold text-forest-950">My documents</h2><p className="mt-2 text-sm leading-6 text-stone-500">Open private land supporting files and review issued certificate references.</p></Link>
           </section>
 
           <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
             <h2 className="font-semibold text-forest-950">My account details</h2>
             <form action={updateCommunityProfile} className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="fullName" className="mb-1.5 block text-xs font-medium text-stone-600">Display name</label><input id="fullName" name="fullName" required maxLength={200} defaultValue={profile?.full_name ?? ""} className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-forest-700" /></div>
+              <div><label htmlFor="fullName" className="mb-1.5 block text-xs font-medium text-stone-600">Display name</label><input id="fullName" name="fullName" required maxLength={160} defaultValue={profile?.full_name ?? ""} className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-forest-700" /></div>
               <div><label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-stone-600">Mobile number</label><input id="phone" name="phone" maxLength={25} defaultValue={profile?.phone ?? ""} className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-forest-700" /></div>
               <div className="sm:col-span-2"><p className="text-xs text-stone-500">Sign-in email: {user.email ?? "Not available"}. To change your email address, use the account recovery process.</p><button type="submit" className="mt-3 rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800">Save account details</button></div>
             </form>
@@ -185,9 +190,7 @@ export default async function CommunityPortalPage({
         </main>
       </div>
 
-      <nav aria-label="Community navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">{nav.map((item) => <Link key={item.href} href={item.href} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-semibold text-stone-600 hover:bg-cream-100 hover:text-forest-950`}><span className="text-lg leading-5">{item.icon}</span>{item.label}</Link>)}</div>
-      </nav>
+
     </div>
   );
 }

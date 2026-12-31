@@ -8,7 +8,7 @@ export async function updateCommunityProfile(formData: FormData) {
   const rawPhone = String(formData.get("phone") ?? "").trim();
   const phone = rawPhone || null;
 
-  if (!fullName || fullName.length > 200 || (phone && !/^[+0-9\s().-]{7,25}$/.test(phone))) {
+  if (!fullName || fullName.length > 160 || (phone && !/^[+0-9\s().-]{7,25}$/.test(phone))) {
     redirect("/community?profile=error");
   }
 

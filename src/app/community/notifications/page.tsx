@@ -1,0 +1,171 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { markCommunityNotificationRead } from "./actions";
+
+type SelfLink = { authority_id: string; person_id: string };
+type Notification = {
+  id: string;
+  authority_id: string;
+  person_id: string;
+  hearing_id: string | null;
+  participant_id: string | null;
+  event_type: string;
+  message: string;
+  created_at: string;
+  read_at: string | null;
+};
+type Authority = { id: string; name: string };
+
+function dateLabel(value: string) {
+  return new Date(value).toLocaleString("en-ZA", {
+    timeZone: "Africa/Johannesburg",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+function readable(value: string) {
+  return value.replaceAll("_", " ");
+}
+
+export default async function CommunityNotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+
+  const { data: linkData, error: linkError } = await supabase.schema("makgotla")
+    .from("person_account_links")
+    .select("authority_id,person_id")
+    .eq("user_id", user.id)
+    .eq("link_type", "self")
+    .eq("verification_status", "verified")
+    .limit(100);
+  const links = (linkData ?? []) as SelfLink[];
+  const personIds = [...new Set(links.map((item) => item.person_id))];
+  const authorityIds = [...new Set(links.map((item) => item.authority_id))];
+  const verifiedPairs = new Set(links.map((item) => item.authority_id + ":" + item.person_id));
+
+  let notifications: Notification[] = [];
+  let authorities: Authority[] = [];
+  let loadError = Boolean(linkError);
+
+  if (personIds.length) {
+    const [notificationResult, authorityResult] = await Promise.all([
+      supabase.schema("makgotla").from("succession_notifications")
+        .select("id,authority_id,person_id,hearing_id,participant_id,event_type,message,created_at,read_at")
+        .in("person_id", personIds)
+        .in("authority_id", authorityIds)
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase.schema("makgotla").from("traditional_authorities")
+        .select("id,name").in("id", authorityIds),
+    ]);
+    notifications = ((notificationResult.data ?? []) as Notification[]).filter((item) =>
+      verifiedPairs.has(item.authority_id + ":" + item.person_id)
+    );
+    authorities = (authorityResult.data ?? []) as Authority[];
+    loadError = loadError || Boolean(notificationResult.error || authorityResult.error);
+  }
+
+  const params = await searchParams;
+  const statusMessage = params.status === "read"
+    ? "Notification marked as read."
+    : params.status === "error"
+      ? "That notification could not be updated. Refresh and try again."
+      : null;
+  const unreadCount = notifications.filter((item) => !item.read_at).length;
+
+  return (
+    <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto max-w-5xl px-5 py-5 sm:px-8">
+          <Link href="/community" className="text-sm font-semibold text-forest-800">← My Makgotla</Link>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Your updates</p>
+          <h1 className="mt-1 text-2xl font-semibold text-forest-950">Notifications</h1>
+          <p className="mt-1 text-sm text-stone-500">Succession and family participation updates sent to your verified community identity.</p>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl space-y-5 px-5 py-7 sm:px-8">
+        {statusMessage ? <p role={params.status === "error" ? "alert" : "status"} className="rounded-xl border border-stone-200 bg-white p-4 text-sm">{statusMessage}</p> : null}
+        {loadError ? (
+          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Notifications could not be fully loaded. Refresh the page or contact your authority if the problem continues.
+          </p>
+        ) : null}
+
+        <section className="grid gap-3 sm:grid-cols-2">
+          <article className="rounded-xl border border-stone-200 bg-white p-5">
+            <p className="text-xs text-stone-500">Unread notifications</p>
+            <p className="mt-2 text-2xl font-semibold text-forest-950">{unreadCount}</p>
+          </article>
+          <article className="rounded-xl border border-stone-200 bg-white p-5">
+            <p className="text-xs text-stone-500">Total notifications shown</p>
+            <p className="mt-2 text-2xl font-semibold text-forest-950">{notifications.length}</p>
+          </article>
+        </section>
+
+        {personIds.length === 0 ? (
+          <section className="rounded-2xl border border-amber-200 bg-white p-6">
+            <h2 className="font-semibold text-forest-950">No verified community identity is linked yet</h2>
+            <p className="mt-2 text-sm leading-6 text-stone-600">Notifications are addressed to verified person records. Your authority must verify your account link before member-specific updates can be displayed.</p>
+          </section>
+        ) : notifications.length === 0 ? (
+          <section className="rounded-2xl border border-stone-200 bg-white p-6">
+            <h2 className="font-semibold text-forest-950">You are all caught up</h2>
+            <p className="mt-2 text-sm text-stone-600">There are no succession notifications linked to your verified records.</p>
+          </section>
+        ) : (
+          <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <div className="divide-y divide-stone-100">
+              {notifications.map((item) => (
+                <article key={item.id} className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-semibold capitalize text-forest-950">{readable(item.event_type)}</h2>
+                        <span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold " + (item.read_at ? "bg-stone-100 text-stone-600" : "bg-amber-100 text-amber-900")}>
+                          {item.read_at ? "Read" : "New"}
+                        </span>
+                      </div>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-stone-700">{item.message}</p>
+                      <p className="mt-2 text-xs text-stone-500">
+                        {(authorities.find((authority) => authority.id === item.authority_id)?.name ?? "Traditional authority")}
+                        {" · "}{dateLabel(item.created_at)}
+                      </p>
+                    </div>
+                    {!item.read_at ? (
+                      <form action={markCommunityNotificationRead}>
+                        <input type="hidden" name="notificationId" value={item.id} />
+                        <button className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-stone-50">
+                          Mark as read
+                        </button>
+                      </form>
+                    ) : null}
+                  </div>
+                  {item.participant_id ? (
+                    <Link href="/community/services/family-participation" className="mt-3 inline-flex text-xs font-semibold text-forest-800 underline underline-offset-4">
+                      Open family participation →
+                    </Link>
+                  ) : item.hearing_id ? (
+                    <Link href="/community/services/succession-inbox" className="mt-3 inline-flex text-xs font-semibold text-forest-800 underline underline-offset-4">
+                      Open succession updates →
+                    </Link>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <p className="text-xs leading-5 text-stone-500">
+          This inbox currently covers succession notifications only. General authority announcements, SMS/email delivery and community messaging are not yet connected to the platform.
+        </p>
+      </div>
+    </main>
+  );
+}
