@@ -22,6 +22,8 @@ export async function uploadFamilyObjectionEvidence(form: FormData) {
    ? [137,80,78,71,13,10,26,10].every((v,i) => bytes[i] === v)
    : bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
  if (!valid) redirect("/family-succession-invitations?status=upload-error");
+ const digest = await crypto.subtle.digest("SHA-256", bytes);
+ const sha256 = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
  const { data: prepared, error: prepareError } = await db.schema("makgotla").rpc(
   "prepare_succession_family_attachment",
   { p_response_id: responseId, p_file_name: file.name.slice(0,200), p_mime_type: mime, p_size_bytes: file.size }
@@ -36,7 +38,7 @@ export async function uploadFamilyObjectionEvidence(form: FormData) {
   redirect("/family-succession-invitations?status=upload-error");
  }
  const { data: completed, error: completeError } = await db.schema("makgotla").rpc(
-  "complete_succession_family_attachment", { p_attachment_id: item.attachment_id }
+  "complete_succession_family_attachment", { p_attachment_id: item.attachment_id, p_sha256: sha256 }
  );
  if (completeError || completed !== true) {
   redirect("/family-succession-invitations?status=upload-error");
