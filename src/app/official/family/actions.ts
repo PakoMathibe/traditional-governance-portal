@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
 
-type RelationshipStatus = "active" | "disputed" | "ended";
 
 function fail(status: string): never {
   redirect(`/official/family?status=${status}`);
