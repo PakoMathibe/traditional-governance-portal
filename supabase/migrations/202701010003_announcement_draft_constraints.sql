@@ -1,0 +1,4 @@
+drop policy announcement_admin_update on makgotla.community_announcements;
+create policy announcement_admin_update on makgotla.community_announcements for update to authenticated using (private.has_authority_admin_access(authority_id) and status='draft') with check (private.has_authority_admin_access(authority_id) and status='draft' and (target_unit_id is null or exists(select 1 from makgotla.governance_units u where u.id=target_unit_id and u.authority_id=community_announcements.authority_id)));
+drop policy announcement_admin_insert on makgotla.community_announcements;
+create policy announcement_admin_insert on makgotla.community_announcements for insert to authenticated with check (private.has_authority_admin_access(authority_id) and created_by=auth.uid() and status='draft' and (target_unit_id is null or exists(select 1 from makgotla.governance_units u where u.id=target_unit_id and u.authority_id=community_announcements.authority_id)));
