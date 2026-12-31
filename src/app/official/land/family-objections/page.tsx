@@ -29,11 +29,14 @@ export default async function FamilyObjections({searchParams}:{searchParams:Prom
   db.schema("makgotla").from("succession_family_responses").select("id,participant_id,response,statement,evidence_reference,submitted_at,review_status,review_note").eq("authority_id",authorityId).eq("response","objects").order("submitted_at",{ascending:false}).limit(1000),
   db.schema("makgotla").from("succession_family_participants").select("id,appeal_id,person_id,relationship,status,nominated_by").eq("authority_id",authorityId).limit(2000)
  ]);
- const responseRows=(responses.data??[]) as FamilyResponse[];\n const participantRows=(participants.data??[]) as FamilyParticipant[];\n const responseIds=responseRows.map((r)=>r.id);
+ const responseRows=(responses.data??[]) as FamilyResponse[];
+ const participantRows=(participants.data??[]) as FamilyParticipant[];
+ const responseIds=responseRows.map((r)=>r.id);
  const {data:attachments}=responseIds.length
   ? await db.schema("makgotla").from("succession_family_response_attachments").select("id,response_id,original_file_name,mime_type,size_bytes,storage_path").eq("authority_id",authorityId).eq("upload_status","available").in("response_id",responseIds)
   : {data:[] as FamilyResponseAttachment[]};
- const attachmentRows=(attachments??[]) as FamilyResponseAttachment[];\n const links=await Promise.all(attachmentRows.map(async(a)=>{
+ const attachmentRows=(attachments??[]) as FamilyResponseAttachment[];
+ const links=await Promise.all(attachmentRows.map(async(a)=>{
   const {data}=await db.storage.from("makgotla-land-evidence").createSignedUrl(a.storage_path,300);
   return [a.id,data?.signedUrl??null] as const;
  }));
