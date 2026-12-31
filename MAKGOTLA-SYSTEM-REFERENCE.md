@@ -835,3 +835,8 @@ This document is the spec. It does not shrink.
 ## Appeal execution authorisation
 
 Implemented: authority-scoped proposal and independent approval register for recorded appeal implementation records, with audit history and a linked official page. Actions are no change, holder change, revoke or refer back. This is authorisation only: no allocation, holder or legal right is changed. Actual execution, outcome/action validation, successor verification, reversals and end-to-end testing remain deferred. Build and deployment verification pending.
+
+
+## Controlled appeal execution — non-mutating phase
+
+Implemented: independent execution receipts for upheld/no-change and referred-back/referral actions, with matching outcome checks, one receipt per appeal and audit history. The executor must differ from the proposer and approver. No land allocation, holder or occupancy record is modified by this phase. Referral receipt records the action only; it does not open a new hearing. Holder changes, revocations, successor verification, actual referral workflow and end-to-end testing remain deferred. Build and deployment verification pending.
