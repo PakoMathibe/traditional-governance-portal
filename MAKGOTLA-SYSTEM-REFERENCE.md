@@ -1466,3 +1466,16 @@ Next gate:
 1. Obtain a dedicated community test account and approved authority onboarding decision; perform authenticated tests for profile update, verified/unverified identity, service eligibility and application visibility.
 2. Confirm this milestone's own CI run is green.
 3. Continue with community document access and notification/communication foundations only after access policies and ownership are mapped.
+
+
+### S17 — Community identity-scope hardening (31 December 2026)
+
+- Reviewed the community dashboard's authenticated data-loading path as the next step toward member acceptance testing.
+- Tightened the dashboard's application, person, membership and household-membership result handling so records are retained only when both the authority ID and person ID match a verified self `person_account_links` row for the signed-in account.
+- Added the applicant person ID to the dashboard's proof-of-residence and land application selects so the authority/person pair check is based on actual returned row data.
+- This is additional application-layer scoping. Existing Supabase RLS remains the primary database access boundary; no RLS policy or database privilege was changed.
+- No member records, authorities, memberships, applications, credentials or production settings were modified.
+- The code change is committed to `main` at `db267ef1c7e2203082e1b71a313c23f2aadb17d2`. Its GitHub CI run `53033197299` was pending at documentation time; do not treat it as passed until the workflow completes.
+- The preceding service-centre/navigation change at `faa25f62b91437880ae0db402d9dab7cf102954c` passed the repository CI workflow `53032985553`.
+- Authenticated acceptance is still outstanding: no community test credentials were supplied, and no password reset or account creation was performed. Both test authorities remain in `setup`, and production Vercel remains unchanged.
+- Next: complete the CI check; obtain explicit authority-onboarding approval and a dedicated test account; run verified/unverified account, cross-authority isolation, profile update and application visibility tests before a production deployment.
