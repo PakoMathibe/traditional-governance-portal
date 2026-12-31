@@ -462,6 +462,12 @@ export default function OfficialDashboard({
                 </div>
               </section>
             </>
+          ) : activeSection === "Announcements" && accountType === "authority_admin" ? (
+            <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
+              <h2 className="text-lg font-bold text-forest-950">Community announcements</h2>
+              <p className="mt-2 text-sm text-stone-600">Draft, publish and withdraw authority-wide community updates.</p>
+              <a href="/official/announcements" className="mt-5 inline-block rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Open publication register</a>
+            </section>
           ) : (
             <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cream-100 text-forest-800">
