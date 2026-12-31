@@ -840,3 +840,8 @@ Implemented: authority-scoped proposal and independent approval register for rec
 ## Controlled appeal execution — non-mutating phase
 
 Implemented: independent execution receipts for upheld/no-change and referred-back/referral actions, with matching outcome checks, one receipt per appeal and audit history. The executor must differ from the proposer and approver. No land allocation, holder or occupancy record is modified by this phase. Referral receipt records the action only; it does not open a new hearing. Holder changes, revocations, successor verification, actual referral workflow and end-to-end testing remain deferred. Build and deployment verification pending.
+
+
+## Controlled succession and holder transfer — reconciliation phase
+
+Implemented: read-only authority-admin reconciliation of holder-change appeal proposals against the original request, allocation and change history. Reports already-applied, changed-since, missing or unapproved records. Existing approved land change requests already update holders and occupancies; this phase deliberately does not repeat those mutations. The check is not proof of successor identity or legal entitlement. Independent successor verification, amended/reversed decision execution, revocation, and end-to-end fictional-data testing remain deferred. Build and deployment verification pending.
