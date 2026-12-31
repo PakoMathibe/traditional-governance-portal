@@ -896,3 +896,21 @@ This is a relationship review register only. Verification does not establish leg
 - Legal review of authority-specific succession rules and objection outcomes before operational use.
 
 This implementation records participation and process readiness. It does not determine inheritance rights or automatically change land ownership, allocation or occupancy.
+
+
+## Family succession objection evidence attachments — incremental milestone
+
+Implemented:
+- Verified family participants who submitted a formal objection can upload supporting PDF, JPEG or PNG files (maximum 9 MB) to the private `makgotla-land-evidence` bucket.
+- Upload preparation is performed through an authenticated database function that checks the response belongs to the signed-in user, the family participant nomination is verified, the response is a formal objection and the objection remains pending review.
+- Upload metadata is authority-scoped and records the original filename, MIME type, size, uploader and storage path. File content is checked against its declared PDF/JPEG/PNG signature before upload.
+- Storage read access is restricted to the submitting family member and authorised authority administrators. Signed download links are short-lived (five minutes).
+- The community invitation inbox and authority objection queue display the uploaded evidence. No family member can read another participant's attachments through the normal application access path.
+
+Deferred:
+- Virus/malware scanning and content disarm/reconstruction before operational use.
+- Upload replacement/deletion, retention schedules and evidence export controls.
+- Independent reviewer testing with separate real test accounts, end-to-end browser testing and deployment verification.
+- Legal review of document handling, retention and authority-specific succession procedures.
+
+This is evidence collection and controlled access, not a finding on the truth of evidence or inheritance entitlement. Existing land allocations, occupancies and historical records are unchanged. Supabase migration applied and code committed to main; production deployment and end-to-end verification remain outstanding.
