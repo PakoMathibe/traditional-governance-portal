@@ -1396,3 +1396,48 @@ Release gate: obtain a green current-main CI run (lint, type-check and productio
 - No Supabase database, storage, membership, appointment or authority records were changed.
 
 Next release gate: conduct role-specific browser acceptance against a staged build (authority administrator and governance official), confirm the route-level redirects and authority scoping, then promote the tested production deployment. Do not deploy directly to the live domain before those checks.
+
+
+### S15 — Community portal foundation and authentication correction (31 December 2026)
+
+Implementation committed to GitHub `main`:
+- Dashboard route: `src/app/community/page.tsx` (commit `dc915cfc150f1c13979060c9b1e12509cd9f5037`).
+- Profile update action: `src/app/community/actions.ts` (commit `e68d637c58b608d16675214829d04628c57e1845`).
+- Community sign-in redirect correction: `src/app/(auth)/login/actions.ts` (commit `7c7ab9baca93b9fd7593069f3167ce3bc2b11da9`).
+- The member dashboard reads the signed-in user's profile, verified self person-account links, person records, community memberships, linked household records, proof-of-residence applications and land applications. Queries use the authenticated Supabase server client and are constrained to the signed-in user's verified person links.
+- Members can update their own display name and phone number. The existing `user_profiles` own-row UPDATE policy was inspected before implementing this action.
+- Added mobile bottom navigation with safe-area bottom padding and a desktop sidebar. Links point only to existing community service routes.
+- Successful community login now redirects to `/community` rather than the public marketing page.
+- No database schema, RLS policy, Storage bucket, authority, membership, appointment or production record was changed.
+
+Verification:
+- GitHub Actions run `53031922835` for commit `7c7ab9baca93b9fd7593069f3167ce3bc2b11da9` completed successfully.
+- Dependency installation, ESLint, TypeScript and Next.js production build all passed.
+- This confirms code/build validation only. Authenticated browser testing against real community accounts has not yet been performed.
+- The new dashboard is a first usable portal shell, not completion of Community Portal Section 2.1. Finance/payments/receipts, full notifications, document wallet, announcements/newsletters, messaging, complaints/enquiries, unified service catalogue and the remaining service modules are still outstanding.
+- Community identity and household views depend on verified account links and populated person/household records. The live database currently has zero people and households, so populated member data has not been acceptance-tested.
+
+Operational onboarding finding:
+- Both existing traditional authority records are still in `setup` status.
+- The community registration action deliberately accepts only an authority with `status = 'active'`. Therefore new community registration cannot currently complete against either demo authority. This is a real onboarding blocker, not a build error. Do not change either authority to active until its configuration, governance unit setup and approval to open registration are confirmed.
+
+Security review clarification:
+- Six tables in schema `private` have RLS disabled. A direct privilege check found no SELECT or INSERT grants for either `anon` or `authenticated` on those six tables; this differs from the broad wording of the advisor finding that described them as fully exposed. The tables still need a deliberate defence-in-depth review, and authenticated has schema USAGE on `private`. No RLS or grant changes were made.
+- Nine RLS-enabled tables have no policies and may be RPC-only. Their intended access paths need verification.
+- The advisor still reports 62 authenticated-callable SECURITY DEFINER functions. Review each function's auth, authority scope and input validation; do not bulk-revoke functions.
+- Leaked-password protection remains reported as disabled. Performance findings include unindexed foreign keys and unused indexes; address them after access semantics are verified.
+
+Release status:
+- Vercel production remains on commit `ec5b32b4cae60c587c2162f93807b92af1fc816e`, not the new community portal commit. No Vercel deployment was triggered.
+- The Vercel project reports the latest production deployment as READY but project metadata `live: false`; public health endpoint verification was not completed.
+- Supabase remains ACTIVE_HEALTHY. The remote migration history remains 120 entries, while original migration SQL recovery and clean-database replay remain outstanding.
+- No production deployment or database mutation was performed during this milestone.
+
+Next delivery sequence:
+1. Complete authenticated acceptance of the community dashboard and profile update with a dedicated community test account; resolve the demo authority activation/registration onboarding decision.
+2. Build the community service centre and unify application tracking across current services.
+3. Complete configurable organisation structure and authority-managed roles/permissions/scope before broadening official module access.
+4. Build workforce, workflow and document foundations, then finance/payments/receipts, communication/notifications, Mabitla, livestock, initiation and general Lekgotla cases.
+5. Recover/reconstruct migration provenance safely and replay a clearly labelled baseline on an isolated test database.
+6. Promote to Vercel only after role-based browser acceptance and health checks.
+
