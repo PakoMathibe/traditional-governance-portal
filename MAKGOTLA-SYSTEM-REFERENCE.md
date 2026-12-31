@@ -952,3 +952,22 @@ Deferred:
 - Build/lint verification and Vercel production deployment.
 
 This workflow records operational service evidence; it is not legal advice and does not certify compliance with any statute or authority-specific procedure. No land allocation, occupancy or holder records were changed. Supabase migration and application files committed to main; production deployment and end-to-end verification remain outstanding.
+
+
+## Appeal outcome acknowledgement and implementation deadlines — incremental milestone
+
+Implemented:
+- The community succession inbox now displays published appeal outcomes and their reasons, sourced from the recipient-visible appeal publication and appeal records.
+- A verified recipient can explicitly acknowledge receipt. The database records the acknowledging account and timestamp on the publication record, and marks the corresponding outcome notification as read.
+- Acknowledgement is restricted to the verified person-account recipient through a signed-in database function; the client cannot acknowledge another person's appeal.
+- Authority administrators can set or update a target completion deadline on an appeal implementation plan. Deadlines are recorded in the implementation history.
+- The implementation register displays the target date and flags overdue plans that have not yet been independently recorded as completed.
+- The existing independent implementation confirmation and two-person execution authorisation workflow remains in place; no automatic land-record mutation was added.
+
+Deferred:
+- Automated reminders and escalations for approaching or missed deadlines.
+- Email/SMS delivery and external delivery receipts. The current notice is delivered through the existing in-app notification system.
+- A complete event timeline/report export for all decision, acknowledgement, implementation and execution stages.
+- End-to-end tests with separate community recipient and authority administrator accounts, build/lint verification and Vercel deployment.
+
+Acknowledgement confirms receipt, not agreement with the outcome or waiver of any right to challenge it. An implementation deadline is an administrative target, not a legal deadline. No land allocation, occupancy or holder record was changed by this milestone. Supabase migration applied and application changes committed to main; production deployment and end-to-end verification remain outstanding.
