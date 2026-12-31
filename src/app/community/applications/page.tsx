@@ -6,7 +6,6 @@ type SelfLink = { authority_id: string; person_id: string };
 type Proof = { id: string; authority_id: string; applicant_person_id: string; application_number: string; status: string; submitted_at: string; purpose: string; certificate_number: string | null; issued_at: string | null };
 type Land = { id: string; authority_id: string; applicant_person_id: string; application_number: string; application_type: string; proposed_use: string; status: string; submitted_at: string };
 type Item = { id: string; authorityId: string; reference: string; category: string; description: string; status: string; submittedAt: string; href: string; certificate?: string | null; issuedAt?: string | null };
-type Item = { id: string; authorityId: string; reference: string; category: string; description: string; status: string; submittedAt: string; href: string; certificate?: string | null; issuedAt?: string | null };
 
 function dateLabel(value: string) {
   return new Date(value).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium", timeStyle: "short" });
