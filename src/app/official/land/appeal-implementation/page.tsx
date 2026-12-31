@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
-import { implementationAction } from "./actions";
+import { implementationAction, setImplementationDeadline } from "./actions";
 export default async function Implementation({searchParams}:{searchParams:Promise<{status?:string}>}){
  const access=await verifyOfficialAccess();
  if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official-access");
@@ -22,7 +22,7 @@ export default async function Implementation({searchParams}:{searchParams:Promis
  {(ar.data??[]).filter(x=>(pr.data??[]).some(p=>p.appeal_id===x.id)).map(x=>{
  const r=(rr.data??[]).find(y=>y.appeal_id===x.id);
  return <section key={x.id} className="space-y-3 rounded-xl bg-white p-5"><h2 className="font-semibold">Appeal {x.id}</h2><p>Outcome: {x.outcome}</p><p>{x.reasons}</p>
- {r?<><p>Allocation: {r.allocation_id}</p><p>Status: {r.status}</p><p>Plan: {r.plan}</p>{r.completion_note?<p>Completion: {r.completion_note}</p>:null}</>:null}
+ {r?<><p>Allocation: {r.allocation_id}</p><p>Status: {r.status}</p><p>Plan: {r.plan}</p><p>Implementation deadline: {r.due_at?new Date(r.due_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):"Not set"}{r.due_at&&r.status!=="recorded"&&new Date(r.due_at)<new Date()?" · OVERDUE":""}</p><form action={setImplementationDeadline} className="space-y-2"><input type="hidden" name="id" value={x.id}/><label className="block">Implementation deadline (South African time)<input type="datetime-local" name="due" required className="w-full rounded border p-2"/></label><button className="rounded border px-3 py-2">Set / update deadline</button></form>{r.completion_note?<p>Completion: {r.completion_note}</p>:null}</>:null}
  {!r&&x.decided_by!==access.user.id?<form action={implementationAction} className="space-y-2"><input type="hidden" name="id" value={x.id}/><input type="hidden" name="mode" value="plan"/><label className="block">Implementation plan<textarea name="note" required minLength={10} maxLength={4000} className="w-full rounded border p-2"/></label><button className="rounded bg-forest-950 px-4 py-2 text-white">Save plan</button></form>:null}
  {r?.status==="planned"&&r.planned_by!==access.user.id?<form action={implementationAction} className="space-y-2"><input type="hidden" name="id" value={x.id}/><input type="hidden" name="mode" value="record"/><label className="block">Completion evidence and confirmation<textarea name="note" required minLength={10} maxLength={4000} className="w-full rounded border p-2"/></label><button className="rounded bg-forest-950 px-4 py-2 text-white">Record completion</button></form>:null}
  </section>})}
