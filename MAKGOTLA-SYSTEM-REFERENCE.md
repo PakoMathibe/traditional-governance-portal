@@ -1048,3 +1048,154 @@ Security / integrity boundaries:
 Testing / deployment:
 - Database migrations applied. Application code committed to `main`; build/lint and separate-user upload tests remain outstanding. There are no active authority-admin memberships in the database, so the authority-admin upload flow cannot currently be exercised end-to-end.
 - No Vercel deployment was triggered.
+
+
+---
+
+## Makgotla stabilisation assessment and requirements traceability — 31 December 2026
+
+This section supplements the original functional requirements and all preceding implementation notes. It does not replace, shorten or reinterpret the original requirements. Status describes the repository and connected Supabase environment inspected on 31 December 2026; a database object or route alone is not proof of an end-to-end completed workflow.
+
+### Assessment method and evidence
+
+The assessment compared:
+- The requirements in Sections 1–20 of this document.
+- The current GitHub `main` tree, application routes, server actions, shared access helper and dashboard navigation.
+- The connected Supabase migration history, schema inventory, RLS/policies, function privileges, storage bucket and storage object policies, cron schedule and security/performance advisors.
+- The latest Vercel project and deployment metadata.
+
+The assessment was read-only. No application data, authority records, memberships, appointments, files, storage objects or deployment settings were changed.
+
+### Requirements-to-delivery matrix
+
+| Reference requirement | Current evidence in repository/database | Status at assessment |
+|---|---|---|
+| Section 2 — Community portal and governance administration | Registration/authentication routes; official access flow; community service routes; official dashboard and admin routes | Partial. The two environments exist, but neither represents the complete functional scope in Section 2. |
+| Section 3–4 — People, families, households and worked family scenarios | People, family, household, guardian, Losika, family participation and person-account linking routes/tables | Partial. Strong identity/family foundation; family payments and the full family work-queue scenario are not complete. |
+| Section 5 — Configurable organisational structure | Traditional authorities, governance units, councils, committees and governance body records | Partial. Structure records exist; a complete authority-managed structure designer and configurable terminology/hierarchy experience is outstanding. |
+| Section 6 — People, employees, officials and appointments | People, leadership offices, appointments and authority membership records | Partial. Appointment foundations exist; full workforce administration, assignments, acting appointments, expiry and replacement workflows need completion and acceptance tests. |
+| Section 7 and 15 — Roles, permissions, scope and permission catalogue | Permission catalogue/platform permission structures exist; official access helper recognises fixed `authority_admin` and `governance_official` role codes; dashboard navigation is hard-coded | Major gap. Authority-defined roles, permission assignment, scoped `can()` evaluation, dynamic navigation and consistent server/database enforcement are not yet a complete platform capability. |
+| Section 8 — Burial, graveyard, Mabitla and Diphiri | No complete burial/graveyard workflow or grave-location map identified in the current application routes | Not implemented as an operational module. |
+| Section 9 — Meetings, gatherings and events | Governance meeting/resolution schema and governance routes exist | Partial. Meeting administration, attendance, agenda, minutes, publication and follow-up must be validated as one complete workflow. |
+| Section 10 — Newsletters, notices and community/lekgotla chat | Announcements navigation and notification infrastructure exist; appeal reminders are delivered in-app | Partial. A governed communication product, newsletter publishing, chat, moderation and configurable delivery are outstanding. |
+| Section 11 — Operational modules | People/family, governance, community service, land and succession capabilities have implementation evidence | Partial overall. Finance, livestock, initiation, burial, lekgotla case management and full workforce management remain outstanding. |
+| Section 12.1 — Configurable applications and forms | Proof-of-residence, land and succession-specific application flows exist | Partial. Forms, workflow stages, reviewers and rules are still largely domain-specific; a reusable authority-configurable application/workflow engine is outstanding. |
+| Section 12.2 — Document management | Private evidence bucket, attachment metadata, upload policies, SHA-256 recording and immutable available-document metadata | Partial. Independent stored-object checksum verification, version lineage/replacement, malware scanning and retention/legal-hold controls remain outstanding. |
+| Section 12.3 — Configurable workflows | Specific land, succession and appeal workflows with readiness checks, decisions, notices, reminders and escalation | Partial. The specific workflows are substantial; the generic workflow designer and authority-configurable stage/routing engine are not complete. |
+| Section 12.4 — Proof of Residence first complete workflow | Community and official proof-of-residence routes and database workflow exist | Partial pending acceptance. The full submit-to-review-to-approval-to-issue-to-notification-to-member-retrieval scenario has not been demonstrated with separate test identities. |
+| Section 13 — Security, privacy, tenant isolation and audit | Server-side official verification; RLS on application tables; private schema; numerous scoped functions; storage policies; audit tables | Foundation present; production assurance outstanding. Cross-authority negative tests, role/scope tests, function-by-function review and full audit coverage are required. |
+| Section 14 — Platform versus authority administration | Separate platform and authority access paths and navigation concepts | Partial. Platform administration and authority configuration are not yet complete operational products. |
+| Section 16–17 — Architecture and technology stack | Next.js, React, Supabase SSR and PostgreSQL implementation | Foundation present. Migration reproducibility and automated quality gates require remediation. |
+| Section 18 — Acceptance test | No tracked automated test suite or CI workflow was found in the repository inventory | Not demonstrated. Acceptance tests must be implemented and run. |
+
+### Stabilisation findings requiring action
+
+#### S1 — Migration history is not reproducible from the repository (critical)
+
+At assessment, the connected Supabase project reported 120 applied migration-history entries, while the repository contained 20 SQL migration files. The 20 tracked filenames did not account for 120 recorded versions. In particular, the foundational schema and many earlier migrations applied to the live project are not present as matching migration files in the current repository.
+
+This means a fresh environment cannot currently be assumed to be reproducible from the checked-in migration directory. It also makes future schema changes harder to review and increases the risk of drift between environments.
+
+Required remediation:
+- Preserve a verified database schema baseline and recover the missing migration history from trustworthy Git history or controlled schema extraction.
+- Do not fabricate historical migrations or mark unknown migrations as applied.
+- Compare the reconstructed baseline with the live schema before any adoption.
+- Establish a clean-environment replay test and document any intentionally external/bootstrap-managed objects.
+- Keep the connected production-like database unchanged while reconstructing and testing the baseline.
+
+#### S2 — Authorization remains partly hard-coded (critical)
+
+The shared official access helper currently returns fixed role codes and selects between `authority_admin` and `governance_official`. The dashboard also contains static navigation arrays. This is not yet the authority-managed role and permission model required by Sections 7 and 15.
+
+Required remediation:
+- Design a permission decision contract with explicit authority and governance-unit scope.
+- Inventory every protected page, server action, RPC and storage operation.
+- Move access decisions to a shared server-side authorization service and corresponding database enforcement.
+- Retain platform-level privileges as a separate administrative boundary.
+- Migrate gradually with compatibility tests; do not remove existing access checks until equivalent or stronger checks are proven.
+
+#### S3 — Private-schema RLS is incomplete (high)
+
+The Supabase security advisor reported six private tables without RLS:
+- `private.platform_permission_catalog`
+- `private.platform_admin_permissions`
+- `private.platform_permission_templates`
+- `private.appeal_reminder_dispatches`
+- `private.appeal_case_reference_counters`
+- `private.succession_document_audit_events`
+
+The inspection found no direct `anon` or `authenticated` schema usage/table SELECT grant for the private schema in the queried privilege checks. This reduces direct Data API exposure, but RLS remains recommended defence in depth.
+
+Required remediation:
+- Review owner/definer access paths and intended service access for each table.
+- Enable RLS with policies only where direct role access is actually required.
+- Keep private internal ledgers/counters inaccessible to ordinary clients.
+- Re-run security advisors and verify all intended privileged functions after changes.
+
+Nine Makgotla application tables also have RLS enabled but no table policies. These appear consistent with an RPC-only access pattern in some cases; their intended access path must be documented and tested before adding policies or grants.
+
+#### S4 — Automated test and CI coverage is absent (critical)
+
+No tracked test/spec files or GitHub Actions workflow were found in the inspected repository tree. The package scripts expose build and lint, but no test command. Previous project notes record a successful build and known lint failures at that earlier revision; neither is a substitute for verifying the current commit.
+
+Required remediation:
+- Add repeatable unit/integration tests for authorization and sensitive workflow invariants.
+- Add negative tests for cross-authority access, wrong-user access, expired appointments, forged identifiers, reviewer conflicts and storage path substitution.
+- Add a clean build, lint, type-check and test CI workflow.
+- Make test results visible on commits before production promotion.
+- Use synthetic fixtures only; do not mutate existing demonstration or authority records.
+
+#### S5 — Storage controls are narrow and document assurance is incomplete (high)
+
+The `makgotla-land-evidence` bucket is private. The inspected storage policies allow authenticated insert/select only when matching pending/available application or attachment records and the relevant applicant/authority checks pass. No delete or update policy was found in the inspected policy set. This is a useful least-privilege foundation.
+
+Outstanding controls include independently re-reading and hashing stored objects, append-only version lineage, replacement reason and parent linkage, malware scanning integration, retention schedules and legal holds. The existing SHA-256 is an upload-time checksum and must not be described as independent stored-object verification.
+
+#### S6 — Production deployment is behind the repository (high)
+
+The latest Vercel deployment inspected was READY but referenced commit `ec5b32b`, while the current GitHub `main` contains later changes, including succession document-integrity controls. Those changes were not confirmed on the production deployment at assessment. The Vercel project also reported `live: false`; this metadata should be reconciled with the intended production domain and project configuration before any release.
+
+No deployment was triggered during this assessment.
+
+#### S7 — Operational acceptance has not been completed (high)
+
+The connected database did not provide a usable active authority-admin test path for exercising the complete official workflows at assessment. Existing test authority and account records must be inspected and used only through their intended appointment process. Do not grant appointments or seed authority data solely to make a test pass.
+
+Required remediation:
+- Maintain controlled test identities for platform admin, authority admin, scoped governance official, community member, family participant, reviewer and witness.
+- Use a clearly identified fictional test authority in a non-production test environment.
+- Test complete workflows from submission to outcome and recipient retrieval.
+- Record expected results, actual results and evidence for each test.
+
+#### S8 — Product status documentation has drifted (medium)
+
+Section 19 predates substantial work recorded in later implementation notes and is no longer an accurate standalone summary. It remains preserved as historical context. This matrix is the current consolidated status assessment and must be updated as features are verified.
+
+### Stabilisation acceptance criteria
+
+The stabilisation milestone is complete only when all of the following are evidenced:
+
+1. The checked-in schema baseline can create a clean test database and replay all required migrations in order.
+2. The live database schema and repository migration state have a documented, explainable relationship.
+3. Every protected route and server action has an identified authorization check and scope.
+4. The permission decision contract is documented and its migration plan is agreed before the configurable RBAC implementation is considered complete.
+5. Private-schema access and the nine RPC-only application tables have documented access models and passing tests.
+6. Storage policies and sensitive document flows pass positive and negative access tests.
+7. Build, lint, type-check and automated tests pass in CI.
+8. The critical workflows pass separate-account end-to-end tests.
+9. The production deployment is reconciled to a known commit and a controlled release process.
+10. This matrix is updated with evidence and no requirement is silently removed or downgraded.
+
+### Work sequencing
+
+1. Reconstruct and verify migration baseline and schema reproducibility.
+2. Build the automated quality gates and test harness.
+3. Complete the authorization inventory and shared permission contract.
+4. Remediate private-schema and RPC-only access models using tested, least-privilege changes.
+5. Complete storage and document assurance controls.
+6. Run separate-account end-to-end acceptance tests.
+7. Reconcile deployment and release process.
+
+### Scope and data protection
+
+This assessment did not change application records, authority records, memberships, appointments, land allocations, succession cases, documents, storage objects or deployment configuration. It did not create fictional authority data or promote any user to an administrative role. The original requirements in Sections 1–20 remain intact.
