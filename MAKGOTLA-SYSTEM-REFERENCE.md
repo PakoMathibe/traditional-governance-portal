@@ -823,3 +823,10 @@ This document is the spec. It does not shrink.
 - Verified self-linked appellants can view published decisions and acknowledge receipt at /appeal-decisions; acknowledgement is audited. Publication workspace: /official/land/appeal-publication, linked from decision appeals.
 - Existing adjudicated outcomes may already be visible in the succession inbox; this adds formal notice rather than retroactively withholding them. Family disclosure, delivery receipts, external notifications and inbox navigation integration remain deferred pending consent and access design.
 - Supabase migrations applied and code committed to main. Build, deployment and end-to-end verification pending. No existing Bafokeng records changed.
+
+## Appeal implementation register — incremental milestone
+
+- Added an authority-scoped implementation register for published appeal outcomes (upheld, amended, reversed, referred back), linked to the original land allocation.
+- An administrator other than the adjudicator records a plan; a different administrator from the planner records completion evidence. Both actions are audited in appeal history.
+- Workspace: /official/land/appeal-implementation, linked from decision appeals.
+- This is a tracking register only: it does not automatically modify allocations, holders, occupancy or legal rights. Actual controlled land changes, rehearing creation, notification integration and end-to-end testing remain deferred. No existing Bafokeng records changed. Supabase migration applied; build and deployment verification pending.
