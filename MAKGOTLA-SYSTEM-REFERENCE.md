@@ -1526,3 +1526,13 @@ Next delivery:
 - Created fictional person TEST-COMMUNITY-001, household TEST-HH-001 and active membership TEST-MEMBER-001. Linked communitytest@orange-juice.co.za as verified self; recorded authortest as verifier.
 - Verified the authority status, person/household link, active membership and verified account link by database query. No passwords changed.
 - This is test-data provisioning, not authenticated browser acceptance. Login, RLS isolation, registration, applications, documents and mobile behaviour still require end-to-end testing. No application code or deployment changed in this step.
+
+
+### S21 — Community acceptance checks (partial)
+
+- Ran read-only database checks in rolled-back transactions with the authenticated role and each test user's identity. These are database-level checks, not browser login tests.
+- Community test account: one own profile, one verified self link, one visible person, one household, one household membership and one community membership returned.
+- Official and authority test accounts: each returned one own profile and one own authority appointment. Platform and superadmin test accounts: each returned one own profile and zero authority appointments (platform appointments are separate).
+- Test Authority remains active with one fictional person and household; no residence or land applications exist yet. Authority B remains in setup with no people or households.
+- No records changed during these checks. No application code or deployment changed.
+- Pending: authenticated browser login, mobile layout, profile editing, application submission and tracking, document downloads, notifications, and full cross-account acceptance. Empty application lists do not demonstrate successful submission. Do not mark S21 complete until these are exercised.
