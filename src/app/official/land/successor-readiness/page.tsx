@@ -19,6 +19,7 @@ export default async function SuccessorReadiness({searchParams}:{searchParams:Pr
  return <main className="min-h-screen bg-[#f7f6f1] p-5"><div className="mx-auto max-w-4xl space-y-4">
  <Link href="/official/land/holder-reconciliation">← Holder reconciliation</Link>
  <h1 className="text-2xl font-semibold">Successor evidence and readiness</h1>
+ <Link href="/official/land/successor-participation">Beneficiary participation →</Link>
  <p>Review evidence and eligibility assessments independently. Approval does not establish legal entitlement or change land records.</p>
  {status?<p role="status">{status==="saved"?"Review saved.":"Unable to save. Check prerequisites and permissions."}</p>:null}
  {proposals.error||reviews.error?<p role="alert">Unable to load review records.</p>:null}
