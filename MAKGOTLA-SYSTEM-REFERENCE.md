@@ -810,3 +810,9 @@ This document is the spec. It does not shrink.
 - Previous declarations are retained; replacement reviewers must make their own declaration before adjudication. Hearing responsibility follows the current reviewer.
 - Appointment history and appeal audit events retain previous and new reviewers, reasons and actor. Workspace: /official/land/appeal-reviewers, linked from conflict management.
 - Deferred: appointment notifications, formal acceptance, full readiness checklist, operational conflict verification and end-to-end testing. Supabase migrations applied and code committed to main; build and deployment verification outstanding. Existing Bafokeng records unchanged.
+
+## Appeal adjudication readiness — incremental milestone
+
+- Added a readiness checklist for reviewer independence, evidence review, witness responses and attendance, unresolved witness conflicts, and scheduled hearing time. The hearing status transition is guarded in the database.
+- The checklist is visible in the appeal hearings workspace. Evidence may be inconclusive or not verified if reviewed; readiness does not determine the merits of an appeal.
+- Deferred: formal final-decision publication and notification workflow, reviewer acceptance, concurrency and end-to-end testing. Supabase migration applied and UI committed to main; build and deployment verification outstanding. No existing Bafokeng records were changed.
