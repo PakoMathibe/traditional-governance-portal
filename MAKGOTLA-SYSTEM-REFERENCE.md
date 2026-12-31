@@ -971,3 +971,22 @@ Deferred:
 - End-to-end tests with separate community recipient and authority administrator accounts, build/lint verification and Vercel deployment.
 
 Acknowledgement confirms receipt, not agreement with the outcome or waiver of any right to challenge it. An implementation deadline is an administrative target, not a legal deadline. No land allocation, occupancy or holder record was changed by this milestone. Supabase migration applied and application changes committed to main; production deployment and end-to-end verification remain outstanding.
+
+
+## Automated appeal reminders and escalations — incremental milestone
+
+Implemented:
+- Supabase Cron schedules a daily reminder dispatcher at 07:00 South African time (05:00 UTC).
+- Unacknowledged published appeal outcomes receive a reminder after seven days and then weekly while still unacknowledged. Reminders are sent only where the intended recipient still has a verified self-account link.
+- Implementation plans receive in-app reminders seven, three and one day before their target date. Plans still incomplete one and seven days after the target date generate escalation notices.
+- Execution proposals awaiting independent approval for at least three days generate weekly escalation notices to active authority administrators with verified self-account links, excluding the original proposer.
+- A private dispatch ledger uses a unique authority/appeal/recipient/event key so each reminder stage is issued once. Weekly reminders use distinct age-window keys.
+- The notification event catalogue now includes appeal reminder and escalation types. The existing notification inbox displays these messages and allows recipients to mark them as read.
+- The dispatcher is a private security-definer function with an empty search path and no execute permission for public, anonymous or authenticated clients.
+
+Limitations / deferred:
+- Delivery is in-app only. Email/SMS and external delivery receipts are not configured; pg_net is not installed.
+- Reminder intervals are initial operational defaults, not statutory notice periods. Authority-level configurable reminder policies remain deferred.
+- Only verified self-linked authority administrators receive administrative escalations. If an administrator has no verified person-account link, the system does not create a notification for that account.
+- No existing appeal, land allocation, occupancy or execution decision was modified by the migration. The dispatcher creates notifications only when an eligible reminder condition is met.
+- Build/lint, separate-account end-to-end tests and Vercel deployment remain outstanding.
