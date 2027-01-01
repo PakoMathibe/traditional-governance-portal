@@ -3191,7 +3191,7 @@ This milestone implements an employee register and basic employment administrati
 - [x] The worker logs generic stage errors only and never logs destination, message content, user ID or lease token.
 - [x] Live mode is explicitly rejected. Provider submission count and messages sent are always zero in this release. No provider SDK or credentials were added.
 - [x] Supabase RPCs use SECURITY DEFINER with an empty search_path; EXECUTE is revoked from public, anon and authenticated and granted only to service_role.
-- [x] S90 GitHub Actions CI and GitHub Pages workflows both passed.
+- [x] S90 GitHub Actions CI and GitHub Pages workflows both passed. S91 CI run 53186159875 passed ESLint, TypeScript and production build; GitHub Pages workflow 53186158313 also passed build and deploy.
 - [x] No Vercel deployment was triggered; this repository currently has automatic Vercel Git deployments disabled.
 
 ### S91 files and database changes
@@ -3225,3 +3225,8 @@ This milestone implements an employee register and basic employment administrati
 - The S91 migration created only two service-role-only functions. It did not claim any jobs or modify any outbox rows.
 - No user consent, Auth identity, contact details, notification content, appointment, case, assignment, authority or Bafokeng/demo data was changed.
 - No email or SMS was sent. No provider credentials or worker secret were added. No Vercel deployment triggered.
+
+
+### S91 verification update
+- GitHub Actions CI run: [53186159875](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53186159875) — passed dependency installation, ESLint, TypeScript and production build.
+- GitHub Pages workflow: [53186158313](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53186158313) — build and deploy jobs passed. This is the repository's Pages workflow, not a Vercel deployment.
