@@ -187,6 +187,7 @@ export default async function OfficialPortalPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 sm:inline-flex">Official access verified</span>
+                <ThemeControl />
                 <SignOutButton />
               </div>
             </div>
