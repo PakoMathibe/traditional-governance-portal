@@ -1630,3 +1630,9 @@ Next delivery:
 - Added authority-admin document inspection at /official/documents/[id], linked from the register and review queue. Displays metadata, current review notes, paginated version history and chronological audit events (newest first), including recorded reviewer comments and actor identifiers.
 - Historical files are accessed through existing private storage permissions with 10-minute signed links. Versions and events are read-only; no new database migration or data mutation. Missing records and failed history loads are handled separately.
 - Authenticated cross-authority and historical-file acceptance testing remains pending. No production deployment performed.
+
+### S35 — Governance document version submission
+
+- Added replacement file submission from document inspection for approved or published documents. The new version returns to draft, clears current review fields and must be submitted and approved again. Previous files and audit events remain available.
+- Uses the existing versioning triggers and private storage; checks the expected version and status before updating to avoid overwriting concurrent changes. No database migration or existing data changes.
+- An uncertain upload/update failure may leave an unreferenced file; no automatic deletion is performed. Operational cleanup and authenticated multi-account browser acceptance remain pending. No production deployment performed.

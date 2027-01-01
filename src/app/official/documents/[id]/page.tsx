@@ -1,3 +1,4 @@
+import { submitDocumentVersion } from "../actions";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,19 @@ export default async function DocumentInspection({params,searchParams}:{params:P
  {doc.reviewed_at&&<p className="text-sm">Last review: {date(doc.reviewed_at)} SAST · {doc.reviewed_by||"Reviewer not recorded"}</p>}
  {doc.review_notes&&<p className="whitespace-pre-wrap text-sm">Review notes: {doc.review_notes}</p>}
  <Link href="/official/reviews" className={link}>Open review queue</Link></section>
+ {p.status==="version-created"&&<p role="status" className="rounded-lg border bg-white p-3">New version saved as a draft. Submit it for a fresh review from the document register.</p>}
+ {p.status==="invalid"&&<p role="alert">Choose a supported file of up to 10 MB.</p>}
+ {p.status==="stale"&&<p role="alert">The document changed. Refresh before uploading a new version.</p>}
+ {p.status==="error"&&<p role="alert">The version could not be confirmed. Refresh and check the history before retrying.</p>}
+ {["approved","published"].includes(doc.document_status)&&<section className="space-y-3 rounded-xl border bg-white p-5">
+ <h2 className="text-lg font-semibold">Upload replacement version</h2>
+ <p className="text-sm">The previous file remains in history. The new version returns to draft and requires fresh approval before publication.</p>
+ <form action={submitDocumentVersion} className="space-y-3">
+ <input type="hidden" name="id" value={id}/><input type="hidden" name="version" value={doc.version_number}/>
+ <label className="block text-sm">Replacement file (PDF, DOCX, XLSX, JPEG or PNG; maximum 10 MB)
+ <input className="mt-2 block w-full rounded border p-2" type="file" name="file" required accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"/></label>
+ <button className="rounded-lg bg-forest-800 px-4 py-2 font-semibold text-white" type="submit">Create version {doc.version_number+1}</button>
+ </form></section>}
  <section className="space-y-3"><h2 className="text-lg font-semibold">File versions ({versions.count??0})</h2><p className="text-sm text-stone-600">Historical files are read-only. Private links expire after 10 minutes.</p>
  {versions.error&&<p role="alert">Version history could not be loaded.</p>}
  {!versions.error&&!files.length&&<p>No versions found on this page.</p>}
