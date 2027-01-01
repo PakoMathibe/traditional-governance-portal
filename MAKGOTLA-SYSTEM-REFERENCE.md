@@ -2058,3 +2058,48 @@ This milestone implements an employee register and basic employment administrati
 
 ### S53 CI follow-up
 - GitHub Actions run `53154698323` completed successfully after the S53 reference document was committed: ESLint, TypeScript check and production build passed.
+
+
+---
+
+## S55 — Employee attendance and timesheets (1 January 2027)
+
+### Implemented
+- [x] Authority-admin attendance workspace at `/official/workforce/attendance`.
+- [x] Daily attendance statuses: present, late, absent, remote, field duty, training, rest day and public holiday.
+- [x] One attendance record per employee per date, with optional clock-in/out, break minutes and notes.
+- [x] Attendance corrections require a reason and append a separate event with actor, timestamp and changed values.
+- [x] Authority-admin timesheet workspace at `/official/workforce/timesheets`.
+- [x] Employee-specific timesheet periods (up to 93 calendar days) and daily entries.
+- [x] Separate regular and overtime hours, work description and optional work location.
+- [x] Optional link from a timesheet entry to the matching employee/date attendance record.
+- [x] Draft/rejected timesheets can be amended; submitted timesheets can be approved or returned with a mandatory reason.
+- [x] Transactional database functions record attendance and timesheet events; approval decisions are retained.
+- [x] Links added from the employee workforce register to attendance and timesheets.
+- [x] No attendance, timesheet, employee, appointment, membership, account or leave rows seeded or modified.
+
+### S55 limitations and outstanding
+- [ ] Employee self-service clock-in/out, timesheet preparation and submission.
+- [ ] Configurable work schedules, shifts, rosters, grace periods and working-day rules.
+- [ ] Statutory ordinary hours, overtime thresholds/premiums, Sunday/public-holiday calculations and labour-law validation.
+- [ ] Automatic attendance/leave reconciliation; approved leave is not automatically marked as absence.
+- [ ] Biometric/time-clock/device integrations and location verification.
+- [ ] Manager approval chains, delegation and separation of submitter/approver duties.
+- [ ] Payroll export/integration, costing, project/task allocation and payslip processing.
+- [ ] Calendar views, absence planning, notifications, reminders and escalation.
+- [ ] CSV/PDF exports and detailed period statements.
+- [ ] Pagination beyond current query limits (500 employee records, 1,000 attendance rows, 500 timesheet periods, 5,000 entries and 3,000 people).
+- [ ] Authenticated multi-account browser acceptance and Vercel deployment verification.
+
+### S55 verification record
+- Branch: `main`.
+- Migration: `supabase/migrations/20270101002000_employee_attendance_timesheets.sql`.
+- Tables: `makgotla.workforce_attendance_records`, `workforce_attendance_events`, `workforce_timesheet_periods`, `workforce_timesheet_entries`, `workforce_timesheet_events`.
+- Functions: `record_workforce_attendance`, `create_workforce_timesheet_period`, `save_workforce_timesheet_entry`, `submit_workforce_timesheet`, `decide_workforce_timesheet`.
+- Migration applied successfully to Supabase project `nveivxtiqaeyxljkxdsn`.
+- No attendance or timesheet records were seeded.
+- GitHub CI, authenticated browser acceptance and Vercel deployment remain pending for this commit.
+- No Vercel deployment triggered.
+
+### S54 CI confirmation
+- GitHub Actions run `53156218688` completed successfully: dependency installation, ESLint, TypeScript check and production build all passed.
