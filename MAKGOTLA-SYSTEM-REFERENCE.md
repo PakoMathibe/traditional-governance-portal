@@ -3027,3 +3027,37 @@ This milestone implements an employee register and basic employment administrati
 - The queue and attempt ledger contain zero rows. No external message was sent.
 - Supabase security advisor reports the two new tables under its informational `rls_enabled_no_policy` finding. This is intentional: the tables are service-role-only, have no authenticated/anon grants and expose no user policies. The advisor also reports pre-existing findings on other Makgotla tables/functions; those were not changed in S86.
 - No Vercel deployment triggered.
+
+
+## S87 — Consent and verified contact management (1 January 2027)
+
+### Implemented
+- [x] Added authority-scoped, user-controlled email and SMS consent for official case-assignment notices.
+- [x] Consent can be granted only when the matching Supabase Auth email or phone identity is present and confirmed. The database function independently verifies this against auth.users; the server action also checks auth.getUser().
+- [x] Added separate grant/withdraw actions, versioned terms identifier 2027-01-v1, grant/revocation timestamps and append-only consent event history.
+- [x] Consent changes require an active authority_admin or governance_official appointment for the selected authority. Platform-only administrators cannot grant authority-scoped channel consent.
+- [x] Consent records are scoped to the signed-in user and active authority membership. No client direct-write privileges are granted; state changes use a narrowly scoped authenticated RPC.
+- [x] UI displays masked contact details and verification state. Email addresses and mobile numbers are not copied into Makgotla consent tables.
+- [x] Existing in-app preference remains separate and unchanged. Email/SMS delivery remains disabled; granting consent does not queue or send messages.
+- [x] S86 GitHub Actions run 53181312997 passed ESLint, TypeScript and production build.
+
+### S87 database changes
+- Migration: supabase/migrations/20270101212000_official_notification_channel_consent.sql.
+- Added makgotla.official_notification_channel_consents for current state and makgotla.official_notification_channel_consent_events for append-only grant/withdrawal history.
+- Added makgotla.set_official_notification_channel_consent(uuid,text,boolean,text). The SECURITY DEFINER function uses an empty search path, derives the user from auth.uid(), validates active appointment, supported channel and terms version, and checks current Auth verification before granting. EXECUTE is revoked from public/anon and granted only to authenticated.
+- RLS is enabled on both tables. Authenticated users can read only their own rows while their appointment is active; direct writes are not granted. The function is the only supported write path.
+- Contact values are not duplicated. The consent record captures the Auth identity updated_at timestamp at grant time so a future worker can conservatively require re-consent after account identity changes.
+
+### S87 limitations and outstanding
+- [ ] Implement dispatch-time suppression: require current active consent, current verified destination and unchanged Auth identity timestamp before each attempt.
+- [ ] Add account contact update/verification flows if not already available in account settings.
+- [ ] Add provider-specific unsubscribe links and SMS STOP/HELP inbound processing; local withdrawal alone is not a provider-level opt-out.
+- [ ] Select/configure email/SMS provider and implement worker, retries, receipts and bounce/complaint handling.
+- [ ] Legal review of consent wording, privacy notice, retention and POPIA operator/provider arrangements before production delivery.
+- [ ] Authorised integration tests for unverified identities, expired appointments, cross-authority access, re-consent after identity change, repeated grant/withdraw and race conditions.
+- [ ] Browser acceptance and production verification. No Vercel deployment triggered.
+
+### S87 safety and data record
+- Migration creates empty consent and event tables; no consent was presumed and no users were opted in.
+- No contact details, notification history, memberships, authority records, cases, assignments or Bafokeng/demo data were modified.
+- No outbox jobs were created and no external message was sent. Provider delivery remains disabled.
