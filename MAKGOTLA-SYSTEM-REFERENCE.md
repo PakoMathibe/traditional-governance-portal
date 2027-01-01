@@ -2849,3 +2849,18 @@ This milestone implements an employee register and basic employment administrati
 - [ ] End-to-end scheduled execution, failure recovery and concurrency acceptance with authorised test fixtures.
 - [ ] Configurable scheduler frequency (currently hourly); history pagination, export and retention.
 - [ ] Browser acceptance, CI and production verification; external delivery receipts.
+
+
+## S79 — Meeting pack escalation reporting
+
+### Implemented
+- [x] Authority-admin edition-scoped reporting page linked from escalation management.
+- [x] Paginated recipient attempt and scheduled-run histories with total counts.
+- [x] Private, authority-scoped recipient history CSV export with spreadsheet escaping and explicit size limit.
+- [x] No database migration or community data changes.
+
+### Outstanding
+- [ ] Recipient picker, resolution tracking and historical performance analytics.
+- [ ] Scheduled-run CSV export, retention policy and failure recovery controls.
+- [ ] Browser acceptance with authorised fixtures and CI verification.
+- [ ] External delivery receipts and production acceptance.
