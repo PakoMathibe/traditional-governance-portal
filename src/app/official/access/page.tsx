@@ -58,7 +58,7 @@ export default async function OfficialAccessPage({searchParams}:{searchParams:Pr
     <div><label className={label} htmlFor="new-end">Access ends (optional)</label><input id="new-end" name="endsAt" type="date" className={field}/></div>
     <div className="sm:col-span-2 xl:col-span-3"><button className={button}>Grant official access</button></div>
    </form></section>
-   <section className="rounded-2xl border border-stone-200 bg-white p-6"><div className="mb-5"><h2 className="text-lg font-semibold text-forest-950">Authority access register</h2><p className="mt-1 text-sm text-stone-500">Only memberships for this authority are listed. Access is separate from a person's traditional office appointment.</p></div>
+   <section className="rounded-2xl border border-stone-200 bg-white p-6"><div className="mb-5"><h2 className="text-lg font-semibold text-forest-950">Authority access register</h2><p className="mt-1 text-sm text-stone-500">Only memberships for this authority are listed. Access is separate from a person&apos;s traditional office appointment.</p></div>
     {memberships.length===0?<p className="rounded-xl bg-stone-50 p-5 text-sm text-stone-600">No official memberships are recorded for this authority.</p>:<div className="space-y-4">{memberships.map(m=>{
      const profile=profileMap.get(m.user_id);
      return <article key={m.id} className="rounded-xl border border-stone-200 p-4">
