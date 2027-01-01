@@ -21,6 +21,7 @@ const nav = [
   { href: "/community/family", label: "Family", icon: "♧" },
   { href: "/community/notifications", label: "Inbox", icon: "♢" },
   { href: "/community/documents", label: "Documents", icon: "▧" },
+  { href: "/community/workforce", label: "My employment", icon: "◷" },
   { href: "/community/library", label: "Governance library", icon: "▤" },
 ];
 

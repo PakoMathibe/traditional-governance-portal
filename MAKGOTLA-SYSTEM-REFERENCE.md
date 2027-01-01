@@ -2107,3 +2107,41 @@ This milestone implements an employee register and basic employment administrati
 
 ### S55 CI confirmation
 - GitHub Actions run `53157120101` completed successfully on commit `0842d65d20d37e3c00cffff3c935a8eea3dc71af`: dependency installation, ESLint, TypeScript check and production build all passed.
+
+
+---
+
+## S56 — Employee self-service and timesheet submission (1 January 2027)
+
+### Implemented
+- [x] Community portal navigation link to `/community/workforce` (My employment).
+- [x] Employee view resolves the signed-in user through a verified `person_account_links` self-link; the employee record is never selected by a client-supplied employee ID.
+- [x] Employees can view their own employment summary, attendance history and timesheet periods/entries.
+- [x] Employees can submit their own attendance record with date, status, clock-in/out, break minutes, notes and a mandatory reason.
+- [x] Employee attendance is limited to present, late, remote, field duty and training; employee absence/rest-day/public-holiday classifications remain administrator-controlled.
+- [x] Attendance self-service is limited to today and the preceding seven calendar days. Existing administrator-entered attendance cannot be overwritten by an employee.
+- [x] Employees can create their own timesheet periods (up to 93 calendar days), add/edit daily entries, and submit a completed period.
+- [x] Employee timesheet entries capture regular/overtime hours separately, work description, optional location and optional same-day attendance link.
+- [x] Draft/rejected timesheets remain editable by their employee; submitted timesheets are read-only to the employee and visible in the existing authority-admin timesheet approval register.
+- [x] Supervisor approval/rejection remains with the authority-admin workflow; decision reasons are displayed to the employee.
+- [x] Employee RLS policies expose only the linked employee's employment, attendance and timesheet records. Employee write policies are limited to their own linked employee and their permitted draft/submission operations.
+- [x] Database functions use caller privileges (`SECURITY INVOKER`) and derive the employee from the authenticated user's verified self-link.
+- [x] No employee, attendance, timesheet, account-link, appointment, membership or community data was seeded or modified.
+
+### S56 limitations and outstanding
+- [ ] Current Supabase data has no workforce employment records, so the employee experience currently displays the unlinked/no-employee state until an authority administrator creates an employee record for an existing person with a verified self-account link.
+- [ ] No employee can be linked automatically; authority administrators must maintain the existing verified identity link and employment record.
+- [ ] Employee can enter clock-in and clock-out values in one daily submission; separate live clock-in/clock-out actions, device timestamps and offline capture are not implemented.
+- [ ] Attendance correction requests for administrator-entered records are not implemented.
+- [ ] Supervisor/manager-specific approval routing and separation of duties are not implemented; approval uses the existing authority-admin workflow.
+- [ ] Employee leave self-service, leave balance viewing, leave requests and leave-to-attendance reconciliation are not included.
+- [ ] Notifications, reminders, escalation, payroll integration and statutory-hours/overtime calculations remain outstanding.
+- [ ] Multi-employment/multi-authority employee account selection is not yet implemented; current self-service selects the latest eligible linked employment record.
+- [ ] Pagination beyond current employee page query limits, CSV/PDF export and authenticated multi-account browser acceptance remain outstanding.
+- [ ] GitHub CI and Vercel deployment verification remain pending for this commit. No Vercel deployment triggered.
+
+### S56 database changes
+- Migration: `supabase/migrations/20270101002100_employee_self_service_attendance_timesheets.sql`.
+- Added employee-self RLS policies to the existing workforce employment, attendance, attendance-event, timesheet-period, timesheet-entry and timesheet-event tables.
+- Added invoker functions: `employee_record_attendance`, `employee_create_timesheet_period`, `employee_save_timesheet_entry`, `employee_submit_timesheet`.
+- No new employee or attendance records were seeded.
