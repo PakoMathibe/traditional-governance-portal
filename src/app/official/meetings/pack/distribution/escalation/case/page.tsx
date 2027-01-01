@@ -17,20 +17,24 @@ export default async function Cases({searchParams}:{searchParams:Promise<{editio
  ]);
  if(pub.error||cases.error||!pub.data)return <main className="p-6">Case unavailable. Refresh and try again.</main>;
  const c=cases.data;
+ const officials=await db.rpc("pack_case_official_workload",{p_authority:authority});
+ const people=officials.data??[];
+ const person=(id:string)=>people.find((u:{user_id:string})=>u.user_id===id)?.display_name??"Former or unavailable official";
  const events=c?await db.from("pack_escalation_case_events").select("*").eq("authority_id",authority).eq("case_id",c.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100):{data:[],error:null};
  return <main className="min-h-screen bg-[#f7f6f1] p-5 text-stone-800"><div className="mx-auto max-w-4xl space-y-5">
  <Link href={"/official/meetings/pack/distribution/escalation?edition="+id}>← Escalation management</Link>
- <header className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold uppercase text-forest-800">Governance administration · S80</p><h1 className="text-2xl font-semibold text-forest-950">Escalation case</h1><p>{pub.data.meeting_title} · Edition {pub.data.publication_number}</p><p className="mt-2 font-semibold">{c?c.status.replaceAll("_"," "):"No case opened"}</p></header>
+ <header className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold uppercase text-forest-800">Governance administration · S82</p><h1 className="text-2xl font-semibold text-forest-950">Escalation case</h1><p>{pub.data.meeting_title} · Edition {pub.data.publication_number}</p><p className="mt-2 font-semibold">{c?c.status.replaceAll("_"," "):"No case opened"}</p></header>
  {q.status&&<p role="status">{q.status==="ok"?"Case saved.":"Could not save. Check details and refresh before retrying."}</p>}
  <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Case management</h2><p className="mt-1 text-sm">Assign an active authority official and record progress. Resolving a case does not mark acknowledgements complete.</p>
- {c?.status!=="resolved"&&<form action={saveCase} className="mt-4 grid gap-3">
+ {officials.error&&<p role="alert">Official list unavailable. Refresh before updating.</p>}
+ {c?.status!=="resolved"&&!officials.error&&<form action={saveCase} className="mt-4 grid gap-3">
  <input type="hidden" name="edition" value={id}/><input type="hidden" name="expected" value={c?.updated_at??""}/>
  <label className="text-sm font-semibold">Status<select name="status" defaultValue={c?.status??"open"} className="mt-1 block w-full rounded-lg border p-2"><option value="open">Open</option>{c&&<><option value="in_progress">In progress</option><option value="resolved">Resolved</option></>}</select></label>
- <label className="text-sm font-semibold">Assignee user ID (optional)<input name="assignee" defaultValue={c?.assigned_user_id??""} className="mt-1 block w-full rounded-lg border p-2" placeholder="Active official's user UUID"/></label>
+ <label className="text-sm font-semibold">Assignee (optional)<select name="assignee" defaultValue={c?.assigned_user_id??""} disabled={!!officials.error} className="mt-1 block w-full rounded-lg border bg-white p-2"><option value="">Unassigned</option>{c?.assigned_user_id&&!people.some((u:{user_id:string})=>u.user_id===c.assigned_user_id)&&<option value={c.assigned_user_id}>Former or unavailable official</option>}{people.map((u:{user_id:string;display_name:string;open_cases:number;in_progress_cases:number})=><option key={u.user_id} value={u.user_id}>{u.display_name} · {u.open_cases+u.in_progress_cases} active cases</option>)}</select></label>
  <label className="text-sm font-semibold">Activity note / resolution outcome<textarea name="note" required maxLength={4000} className="mt-1 block w-full rounded-lg border p-2" rows={4}/></label>
  <button className="rounded-lg bg-forest-950 px-4 py-2 text-white">{c?"Save case update":"Open case"}</button>
  </form>}{c?.resolution&&<p className="mt-3">Resolution: {c.resolution}</p>}</section>
  <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Activity history</h2><p className="text-sm">Latest 100 updates.</p>
- {events.error?<p role="alert">History unavailable.</p>:!events.data?.length?<p>No activity recorded.</p>:events.data.map(e=><article key={e.id} className="mt-3 rounded-lg border p-3"><p className="font-semibold">{e.status.replaceAll("_"," ")} · {reportDate(e.created_at)} SAST</p><p className="whitespace-pre-wrap">{e.note}</p><p className="text-xs">Actor: {e.actor_id}{e.assigned_user_id?" · Assignee: "+e.assigned_user_id:""}</p></article>)}</section>
+ {events.error?<p role="alert">History unavailable.</p>:!events.data?.length?<p>No activity recorded.</p>:events.data.map(e=><article key={e.id} className="mt-3 rounded-lg border p-3"><p className="font-semibold">{e.status.replaceAll("_"," ")} · {reportDate(e.created_at)} SAST</p><p className="whitespace-pre-wrap">{e.note}</p><p className="text-xs">Actor: {e.actor_id}{e.assigned_user_id?" · Assignee: "+person(e.assigned_user_id):""}</p></article>)}</section>
  </div></main>;
 }

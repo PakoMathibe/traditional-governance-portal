@@ -2893,3 +2893,17 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Assignee picker, assignment notifications and per-official workload breakdown.
 - [ ] Case history pagination, resolution performance analytics and case SLA definitions (publication acknowledgement deadlines are not case SLAs).
 - [ ] Browser acceptance with authorised fixtures, permission testing, CI and production verification.
+
+
+## S82 — Official assignment and workload
+
+### Implemented
+- [x] Active authority official selector in case management, with display names and active workload counts.
+- [x] Authority-admin workload dashboard linked from case register; open and in-progress totals by eligible official.
+- [x] Existing case activity displays available official names; inactive or unavailable assignees are identified as such.
+- [x] Migration 20270101180914_pack_case_official_workload.sql adds authority-scoped, read-only workload RPC. No existing community data changed.
+
+### Outstanding
+- [ ] Assignment and reassignment notifications; assignment-specific history labels and full history pagination.
+- [ ] Workload reporting for inactive assignees and case resolution performance analytics.
+- [ ] Browser and permission acceptance with authorised fixtures; CI and production verification.
