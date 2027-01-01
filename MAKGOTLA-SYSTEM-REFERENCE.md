@@ -2217,8 +2217,9 @@ This milestone implements an employee register and basic employment administrati
 - [ ] GitHub CI and Vercel production deployment verification remain outstanding. No Vercel deployment triggered.
 
 ### S58 database changes
-- Migrations: `supabase/migrations/20270101002500_supervisor_leave_review_and_cover.sql` and `supabase/migrations/20270101002600_supervisor_leave_review_read_scope.sql`.
+- Migrations: `supabase/migrations/20270101002500_supervisor_leave_review_and_cover.sql`, `supabase/migrations/20270101002600_supervisor_leave_review_read_scope.sql`, `supabase/migrations/20270101002700_supervisor_leave_decision_ledger_order.sql` and `supabase/migrations/20270101002800_supervisor_leave_cover_same_team.sql`.
 - Added invoker RPC `supervisor_submit_workforce_leave_request`.
 - Extended invoker RPC `decide_workforce_leave_request` to support verified direct supervisors and authority administrators, while preventing submitter self-approval.
 - Added direct-supervisor RLS policies for request visibility, submission, decision, event history, employment-register rows, leave categories and tightly constrained approved-leave balance debits.
+- Follow-up database corrections ensure the request decision is written before the linked ledger debit in the same transaction, and validate nominated cover staff as another active direct report of the same verified supervisor.
 - No new tables or seeded records.
