@@ -1605,3 +1605,9 @@ Next delivery:
 - Existing documents were preserved; their current files were registered as the baseline version and a baseline event was recorded. No document content or authority/community records were deleted.
 - The document version table is read-only to authenticated application roles; version rows are written by the database trigger. The document event table is read-only to application roles and append-only by trigger. Storage delete permission for authenticated users is removed for this bucket.
 - Limitations: the audit trail is append-only for authenticated application roles, not a tamper-proof external archive against database-owner privileges. Review separation-of-duties, digital signatures, checksum verification, retention/legal holds, restore tooling, and configurable approval roles remain deferred. Authenticated multi-account tests, storage isolation tests and CI verification remain pending. No Vercel deployment performed.
+
+
+### S31 — Governance register search and reporting
+
+- Added authority-scoped server-side search by title, reference and filename, category/status/body filters and 25-record pagination. Filtered CSV export contains register metadata only, not private file paths or signed links. Export is limited to 5,000 matching records and neutralises spreadsheet formula prefixes.
+- Export and register remain authority-admin only. No schema or existing data changes. Search accepts letters, numbers, spaces, dots and hyphens; other characters are stripped. Authenticated browser and cross-authority export tests remain pending.

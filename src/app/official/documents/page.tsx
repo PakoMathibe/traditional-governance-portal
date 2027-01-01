@@ -3,19 +3,30 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {verifyOfficialAccess} from "@/lib/auth/official-access";
 import {uploadGovernanceDocument,changeDocumentStatus} from "./actions";
+import {parseRegisterFilters, registerQuery, categories, statuses} from "./filters";
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm",button="rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white";
 const labels:Record<string,string>={constitution:"Constitution",customary_instrument:"Customary instrument",policy:"Policy",procedure:"Procedure",minutes:"Meeting minutes",resolution:"Resolution",report:"Report",circular:"Circular",other:"Other"};
 const messages:Record<string,string>={uploaded:"Document added as a draft.",updated:"Document status updated.",invalid:"Check the document details and permitted workflow transition.",error:"The document could not be saved."};
-export default async function GovernanceDocuments({searchParams}:{searchParams:Promise<{status?:string}>}){
+export default async function GovernanceDocuments({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const a=await verifyOfficialAccess();if(a.status==="unauthenticated")redirect("/official-access");if(a.status!=="authorised"||a.membership.role_code!=="authority_admin")redirect("/official?error=unauthorised");
  const db=await createClient(),authority=a.membership.authority_id;
+ const params=await searchParams, filters=parseRegisterFilters(params);
+ const base=db.schema("makgotla").from("governance_documents").select("id,category,reference_number,title,description,document_status,version_number,original_file_name,mime_type,size_bytes,storage_path,created_at,effective_date,meeting_id,resolution_id,body_id",{count:"exact"}).eq("authority_id",authority);
+ let query=base;
+ if(filters.q) query=query.or(`title.ilike.%${filters.q}%,reference_number.ilike.%${filters.q}%,original_file_name.ilike.%${filters.q}%`);
+ if(filters.category) query=query.eq("category",filters.category);
+ if(filters.status) query=query.eq("document_status",filters.status);
+ if(filters.body) query=query.eq("body_id",filters.body);
  const [docs,meetings,resolutions,bodies]=await Promise.all([
-  db.schema("makgotla").from("governance_documents").select("id,category,reference_number,title,description,document_status,version_number,original_file_name,mime_type,size_bytes,storage_path,created_at,effective_date,meeting_id,resolution_id,body_id").eq("authority_id",authority).order("created_at",{ascending:false}).limit(300),
+  query.order("created_at",{ascending:false}).order("id",{ascending:false}).range((filters.page-1)*25,filters.page*25-1),
   db.schema("makgotla").from("governance_meetings").select("id,title").eq("authority_id",authority).order("starts_at",{ascending:false}).limit(200),
   db.schema("makgotla").from("governance_resolutions").select("id,title,resolution_number").eq("authority_id",authority).order("created_at",{ascending:false}).limit(300),
   db.schema("makgotla").from("governance_bodies").select("id,name").eq("authority_id",authority).order("name")
  ]);
- const status=(await searchParams).status;
+ const status=typeof params.status==="string"?params.status:undefined;
+ const total=docs.count??0, pages=Math.max(1,Math.ceil(total/25));
+ const exportUrl="/official/documents/export?"+registerQuery(filters);
+ const pageUrl=(page:number)=>"/official/documents?"+registerQuery({...filters,page});
  const rows=docs.data??[];
  const links=await Promise.all(rows.map(async d=>{const {data}=await db.storage.from("makgotla-governance-records").createSignedUrl(d.storage_path,600);return [d.id,data?.signedUrl??null] as const;}));
  const urls=new Map(links);
@@ -34,7 +45,16 @@ export default async function GovernanceDocuments({searchParams}:{searchParams:P
  <label className="text-sm md:col-span-2">Description<textarea name="description" rows={3} maxLength={4000} className={field}/></label>
  <label className="text-sm md:col-span-2">File<input name="file" type="file" required accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" className={field}/></label>
  <div><button className={button}>Upload as draft</button></div></form></section>
- <section className="space-y-3"><h2 className="text-lg font-semibold">Registered documents ({rows.length})</h2>{!rows.length&&!docs.error&&<p className="rounded-xl border bg-white p-5 text-sm">No governance documents have been registered.</p>}
+ <section className="rounded-xl border bg-white p-5"><h2 className="mb-3 text-lg font-semibold">Search and report</h2>
+ <form method="get" className="grid gap-3 md:grid-cols-2">
+ <label className="text-sm">Title, reference or filename<input name="q" defaultValue={filters.q} maxLength={100} className={field}/></label>
+ <label className="text-sm">Category<select name="category" defaultValue={filters.category} className={field}><option value="">All categories</option>{categories.map(v=><option key={v} value={v}>{labels[v]??v}</option>)}</select></label>
+ <label className="text-sm">Workflow status<select name="state" defaultValue={filters.status} className={field}><option value="">All statuses</option>{statuses.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+ <label className="text-sm">Governance body<select name="body" defaultValue={filters.body} className={field}><option value="">All bodies</option>{(bodies.data??[]).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+ <div className="flex flex-wrap gap-3"><button className={button}>Apply filters</button><Link href="/official/documents" className="self-center text-sm underline">Clear filters</Link></div></form>
+ <p className="mt-3 text-sm"><a href={exportUrl} className="font-semibold text-forest-800 underline">Export filtered register (CSV)</a> · Metadata only; no private file links.</p></section>
+ <section className="space-y-3"><h2 className="text-lg font-semibold">Registered documents ({total})</h2>
+ {pages>1&&<nav aria-label="Register pagination" className="flex gap-4 text-sm">{filters.page>1&&<Link href={pageUrl(filters.page-1)} className="underline">Previous</Link>}<span>Page {filters.page} of {pages}</span>{filters.page<pages&&<Link href={pageUrl(filters.page+1)} className="underline">Next</Link>}</nav>}{!rows.length&&!docs.error&&<p className="rounded-xl border bg-white p-5 text-sm">No governance documents match this view.</p>}
  {rows.map(d=><article key={d.id} className="space-y-3 rounded-xl border bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs uppercase text-stone-500">{labels[d.category]??d.category} · Version {d.version_number}</p><h3 className="font-semibold">{d.title}</h3>{d.reference_number&&<p className="text-sm text-stone-600">Ref: {d.reference_number}</p>}</div><span className="rounded-full bg-stone-100 px-3 py-1 text-xs capitalize">{d.document_status}</span></div>
  {d.description&&<p className="whitespace-pre-wrap text-sm">{d.description}</p>}<p className="text-xs text-stone-500">{d.original_file_name} · {fmt(d.size_bytes)} · Added {new Date(d.created_at).toLocaleDateString("en-ZA")}</p>
  {urls.get(d.id)&&<a className="font-semibold text-forest-800 underline" href={urls.get(d.id)!} target="_blank" rel="noreferrer">Open private document (link expires in 10 minutes)</a>}
