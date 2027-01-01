@@ -3158,7 +3158,7 @@ This milestone implements an employee register and basic employment administrati
 
 ### S90 limitations and outstanding
 - [ ] Run an authorised end-to-end test using dedicated fictional test authority/users with explicit email/SMS consent, including assignment, reassignment and unassignment; verify outbox idempotency and rollback behaviour without touching Bafokeng records.
-- [ ] Build and deploy the server-side worker. It must perform the final consent, identity, verified-destination and appointment check immediately before provider submission.
+- [x] S91 adds an authenticated server-side worker endpoint in dry-run-only mode, with leased claiming, final consent/identity/destination/appointment revalidation and safe lease release; live provider submission remains disabled.
 - [ ] Select/configure email and SMS providers and store secrets only in encrypted hosting environment settings after privacy/legal review.
 - [ ] Add provider webhooks and reconciliation for delivery, bounce, complaint, rejection and SMS STOP/HELP events; implement provider-level suppression.
 - [ ] Add templates, localisation, rate limits, provider health monitoring and an authority-admin delivery health view that does not expose contact details or provider secrets.
@@ -3174,3 +3174,54 @@ This milestone implements an employee register and basic employment administrati
 - Verification counts were zero for assignment notifications, outbox rows and delivery-attempt rows.
 - No community, authority, membership, consent, contact, case, assignment or Bafokeng/demo data was modified.
 - No email or SMS was sent, no provider credentials were added and no Vercel deployment triggered.
+
+
+---
+
+## S91 — Server-side notification worker foundation (1 January 2027)
+
+### Implemented
+- [x] Added `POST /api/internal/notification-worker`, a Node.js server route protected by a dedicated bearer secret checked with a constant-time comparison.
+- [x] The endpoint is not a public user-facing action. Requests without the configured secret receive HTTP 401. GET requests are rejected.
+- [x] Added a bounded batch size (1–10; default 10) and disabled caching on all responses.
+- [x] Worker calls the existing service-role-only claim RPC, which leases eligible outbox jobs and returns the verified destination only to the server process.
+- [x] Added a final database eligibility check bound to the active lease token. It rechecks current consent, identity timestamp, verified destination equality, active authority appointment and source notification linkage. It returns only a boolean; it does not return contact details.
+- [x] Added a dry-run finalisation RPC. Eligible jobs are returned to pending, their claim-only attempt increment is reversed, and the lease is cleared. Jobs failing the final recheck are cancelled and marked with a non-PII suppression code. Stale lease tokens return lease_lost.
+- [x] The worker response reports aggregate counts only. It does not return recipient IDs, destinations, notification content, lease tokens or provider details.
+- [x] The worker logs generic stage errors only and never logs destination, message content, user ID or lease token.
+- [x] Live mode is explicitly rejected. Provider submission count and messages sent are always zero in this release. No provider SDK or credentials were added.
+- [x] Supabase RPCs use SECURITY DEFINER with an empty search_path; EXECUTE is revoked from public, anon and authenticated and granted only to service_role.
+- [x] S90 GitHub Actions CI and GitHub Pages workflows both passed.
+- [x] No Vercel deployment was triggered; this repository currently has automatic Vercel Git deployments disabled.
+
+### S91 files and database changes
+- Route: `src/app/api/internal/notification-worker/route.ts`.
+- Migration: `supabase/migrations/20270101221000_official_notification_worker_dry_run.sql`.
+- Added `makgotla.validate_official_notification_delivery(uuid,uuid,text)`.
+- Added `makgotla.finish_official_notification_dry_run(uuid,uuid,boolean)`.
+- No tables, columns, policies, triggers, schedules, provider integrations or credentials were added.
+
+### S91 runtime configuration
+- `SUPABASE_SECRET_KEY`: existing server-only Supabase secret key used by `createAdminClient`; never expose through a `NEXT_PUBLIC_` variable.
+- `NEXT_PUBLIC_SUPABASE_URL`: existing Supabase project URL, already required by the admin client.
+- `NOTIFICATION_WORKER_SECRET`: a new high-entropy bearer secret that must be configured in the hosting environment before the endpoint can be called.
+- `NOTIFICATION_WORKER_MODE`: must be exactly `dry_run`; defaults to `dry_run`. Any other value is rejected. Live mode is not implemented.
+- No worker secret or Supabase secret was created, stored or deployed as part of S91. The route will return 401 until a valid worker secret is configured, and the admin client will fail closed if the existing server configuration is missing.
+
+### S91 limitations and outstanding
+- [ ] Configure `NOTIFICATION_WORKER_SECRET` in encrypted hosting environment settings and test the endpoint using a dedicated authorised operator; do not put secrets in GitHub or client-side variables.
+- [ ] Add a controlled scheduler/cron invocation with concurrency limits, monitoring and alerting. The endpoint is not scheduled by S91.
+- [ ] Before any provider call is implemented, call the final eligibility RPC immediately before submission and define handling for the unavoidable race between a consent withdrawal and a third-party provider accepting a message.
+- [ ] Select email/SMS providers, complete POPIA/operator review, configure credentials and implement provider-specific adapters and approved templates.
+- [ ] Implement provider callbacks, delivery reconciliation, bounce/complaint handling, SMS STOP/HELP and provider-level suppression.
+- [ ] Add authorised end-to-end tests with fictional test authority/users covering claim, dry-run release, consent withdrawal, identity change, appointment expiry, stale lease, concurrent worker and failure recovery.
+- [ ] Add rate limits, delivery metrics, retention controls and an authority-admin delivery health view without exposing contact data or provider secrets.
+- [ ] Browser acceptance and production verification. No Vercel deployment triggered.
+
+### S91 security and safety record
+- The worker route requires a separate bearer secret and uses the server-only Supabase admin client. The Supabase service key is never sent to the browser.
+- Database eligibility is rechecked under the exact current lease. The dry-run finaliser is lease-token guarded and cannot release or cancel another worker's lease.
+- Dry-run processing does not write delivery-attempt ledger rows, does not consume a delivery retry, and does not call a provider.
+- The S91 migration created only two service-role-only functions. It did not claim any jobs or modify any outbox rows.
+- No user consent, Auth identity, contact details, notification content, appointment, case, assignment, authority or Bafokeng/demo data was changed.
+- No email or SMS was sent. No provider credentials or worker secret were added. No Vercel deployment triggered.
