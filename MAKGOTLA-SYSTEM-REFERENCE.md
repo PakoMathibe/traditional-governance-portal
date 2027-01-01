@@ -3451,3 +3451,10 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Re-run Supabase security advisors after migration and record the reduced warning count.
 - [ ] Complete role-based negative tests for authority boundaries and person/account ownership.
 
+
+
+### S96 CI correction
+- The first S96 CI attempt passed ESLint but exposed an over-escaped regular expression in the new test assertion; the SQL migration itself applied successfully.
+- The test was corrected to assert the exact literal SQL statement. This changes test matching only, not the database migration or runtime behaviour.
+- The migration was independently verified in the hosted database: authenticated and anon EXECUTE are false for all three functions; service_role EXECUTE remains true; all five attached triggers remain enabled.
+- Supabase advisor warning count reduced from 90 to 87 after the targeted revocations. The remaining 87 warnings remain under review.

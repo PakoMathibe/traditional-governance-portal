@@ -162,7 +162,7 @@ test("platform controls require the platform appointment before privileged datab
 test("trigger-only SECURITY DEFINER functions are not exposed as client RPCs", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20270101224000_revoke_trigger_function_client_execute.sql", import.meta.url), "utf8");
   for (const fn of ["guard_appeal_adjudication_conflicts", "notify_succession_event", "require_appeal_hearing_review"]) {
-    assert.match(sql, new RegExp("revoke all on function makgotla\\." + fn + "\\\\(\\\\) from public, anon, authenticated"));
+    assert.ok(sql.includes("revoke all on function makgotla." + fn + "() from public, anon, authenticated;"), fn + " client execution is revoked");
   }
   assert.match(sql, /does not disable trigger execution/i);
 });
