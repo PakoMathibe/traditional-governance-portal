@@ -37,8 +37,8 @@ test("self lockout and removal of the last active authority administrator are bl
  assert.match(actions,/self-lockout/);
  assert.match(actions,/last-authority-admin/);
  assert.match(actions,/current!\.user_id===access\.user\.id/);
- assert.match(actions,/new Date\(nextStart\)>now/);
- assert.match(actions,/new Date\(nextEnd\)<=now/);
+ assert.match(actions,/nextStartDate>now/);
+ assert.match(actions,/nextEndDate!==null&&nextEndDate<=now/);
  assert.match(actions,/requiresAdminCoverage/);
  assert.match(actions,/coverageUntil/);
 });
