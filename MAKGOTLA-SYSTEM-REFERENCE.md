@@ -2486,3 +2486,44 @@ This milestone implements an employee register and basic employment administrati
 - Supabase migration applied successfully.
 - Existing meeting invitations, governance workflow notifications, preferences and authority rules were not backfilled or modified.
 - No Vercel deployment triggered.
+
+
+---
+
+## S66 — Meeting RSVP management and automated reminders (1 January 2027)
+
+### Implemented
+- [x] Added an optional RSVP response deadline to each scheduled governance meeting.
+- [x] Authority administrators can configure, change or clear a meeting response deadline from the existing Meeting Invitations and RSVPs workspace.
+- [x] A deadline must be in the future and earlier than the meeting start. Enabling reminders requires a deadline.
+- [x] Added an authority-admin RSVP summary for each meeting: invitations sent, accepted, declined, tentative and pending responses, with deadline status and response rate.
+- [x] Invitee details can be expanded to view the response state and timestamp, or the original invitation date when still pending.
+- [x] Added optional automated in-app reminders for pending invitees with verified person-account links in the same authority.
+- [x] Reminders begin during the 72-hour window before the deadline and repeat no more than once per 24 hours. No reminders are sent after the deadline, after a meeting is no longer scheduled, or when the invitee has responded.
+- [x] Reminder notifications use the existing governance notification inbox and existing authority/person preference controls. Added the `rsvp_reminder` event to both preference settings.
+- [x] Added a daily Supabase Cron job at 07:30 South African time. Existing appeal and workforce leave schedules are unchanged.
+- [x] Existing meeting and invitation rows remain authoritative. No meeting, invitation, notification, person, membership, account or authority records were inserted, updated or deleted by this migration.
+
+### S66 database changes
+- Migration: `supabase/migrations/20270101163000_meeting_rsvp_deadlines_and_reminders.sql`.
+- Added `rsvp_deadline_at` and `rsvp_reminders_enabled` to `makgotla.governance_meetings`, with deadline-before-meeting and reminders-require-deadline constraints.
+- Added indexes for scheduled meeting deadlines and recent RSVP reminder lookup.
+- Extended governance notification event constraints with `rsvp_reminder`.
+- Added `private.dispatch_meeting_rsvp_reminders()`, which creates preference-gated in-app notifications for eligible pending invitations.
+- Added Cron job `makgotla-meeting-rsvp-reminders` at `30 5 * * *` (UTC), corresponding to 07:30 SAST.
+
+### S66 limitations and outstanding
+- [ ] Reminder timing is daily and fixed to the 72-hour window; per-meeting custom lead times, reminder frequency and maximum reminder counts are not configurable.
+- [ ] Reminders are in-app only. Email/SMS delivery, delivery receipts, retries and escalation remain outstanding.
+- [ ] Deadline changes do not issue a separate notice to invitees; organisers can communicate changes through existing meeting communications.
+- [ ] Meetings with no deadline retain the previous RSVP behaviour and receive no automated reminders.
+- [ ] The RSVP summary is limited to the latest 200 meetings and latest 1,000 invitations loaded by the page; pagination/export is outstanding.
+- [ ] Authenticated browser acceptance with populated meeting and invitation fixtures remains outstanding; no test data was inserted.
+- [ ] GitHub CI and Vercel deployment verification are required. No Vercel deployment triggered.
+
+### S66 verification record
+- S65 GitHub Actions run 53164068624 completed successfully: dependency installation, ESLint, TypeScript and production build.
+- Before migration, the meeting, invitation, governance notification, authority rule and personal preference tables each contained zero rows in the connected project.
+- Supabase migration applied successfully. Existing meeting and invitation records were not modified.
+- Cron extension is present; existing appeal and workforce leave jobs were retained.
+- No Vercel deployment triggered.

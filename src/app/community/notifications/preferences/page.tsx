@@ -9,7 +9,8 @@ const governanceEvents=[
  {type:"rescheduled",name:"Meeting time or venue changes"},
  {type:"assigned",name:"Resolution action assignments"},
  {type:"progress_updated",name:"Resolution action progress updates"},
- {type:"rsvp_response",name:"Meeting RSVP responses"}
+ {type:"rsvp_response",name:"Meeting RSVP responses"},
+ {type:"rsvp_reminder",name:"Outstanding meeting RSVP reminders"}
 ];
 const events=[
  {type:"request_submitted",name:"Leave request submitted"},
