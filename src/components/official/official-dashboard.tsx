@@ -333,6 +333,17 @@ export default function OfficialDashboard({
                     </div>
                   </div>
                 </div>
+                {accountType !== "platform" ? (
+                  <div className="mt-6">
+                    <a
+                      href={accountType === "governance_official" ? "/official/my-cases" : "/official/cases"}
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                    >
+                      {accountType === "governance_official" ? "Open my assigned cases" : "Open application case management"}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                ) : null}
                 <div className="mt-6 hidden text-gold-400/30 lg:flex lg:justify-end">
                   <Icon name="landmark" size={100} />
                 </div>
