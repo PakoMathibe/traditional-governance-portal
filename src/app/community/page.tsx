@@ -20,6 +20,7 @@ const nav = [
   { href: "/community/family", label: "Family", icon: "♧" },
   { href: "/community/notifications", label: "Inbox", icon: "♢" },
   { href: "/community/documents", label: "Documents", icon: "▧" },
+  { href: "/community/library", label: "Governance library", icon: "▤" },
 ];
 
 function dateLabel(value: string) {
@@ -180,6 +181,11 @@ export default async function CommunityPortalPage({
             <Link href="/community/documents" className="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-gold-500"><p className="text-xs font-semibold uppercase tracking-wider text-gold-700">Official records</p><h2 className="mt-2 font-semibold text-forest-950">My documents</h2><p className="mt-2 text-sm leading-6 text-stone-500">Open private land supporting files and review issued certificate references.</p></Link>
           </section>
 
+          <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+            <h2 className="font-semibold text-forest-950">Governance document library</h2>
+            <p className="mt-2 text-sm text-stone-600">Browse published governance documents from your linked authority.</p>
+            <Link href="/community/library" className="mt-3 inline-block font-semibold text-forest-800 underline">Open library</Link>
+          </section>
           <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
             <h2 className="font-semibold text-forest-950">My account details</h2>
             <form action={updateCommunityProfile} className="mt-4 grid gap-4 sm:grid-cols-2">

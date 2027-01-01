@@ -1636,3 +1636,9 @@ Next delivery:
 - Added replacement file submission from document inspection for approved or published documents. The new version returns to draft, clears current review fields and must be submitted and approved again. Previous files and audit events remain available.
 - Uses the existing versioning triggers and private storage; checks the expected version and status before updating to avoid overwriting concurrent changes. No database migration or existing data changes.
 - An uncertain upload/update failure may leave an unreferenced file; no automatic deletion is performed. Operational cleanup and authenticated multi-account browser acceptance remain pending. No production deployment performed.
+
+### S36 — Community governance document library
+
+- Added /community/library with authority-linked published documents, title/reference search, category filter and pagination. Verified self links determine the available authorities. The existing publish-to-register action now also makes the current version available in the community library.
+- Archiving or replacing a published document removes it from the library; replacement returns to draft and requires fresh approval and publication. Internal history remains in the official workspace. Previously issued file links expire within 60 seconds.
+- No schema migration or existing data changes. Community library is for authority-wide publication, not confidential or targeted distribution. Administrators must only publish documents intended for community members. Authenticated acceptance testing and production deployment remain pending.
