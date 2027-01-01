@@ -2567,3 +2567,43 @@ This milestone implements an employee register and basic employment administrati
 - Both new tables contain zero rows. No existing authority, Bafokeng/demo, meeting, invitation, person, account, membership, notification or follow-up data was changed.
 - The previous S66 GitHub Actions run 53164957598 completed successfully. S67 CI is pending after the repository commit.
 - No Vercel deployment triggered.
+
+---
+
+## S68 — Structured meeting agenda and item outcomes (1 January 2027)
+
+### Implemented
+- [x] Added a dedicated authority-admin Meeting Agenda workspace at `/official/meetings/agenda`, linked from the existing meetings register.
+- [x] Administrators can select an existing meeting and add ordered agenda items while that meeting remains scheduled.
+- [x] Each item records its title, type (opening, administrative, approval, discussion, presentation, report or other), optional presenter/responsible person and optional allocated time.
+- [x] Agenda item numbers are assigned in insertion order per meeting. Each meeting has a maximum of 500 structured items.
+- [x] When the meeting status is held, administrators can record each item's outcome as discussed, deferred or noted.
+- [x] Outcome records support a discussion summary and a separate decision/agreed-action field. Discussed items require a discussion or decision entry; deferred items require a reason/summary.
+- [x] Agenda outcomes are distinct from formal resolutions. Existing Minutes and Resolutions workflows remain the authoritative process for versioned minutes and formal resolution decisions.
+- [x] Existing free-text `governance_meetings.agenda` data remains untouched and is still displayed in the meeting register. Structured agenda items are additive.
+- [x] No existing meeting, agenda, minutes, resolution, invitation, person, account, membership, authority or Bafokeng/demo records were inserted, updated or deleted.
+
+### S68 database changes
+- Migration: `supabase/migrations/20270101173000_governance_meeting_agenda_items.sql`.
+- Added `makgotla.governance_meeting_agenda_items` with authority and meeting references, item numbering, type, presenter, allocated minutes, outcome status, discussion summary and decision/action text.
+- Added per-meeting item-number uniqueness and an authority/meeting/order index.
+- RLS is enabled with authority-admin select, insert and update policies. New items can only be inserted for scheduled meetings; outcome updates require a held meeting and the authenticated editor ID.
+- Explicit authenticated grants are limited to select, insert and update. No delete policy or delete grant is provided; agenda history is retained.
+- No new notification event, public endpoint or storage bucket was introduced.
+
+### S68 limitations and outstanding
+- [ ] Agenda items are currently inserted in order; drag-and-drop reordering, renumbering and agenda templates remain outstanding.
+- [ ] Items cannot yet be deleted or formally withdrawn. Corrections should be recorded in the meeting outcome until a governed amendment history is added.
+- [ ] Presenter is a free-text name, not a linked person or governance-body membership.
+- [ ] Supporting papers, document attachments, item-specific access restrictions and public/community agenda publication remain outstanding.
+- [ ] Formal resolutions are not linked to individual agenda items in this milestone.
+- [ ] The workspace loads at most 200 meetings and 500 agenda items for the selected meeting; pagination and export remain outstanding.
+- [ ] Authenticated browser acceptance with populated meeting fixtures remains outstanding. No test data was inserted.
+- [ ] GitHub CI must complete and production deployment must be separately verified. No Vercel deployment triggered.
+
+### S68 verification record
+- Supabase migration applied successfully.
+- The new agenda table was confirmed present with RLS enabled and authority-admin select/insert/update policies.
+- The new agenda table contains zero rows after migration. Existing meeting and governance records were not modified.
+- S67 GitHub Actions run 53166176272 completed successfully, including ESLint, TypeScript and production build.
+- S68 CI is pending after the repository commit. No Vercel deployment triggered.
