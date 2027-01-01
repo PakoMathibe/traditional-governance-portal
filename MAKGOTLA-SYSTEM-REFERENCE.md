@@ -2151,3 +2151,38 @@ This milestone implements an employee register and basic employment administrati
 - GitHub Actions run `53158056241` completed successfully on commit `eef611c8e8d3fed78dcd2341ecf86c823f6bda02`: dependency installation, ESLint, TypeScript check and production build all passed.
 - Follow-up date-window policy migration applied successfully to Supabase; employee RLS policies and invoker function definitions were confirmed in the database.
 - Authenticated employee browser acceptance remains outstanding because the connected database currently has no workforce employment records.
+
+
+---
+
+## S57 — Employee leave self-service (1 January 2027)
+
+### Implemented
+- [x] Employee leave workspace at `/community/workforce/leave`, linked from My employment.
+- [x] Employee identity is resolved through the existing verified self person-account link and active workforce record; no employee ID is accepted from the browser.
+- [x] Employees can view their own active leave categories and recorded balance ledger totals.
+- [x] Employees can submit leave requests with dates, manually specified leave days and a reason.
+- [x] Employee requests are written with the verified employee, authority and signed-in actor derived by the database function.
+- [x] Employees can view their own request status, authority decision reason and event history.
+- [x] Employees can cancel pending requests; cancellation is retained as a decision and event rather than deleting the request.
+- [x] Existing authority-admin approval remains in place; approved leave continues to debit the leave ledger transactionally.
+- [x] Leave categories requiring cover are excluded from employee self-submission and must be submitted by a supervisor/administrator with a cover arrangement.
+- [x] Added employee-select policies for leave categories, balance transactions, requests and request events, plus constrained employee submission/cancellation policies.
+- [x] No employee, leave type, balance, request, account link, appointment, membership or community data was seeded or modified.
+
+### S57 limitations and outstanding
+- [ ] Employee leave requests requiring cover must be submitted by an administrator; employee nomination and supervisor confirmation of cover is deferred.
+- [ ] Supervisor-specific approval routing, delegation and manager separation-of-duties are not implemented; the existing authority-admin approval queue remains the decision point.
+- [ ] Employee self-service does not include changing a submitted request; only pending requests may be cancelled and resubmitted.
+- [ ] Leave days are entered manually; no statutory entitlement defaults, accrual rules, working-day/public-holiday calculations, carry-over or expiry rules are assumed.
+- [ ] Notifications, reminders, escalation, payroll integration, leave calendar and team absence planning remain outstanding.
+- [ ] Multi-employment/multi-authority account selection remains unresolved; current self-service follows the latest active linked employment record.
+- [ ] Pagination beyond current query limits and authenticated multi-account browser acceptance remain outstanding.
+- [ ] GitHub CI confirmation and Vercel deployment verification remain outstanding. No Vercel deployment triggered.
+
+### S57 database changes
+- Migration: `supabase/migrations/20270101002300_employee_leave_self_service.sql`.
+- Follow-up migration: `supabase/migrations/20270101002400_employee_leave_self_service_lookup.sql` removes the need for employee UPDATE access when resolving the linked employment record.
+- Added employee-select policies to leave types, balance transactions, requests and events; constrained request insert, pending cancellation update and event insert policies.
+- Added invoker functions `employee_submit_workforce_leave_request` and `employee_cancel_workforce_leave_request`.
+- No new tables or seeded records.
