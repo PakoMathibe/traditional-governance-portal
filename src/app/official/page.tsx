@@ -12,6 +12,7 @@ type WorkspaceModule = {
 };
 
 const modules: WorkspaceModule[] = [
+  { group: "Governance administration", name: "Official access", description: "Manage existing authority official accounts, roles, unit assignments and access terms.", href: "/official/access" },
   { group: "Governance administration", name: "Notification centre", description: "Review meeting, resolution and case-assignment updates in one inbox.", href: "/official/notifications" },
   { group: "Governance administration", name: "My escalation inbox", description: "Review assigned escalation cases and case activity.", href: "/official/meetings/pack/distribution/escalation/inbox" },
   { group: "Governance oversight", name: "Performance dashboard", description: "Review meetings, quorum, resolutions, document compliance and recorded governance activity.", href: "/official/oversight" },

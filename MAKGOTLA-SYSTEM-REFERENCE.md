@@ -3692,3 +3692,36 @@ A module is not marked production-ready merely because its route renders. Each f
 - Pages workflow: run `53202759944`, success.
 - Source commit: `e0332b742f7b0696e3d7c2bd45202491b0c0e9d5`.
 - No Vercel deployment was triggered. No live authority or demo data was modified.
+
+---
+
+## S101 — Authority official access and membership lifecycle (1 January 2027)
+
+### Implemented
+- [x] Added an authority-administrator-only Official Access workspace at `/official/access`.
+- [x] Lists only memberships belonging to the authenticated administrator's authority, with account profile name/username, role, unit scope, status and access term.
+- [x] Added account lookup by exact username using the server-only admin client, restricted to an existing account that already has a verified email. No user account is created and no invitation email is sent.
+- [x] Added creation of active authority memberships for the two role types currently recognised by the authentication layer: `authority_admin` (whole-authority scope) and `governance_official` (active governance-unit scope).
+- [x] Added management of role title, unit assignment, membership status and start/end dates.
+- [x] Mutations use the authenticated Supabase client and existing authority-admin RLS; privileged account lookup is limited to the exact username supplied or the user IDs already present in the authority-scoped membership list.
+- [x] Added compare-and-set updates to prevent stale membership changes.
+- [x] Prevented administrators from locking themselves out through this screen and prevented downgrading/suspending the last effective active authority administrator.
+- [x] Added an additive audit trigger for membership insert/update and database-level delete protection; suspend/revoke rather than deleting the historical membership.
+- [x] Added automated tests for access control, existing verified accounts, role/scope constraints, authority scoping, concurrency, self-lockout, last-admin protection, audit and navigation.
+
+### S101 files
+- `src/app/official/access/actions.ts`
+- `src/app/official/access/page.tsx`
+- `src/app/official/page.tsx`
+- `supabase/migrations/20270101242000_authority_membership_admin_audit.sql`
+- `tests/official-access.test.mjs`
+- `MAKGOTLA-SYSTEM-REFERENCE.md`
+
+### S101 boundaries and outstanding work
+- This milestone manages only the two official role codes currently supported by `verifyOfficialAccess()`. It does not claim configurable custom role permissions are implemented.
+- Account invitations, new account creation, email delivery, platform administrator permission assignment and custom authority permission sets remain outside this screen.
+- [ ] Apply the additive membership audit/delete-protection migration and verify the triggers and function privileges.
+- [ ] Run ESLint, all automated tests, TypeScript and production build.
+- [ ] Complete browser acceptance with the existing authority-admin test account and a controlled existing verified account.
+- [ ] Complete cross-authority negative tests, including a user ID belonging only to another authority.
+- [ ] Design and implement a separately governed configurable authority permission catalogue and role-to-permission model before adding custom role codes to the authentication layer.
