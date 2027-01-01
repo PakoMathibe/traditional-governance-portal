@@ -3240,6 +3240,7 @@ This milestone implements an employee register and basic employment administrati
 - [x] Extracted worker bearer-token comparison into a small server-side utility using Node's constant-time `timingSafeEqual` comparison after equal-length validation.
 - [x] Extracted bounded batch-size parsing. The default is 10 and only integer values from 1 to 10 are accepted.
 - [x] Added a Node built-in test suite; no additional test framework or runtime dependency was installed.
+- [x] Added `npm test` to the mandatory GitHub Actions CI workflow so tests run on every push and pull request to `main`.
 - [x] Added `npm test` to the project scripts.
 - [x] Tests cover exact bearer match, missing/empty/wrong/different-length tokens, absent batch default, lower/upper bounds, invalid batch sizes, auth-before-admin-client ordering, dry-run-only/no-provider boundary, failed final-check deferral, and database function hardening/grants.
 - [x] Worker request parsing now rejects malformed non-empty JSON. An empty request body uses the default batch size.
@@ -3264,7 +3265,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Browser/production acceptance. No Vercel deployment triggered.
 
 ### S92 verification and safety
-- Unit tests are self-contained and use Node's built-in `node:test`; they do not require Supabase credentials or alter any database records.
+- Unit tests are self-contained and use Node's built-in `node:test`; they do not require Supabase credentials or alter any database records. The CI workflow runs them on every push and pull request to `main`.
 - Database verification is limited to read-only privilege/function metadata checks and stale-lease probes using random, non-existent UUIDs.
 - No existing Bafokeng/demo data, authority, membership, consent, contact details, notification, case or assignment was changed.
 - No email or SMS was sent; no provider credential, worker secret or schedule was created.

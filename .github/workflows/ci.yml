@@ -37,6 +37,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run notification worker tests
+        run: npm test
+
       - name: Run TypeScript check
         run: npx tsc --noEmit
 
