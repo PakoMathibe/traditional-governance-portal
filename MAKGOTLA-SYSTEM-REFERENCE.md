@@ -2624,11 +2624,11 @@ This milestone implements an employee register and basic employment administrati
 - [x] No existing document, version, meeting, agenda item, resolution, invitation, person, account, membership, authority or Bafokeng/demo record was inserted, updated or deleted.
 
 ### S69 database changes
-- Migration: `supabase/migrations/20270101180000_meeting_pack_document_snapshots.sql`.
+- Migrations: `supabase/migrations/20270101180000_meeting_pack_document_snapshots.sql` and `supabase/migrations/20270101180500_meeting_pack_policy_scope_correction.sql`.
 - Added `makgotla.governance_meeting_pack_documents` with authority, meeting, optional agenda-item, document and exact-version references plus immutable metadata snapshots.
 - Composite foreign keys ensure the agenda item belongs to the same authority and meeting and that the selected document version exists.
 - Added authority/meeting retrieval index and uniqueness constraint to prevent attaching the same version twice to the same meeting/agenda item.
-- RLS is enabled with authority-admin select and insert policies. Inserts require the authenticated attaching user, a scheduled/held meeting in the same authority and a matching current approved/published document version.
+- RLS is enabled with authority-admin select and insert policies. A follow-up policy correction explicitly qualifies every outer pack-row reference in the insert predicate, including authority, meeting, document and version IDs. Inserts require the authenticated attaching user, a scheduled/held meeting in the same authority and a matching current approved/published document version.
 - Authenticated grants are limited to select and insert. No update/delete grant or policy is provided.
 - Existing private governance-record storage is reused. No document copy, notification or public endpoint was created.
 
