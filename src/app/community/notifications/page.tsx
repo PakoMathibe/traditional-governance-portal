@@ -107,7 +107,8 @@ export default async function CommunityNotificationsPage({
           <Link href="/community" className="text-sm font-semibold text-forest-800">← My Makgotla</Link>
           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Your updates</p>
           <h1 className="mt-1 text-2xl font-semibold text-forest-950">Notifications</h1>
-          <p className="mt-1 text-sm text-stone-500">Governance, document, family and workforce updates sent to your verified community identity.</p>\n          <Link href="/community/notifications/preferences" className="mt-3 inline-flex rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-stone-50">Manage workforce notification preferences →</Link>
+          <p className="mt-1 text-sm text-stone-500">Governance, document, family and workforce updates sent to your verified community identity.</p>
+          <Link href="/community/notifications/preferences" className="mt-3 inline-flex rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-stone-50">Manage workforce notification preferences →</Link>
         </div>
       </header>
 
