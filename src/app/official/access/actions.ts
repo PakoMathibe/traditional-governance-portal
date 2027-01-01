@@ -67,7 +67,7 @@ export async function updateOfficialMembership(formData:FormData){
  }
  const {data:updated,error}=await supabase.schema("makgotla").from("authority_memberships").update({
   role_code:roleCode,role_title:roleTitle||null,governance_unit_id:scopedUnit,membership_status:status,
-  starts_at:dateStart(starts),ends_at:dateEnd(ends),updated_at:new Date().toISOString()
+  starts_at:nextStart,ends_at:nextEnd,updated_at:new Date().toISOString()
  }).eq("id",id).eq("authority_id",access.membership.authority_id).eq("membership_status",expectedStatus).eq("role_code",expectedRole).select("id").maybeSingle();
  if(error)fail("unavailable");if(!updated)fail("stale-membership");
  redirect("/official/access?status=membership-updated");
