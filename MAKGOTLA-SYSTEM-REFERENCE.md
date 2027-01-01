@@ -1974,3 +1974,43 @@ Makgotla has a substantial implementation foundation and several working domain 
 
 ### S52 scope boundary
 This milestone implements an employee register and basic employment administration, not a complete HR/payroll product. It does not collect salary, bank, tax or identity-document data. It does not create login accounts, assign application permissions or alter traditional office appointments.
+
+
+---
+
+## S53 — Employee onboarding and offboarding checklists (1 January 2027)
+
+### Implemented
+- [x] Authority-admin-only lifecycle workspace at `/official/workforce/lifecycle`.
+- [x] One onboarding checklist and one offboarding checklist per employment record.
+- [x] Onboarding covers agreement reference, work eligibility/credentials review, induction, policy acknowledgement, duties/reporting line, equipment issue, separate system-access request and supervisor review.
+- [x] Offboarding covers end-date/basis confirmation, handover, records reassignment, property return, outstanding obligations, stakeholder communication, separate access-review request and exit review.
+- [x] Each item supports completed or not-applicable outcomes with a mandatory explanatory note.
+- [x] Database records checklist opener, item completion actor, timestamps, reasons and checklist completion event.
+- [x] Checklist completion is automatic only when every item is completed or marked not applicable.
+- [x] Transactional database functions create checklist and items together, and update item/history/completion together.
+- [x] Links added from the employee register and authority-admin workspace.
+- [x] No employee, appointment, membership, user-account or permission records were seeded or changed.
+
+### S53 limitations and outstanding
+- [ ] Checklist templates configurable by authority, employment type, department and role.
+- [ ] Contract/evidence uploads, retention and versioning; current checklist records notes only.
+- [ ] Employee self-service acknowledgement and manager sign-off.
+- [ ] Equipment/property asset register and return reconciliation.
+- [ ] Account invitation and verified identity linking.
+- [ ] Separately authorised access review/role change workflow; this milestone only records a request and never grants or revokes access.
+- [ ] Employment end workflow integration and approvals; checklist completion does not change employment status.
+- [ ] Automated reminders, due dates, escalations and reporting.
+- [ ] Multiple employment episodes/rehire support.
+- [ ] Pagination beyond current employee/checklist/item query limits.
+- [ ] Authenticated multi-account browser acceptance and Vercel deployment verification.
+
+### S53 verification record
+- Branch: `main`.
+- Migration: `supabase/migrations/20270101001800_employee_onboarding_offboarding_checklists.sql`.
+- Tables: `makgotla.workforce_lifecycle_checklists`, `makgotla.workforce_lifecycle_items`, `makgotla.workforce_lifecycle_events`.
+- Functions: `makgotla.start_workforce_lifecycle_checklist`, `makgotla.update_workforce_lifecycle_item`.
+- Migration applied successfully to Supabase project `nveivxtiqaeyxljkxdsn`.
+- No checklist or employee rows were seeded.
+- GitHub CI and authenticated browser acceptance pending for this commit.
+- No Vercel deployment triggered.
