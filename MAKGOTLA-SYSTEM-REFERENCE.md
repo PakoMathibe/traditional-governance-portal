@@ -2527,3 +2527,43 @@ This milestone implements an employee register and basic employment administrati
 - Supabase migration applied successfully. Existing meeting and invitation records were not modified.
 - Cron extension is present; existing appeal and workforce leave jobs were retained.
 - No Vercel deployment triggered.
+
+---
+
+## S67 — Delegated meeting organisers and RSVP exception management (1 January 2027)
+
+### Implemented
+- [x] Authority administrators can assign additional RSVP organisers to an individual meeting from the existing Meeting Invitations and RSVPs workspace.
+- [x] Delegates are selected only from active people in the same authority who have a verified self person-account link.
+- [x] Authority administrators can remove a delegated RSVP organiser. Removing a delegate affects future response notifications; it does not delete historic notifications or follow-up records.
+- [x] When an invitee changes an RSVP to accepted, declined or tentative, the existing notification trigger now notifies the meeting creator and all assigned delegates with verified self account links in the same authority.
+- [x] Duplicate recipients are collapsed and the responding invitee is excluded. Existing authority-level and personal notification preferences continue to apply.
+- [x] Added an RSVP follow-up workspace for unanswered invitations. Administrators can record manual reminders, phone calls, emails, in-person contact or other follow-up, with a required note and timestamp.
+- [x] Follow-up records are visible against the relevant pending invitation and remain as an administrative history. Follow-up records cannot be edited or deleted through the application.
+- [x] The follow-up form only accepts invitations that are still pending at the time the record is submitted. It does not change the RSVP response or attendance record.
+- [x] The existing meeting, invitation and notification records remain authoritative. No meeting, invitation, person, account, membership, authority or notification records were seeded or modified.
+
+### S67 database changes
+- Migration: `supabase/migrations/20270101170000_meeting_rsvp_delegates_and_followups.sql`.
+- Added `makgotla.governance_meeting_rsvp_organisers` for meeting-specific delegate assignments.
+- Added `makgotla.meeting_rsvp_followups` for append-only RSVP follow-up history.
+- Both tables have RLS enabled, explicit authenticated grants and authority-admin row policies. Delegate assignment additionally requires an active person and a verified self account link in the same authority.
+- Updated `private.notify_meeting_rsvp_response()` to include the meeting creator and designated delegates while retaining recipient preference filtering.
+- No new notification event type or public notification endpoint was introduced.
+
+### S67 limitations and outstanding
+- [ ] Delegates receive RSVP response notifications only. They do not receive meeting-change notifications and are not granted access to the official administration workspace.
+- [ ] Delegate assignments are managed by authority administrators only; configurable delegation permissions and delegated role scopes remain outstanding.
+- [ ] Follow-up is a manual record only. The application does not send an email, SMS, WhatsApp message or external invitation from this workflow.
+- [ ] Follow-up records do not yet support attachments, due dates, escalation, assignment to another staff member or outcome categories beyond the recorded note/type.
+- [ ] The workspace still loads at most 200 meetings and 1,000 invitations/follow-up records; pagination, export and long-term retention controls remain outstanding.
+- [ ] RSVP response notes from invitees, automated escalation for overdue responses and configurable reminder schedules remain outstanding.
+- [ ] Authenticated browser acceptance with populated meeting, invitation and verified delegate fixtures remains outstanding. No test data was inserted.
+- [ ] GitHub CI for this commit must complete. No Vercel production deployment is triggered by this milestone.
+
+### S67 verification record
+- Supabase migration applied successfully.
+- Both new tables were confirmed present with RLS enabled and the expected authority-admin read/insert/delete policies. Follow-up history has read/insert policies only.
+- Both new tables contain zero rows. No existing authority, Bafokeng/demo, meeting, invitation, person, account, membership, notification or follow-up data was changed.
+- The previous S66 GitHub Actions run 53164957598 completed successfully. S67 CI is pending after the repository commit.
+- No Vercel deployment triggered.
