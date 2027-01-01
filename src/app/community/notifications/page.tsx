@@ -17,6 +17,7 @@ type Notification = {
   read_at: string | null;
 };
 type Authority = { id: string; name: string };
+type WorkforceLeaveNotification = { id: string; authority_id: string; recipient_person_id: string; leave_request_id: string; event_type: string; title: string; message: string; created_at: string; read_at: string | null };
 
 function dateLabel(value: string) {
   return new Date(value).toLocaleString("en-ZA", {
@@ -51,11 +52,12 @@ export default async function CommunityNotificationsPage({
   const verifiedPairs = new Set(links.map((item) => item.authority_id + ":" + item.person_id));
 
   let notifications: Notification[] = [];
+  let workforceLeaveNotifications: WorkforceLeaveNotification[] = [];
   let authorities: Authority[] = [];
   let loadError = Boolean(linkError);
 
   if (personIds.length) {
-    const [notificationResult, authorityResult] = await Promise.all([
+    const [notificationResult, authorityResult, workforceLeaveResult] = await Promise.all([
       supabase.schema("makgotla").from("succession_notifications")
         .select("id,authority_id,person_id,hearing_id,participant_id,event_type,message,created_at,read_at")
         .in("person_id", personIds)
@@ -64,12 +66,19 @@ export default async function CommunityNotificationsPage({
         .limit(100),
       supabase.schema("makgotla").from("traditional_authorities")
         .select("id,name").in("id", authorityIds),
+      supabase.schema("makgotla").from("workforce_leave_notifications")
+        .select("id,authority_id,recipient_person_id,leave_request_id,event_type,title,message,created_at,read_at")
+        .in("recipient_person_id", personIds).in("authority_id", authorityIds)
+        .order("created_at", { ascending: false }).limit(100),
     ]);
     notifications = ((notificationResult.data ?? []) as Notification[]).filter((item) =>
       verifiedPairs.has(item.authority_id + ":" + item.person_id)
     );
     authorities = (authorityResult.data ?? []) as Authority[];
-    loadError = loadError || Boolean(notificationResult.error || authorityResult.error);
+    workforceLeaveNotifications = ((workforceLeaveResult.data ?? []) as WorkforceLeaveNotification[]).filter((item) =>
+      verifiedPairs.has(item.authority_id + ":" + item.recipient_person_id)
+    );
+    loadError = loadError || Boolean(notificationResult.error || authorityResult.error || workforceLeaveResult.error);
   }
 
   const {data: announcementDeliveries, error: announcementError} = await supabase.schema("makgotla")
@@ -88,7 +97,8 @@ export default async function CommunityNotificationsPage({
     : params.status === "error"
       ? "That notification could not be updated. Refresh and try again."
       : null;
-  const unreadCount = notifications.filter((item) => !item.read_at).length + announcements.filter(item => !item.read_at).length + (documentNotifications ?? []).filter((item:{read_at:string|null}) => !item.read_at).length;
+  const unreadCount = notifications.filter((item) => !item.read_at).length + workforceLeaveNotifications.filter((item) => !item.read_at).length + announcements.filter(item => !item.read_at).length + (documentNotifications ?? []).filter((item:{read_at:string|null}) => !item.read_at).length;
+  const totalCount = notifications.length + workforceLeaveNotifications.length + announcements.length + (documentNotifications ?? []).length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
@@ -97,7 +107,7 @@ export default async function CommunityNotificationsPage({
           <Link href="/community" className="text-sm font-semibold text-forest-800">← My Makgotla</Link>
           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Your updates</p>
           <h1 className="mt-1 text-2xl font-semibold text-forest-950">Notifications</h1>
-          <p className="mt-1 text-sm text-stone-500">Succession and family participation updates sent to your verified community identity.</p>
+          <p className="mt-1 text-sm text-stone-500">Governance, document, family and workforce updates sent to your verified community identity.</p>
         </div>
       </header>
 
@@ -116,6 +126,10 @@ export default async function CommunityNotificationsPage({
             {!n.read_at&&<form action={markDocumentNotificationRead}><input type="hidden" name="id" value={n.id}/><button className="rounded border px-3 py-2 text-sm">Mark as read</button></form>}
           </article>)}
         </section>
+        <section className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="border-b border-stone-100 px-5 py-4"><h2 className="font-semibold text-forest-950">Workforce leave updates</h2><p className="mt-1 text-xs text-stone-500">Leave submissions, decisions and supervisor reminders.</p></div>
+          {workforceLeaveNotifications.length === 0 ? <p className="p-5 text-sm text-stone-500">No workforce leave updates are linked to your verified identity.</p> : <div className="divide-y divide-stone-100">{workforceLeaveNotifications.map((item) => <article key={item.id} className="p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-forest-950">{item.title}</h3><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold " + (item.read_at ? "bg-stone-100 text-stone-600" : "bg-amber-100 text-amber-900")}>{item.read_at ? "Read" : "New"}</span></div><p className="mt-2 text-sm leading-6 text-stone-700">{item.message}</p><p className="mt-2 text-xs text-stone-500">{authorities.find((authority) => authority.id === item.authority_id)?.name ?? "Traditional authority"} · {dateLabel(item.created_at)}</p></div>{!item.read_at ? <form action={markWorkforceLeaveNotificationRead}><input type="hidden" name="notificationId" value={item.id}/><button className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-stone-50">Mark as read</button></form> : null}</div><Link href={["supervisor_action_required","supervisor_reminder"].includes(item.event_type) ? "/community/workforce/approvals" : "/community/workforce/leave"} className="mt-3 inline-flex text-xs font-semibold text-forest-800 underline underline-offset-4">{["supervisor_action_required","supervisor_reminder"].includes(item.event_type) ? "Open team approvals →" : "Open my leave →"}</Link></article>)}</div>}
+        </section>
         {statusMessage ? <p role={params.status === "error" ? "alert" : "status"} className="rounded-xl border border-stone-200 bg-white p-4 text-sm">{statusMessage}</p> : null}
         {loadError ? (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -130,7 +144,7 @@ export default async function CommunityNotificationsPage({
           </article>
           <article className="rounded-xl border border-stone-200 bg-white p-5">
             <p className="text-xs text-stone-500">Total notifications shown</p>
-            <p className="mt-2 text-2xl font-semibold text-forest-950">{notifications.length}</p>
+            <p className="mt-2 text-2xl font-semibold text-forest-950">{totalCount}</p>
           </article>
         </section>
 
@@ -188,7 +202,7 @@ export default async function CommunityNotificationsPage({
         )}
 
         <p className="text-xs leading-5 text-stone-500">
-          Document notifications are in-app only. SMS and email delivery are not included.
+          Workforce leave reminders are generated daily for pending requests older than 48 hours, and are repeated no more than once every 72 hours while still pending. Notifications are in-app only; email and SMS delivery are not configured.
         </p>
       </div>
     </main>

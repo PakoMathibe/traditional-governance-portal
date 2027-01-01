@@ -2257,3 +2257,39 @@ This milestone implements an employee register and basic employment administrati
 - The S58 CI run `53159574615` exposed a nullable TypeScript access in the supervisor decision action after ESLint passed. The null narrowing has been corrected in this commit; a new CI run is required to verify the full build.
 - No Supabase data was inserted, updated or deleted.
 - No Vercel deployment triggered.
+
+
+---
+
+## S60 — Workforce leave notifications and supervisor reminders (1 January 2027)
+
+### Implemented
+- [x] Reuses the existing community notification centre at `/community/notifications`; no competing notification centre introduced.
+- [x] New workforce leave notification records are generated automatically when a leave request is submitted, approved, rejected or cancelled.
+- [x] Employee receives an in-app submission notice and a decision/cancellation notice.
+- [x] The employee's recorded direct supervisor receives an in-app review task notice when a request is submitted; supervisor receives a cancellation notice if the employee cancels.
+- [x] A daily scheduled database job creates an in-app supervisor reminder when a leave request has remained pending for at least 48 hours; repeat reminders are limited to one per request per 72 hours while it remains pending.
+- [x] Community notification centre shows workforce leave updates with read/unread state and links to My leave or Team approvals.
+- [x] Read acknowledgements are limited to the notification recipient's verified self person-account link.
+- [x] Notifications contain employee name, leave category and date range only; private request reasons are not copied into notifications.
+- [x] Existing leave approval and request workflows remain authoritative; notifications do not approve, reject or alter leave requests.
+- [x] No email/SMS provider integration or delivery claims. Current delivery is in-app only.
+- [x] No employee, leave request, account, membership, appointment or community records were seeded or changed.
+
+### S60 limitations and outstanding
+- [ ] Email and SMS delivery, provider configuration, consent/preferences, delivery receipts, retries and failure handling.
+- [ ] Authority-configurable notification templates, event subscriptions and quiet hours.
+- [ ] Reminder escalation to authority administrators when a supervisor does not act; authority-admin person-account mapping may be absent.
+- [ ] Acting supervisor/delegated approver notification routing.
+- [ ] User notification preferences and digest controls.
+- [ ] Authenticated browser acceptance with employee and supervisor accounts; current connected database has zero workforce employees and leave requests.
+- [ ] Production deployment verification.
+
+### S60 verification record
+- Branch: `main`.
+- Database migration: `supabase/migrations/20270101002900_workforce_leave_notifications_and_reminders.sql`.
+- Added recipient-scoped in-app notification storage, event trigger, recipient read policies and a daily `pg_cron` reminder job at 07:15 Africa/Johannesburg.
+- Supabase `pg_cron` is already installed and used by the existing appeal reminder scheduler; the new job is separate and does not modify the existing job.
+- Database verification confirmed the trigger and both database functions exist, the reminder job is active, and workforce employee/request/notification/event counts remain zero.
+- No existing authority, Bafokeng/demo, community, account, appointment or workforce records were changed.
+- No Vercel deployment triggered.
