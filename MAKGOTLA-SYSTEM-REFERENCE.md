@@ -3593,3 +3593,36 @@ A module is not marked production-ready merely because its route renders. Each f
 - Route inventory was read-only against the GitHub repository tree. No source files, database records, accounts, memberships, authority data or Bafokeng/demo records were changed by the inventory.
 - No migrations, permission changes, external provider calls or Vercel deployments were performed.
 - S98 records the baseline and gaps. It does not claim that all listed routes have passed end-to-end testing.
+
+---
+
+## S99 — Core administration: concurrency-safe appointment decisions (1 January 2027)
+
+### Implemented
+- [x] Rechecked the S98 GitHub Actions workflows: Makgotla CI and Pages build both completed successfully on commit `57fc587ccb0e61d393f68c16fc823de7f8bee081`.
+- [x] Inspected the existing authority-scoped office title and appointment register, server actions, database columns, constraints, indexes and RLS policies. The existing model already enforces authority-scoped appointment/person/office/unit relationships and restricts direct appointment administration to authenticated authority administrators.
+- [x] Corrected a concurrency gap in appointment decisions. Previously, an administrator could load an appointment, another administrator could change its status, and the first administrator's later update could overwrite the newer decision.
+- [x] Appointment review mutations now use a compare-and-set update: the write must match the appointment's previously read status as well as its ID and authority. A stale decision changes no row and returns a clear refresh-and-review message.
+- [x] The mutation checks the returned row before reporting success. Database errors and stale concurrent decisions are handled separately.
+- [x] Preserved the existing decision history convention: appointment notes record the action, administrator identity, timestamp and reason. An appointment does not grant application permissions.
+- [x] Added automated source-contract tests for administrator gating, allowed state transitions, authority scoping, compare-and-set concurrency, stale result handling and decision history.
+
+### S99 files
+- `src/app/official/appointments/actions.ts`
+- `src/app/official/appointments/page.tsx`
+- `tests/appointments.test.mjs`
+- `MAKGOTLA-SYSTEM-REFERENCE.md`
+
+### S99 verification and safety
+- The hosted database inspection was read-only. It confirmed the existing appointment table's status/date/verification constraints and its authority-admin SELECT/INSERT/UPDATE RLS policies.
+- No database migration was required. No appointment, office title, person, authority, membership, user or Bafokeng/demo record was created, modified or deleted.
+- No permission policy, role assignment, appointment state or production setting was changed in Supabase.
+- No notification provider was activated and no email or SMS was sent.
+- No Vercel deployment was triggered.
+
+### S99 outstanding
+- [ ] Run the new automated tests and full Makgotla CI on the S99 commit.
+- [ ] Complete real-browser acceptance with the existing authority-admin test account, including two-admin concurrent review and persisted history.
+- [ ] Review the wider platform-admin/authority-admin/governance-official role and permission configuration paths; this milestone does not claim that configurable RBAC or all authority administration is complete.
+- [ ] Continue the core administration route-by-route review for governance-unit lifecycle, authority settings, role/permission templates, official access and cross-authority negative tests.
+- [ ] Complete the remaining S98 production acceptance checks before marking the core administration phase complete.
