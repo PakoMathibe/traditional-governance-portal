@@ -1647,3 +1647,8 @@ Next delivery:
 ### S37 — Document acknowledgements
 
 Published versions support optional (default) or mandatory acknowledgement. Verified self-linked people can acknowledge the current version; records retain person, account and timestamp. Authority administrators can configure the requirement and inspect current-version counts and outstanding people. Outstanding uses currently verified self links, not a frozen audience. Prior version records are retained in the database; historical reporting, full pagination, requirement-change audit and authenticated acceptance testing remain deferred. No automatic reminders or enforcement of mandatory acknowledgement yet.
+
+
+### S38 — Governance document notifications
+
+Publication creates in-app notifications for currently verified self-linked people, including replacement versions. Administrators can manually remind outstanding people for mandatory current versions and view the latest 100 notification records with read status. The inbox shows up to 100 current-version notifications; withdrawn and superseded documents are hidden. No retroactive publication notifications, scheduled reminders, email or SMS delivery. Read status is distinct from acknowledgement. Full history pagination and authenticated acceptance testing remain deferred.
