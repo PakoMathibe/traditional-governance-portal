@@ -31,7 +31,8 @@ export default async function NotificationPreferencesPage({searchParams}:{search
  const [employeeResult,preferenceResult,authorityResult,governancePreferenceResult]=personIds.length?await Promise.all([
   supabase.schema("makgotla").from("workforce_employment_records").select("authority_id,person_id,employment_status").in("person_id",personIds).in("authority_id",authorityIds).in("employment_status",["active","on_leave"]).limit(100),
   supabase.schema("makgotla").from("workforce_leave_notification_preferences").select("authority_id,person_id,event_type,enabled").in("person_id",personIds).in("authority_id",authorityIds),
-  supabase.schema("makgotla").from("traditional_authorities").select("id,name").in("id",authorityIds)
+  supabase.schema("makgotla").from("traditional_authorities").select("id,name").in("id",authorityIds),
+  supabase.schema("makgotla").from("governance_workflow_notification_preferences").select("authority_id,person_id,event_type,enabled").in("person_id",personIds).in("authority_id",authorityIds)
  ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null},{data:[],error:null}];
  const employees=(employeeResult.data??[]) as Employee[],preferences=(preferenceResult.data??[]) as Preference[],authorities=(authorityResult.data??[]) as Authority[],governancePreferences=(governancePreferenceResult.data??[]) as Preference[];
  const valid=new Set(links.map(x=>x.authority_id+":"+x.person_id));
