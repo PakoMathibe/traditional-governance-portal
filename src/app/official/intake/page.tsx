@@ -97,7 +97,7 @@ export default async function OfficialIntakePage({ searchParams }: { searchParam
         <Link href="/official" className="text-sm font-semibold text-forest-800">← Governance workspace</Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Authority administration</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-forest-950 sm:text-4xl">Application intake</h1><p className="mt-2 text-sm text-stone-500">One workspace for new community registrations, residence certificates and land/PTO applications.</p></div>
-          <Link href="/official/registrations" className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Review registrations</Link>
+          <div className="flex flex-wrap gap-2"><Link href="/official/cases" className="rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800">Manage case assignments</Link><Link href="/official/registrations" className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Review registrations</Link></div>
         </div>
       </div>
     </header>

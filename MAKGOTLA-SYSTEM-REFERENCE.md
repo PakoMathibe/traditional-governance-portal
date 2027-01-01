@@ -1827,3 +1827,28 @@ No feature in this matrix should be reclassified as complete solely because its 
 
 - A unified cross-service assignment model, assignment to appointed officials, due dates/SLA for case ownership, reassignment history and personal queue remain future work.
 - Browser-based multi-account acceptance is still required. CI and the Vercel deployment result are tracked separately from this source change.
+
+
+## S50 — Unified Application Assignment and Case Management (2027-01-01)
+
+### Implemented
+
+- Added a shared case-assignment model for proof-of-residence applications, land/PTO applications and pending community registration requests. The model is separate from each service's reviewer, decision and issuance fields.
+- Added authority-admin case management at `/official/cases`, with service and ownership filters, unassigned/assigned/overdue views, applicant and reference search, active owner and due-date visibility, and assignment/reassignment forms.
+- Assignment candidates are drawn from active, in-date `governance_official` authority memberships in the same authority. The selected official must have an active appointment at the time of assignment.
+- Added a transactional assignment operation. Reassignment closes the previous active assignment episode and creates a new one; the unique active-assignment constraint prevents two current owners for the same authority/service/application.
+- Added assignment history records containing event type, previous and new assignee, previous and new due date, reason, actor and timestamp. The authority-admin case-management view displays this history.
+- Added the governance-official personal case queue at `/official/my-cases`, showing current assignments, service references, assignment reasons, deadlines and overdue indicators. Existing service workflows remain the place where application review and decisions are performed.
+- Linked the new case-management workspace from the unified intake page.
+- Added additive database migrations for assignment and assignment-event tables, assignment/reassignment transaction and release operation. The tables are service-role operated; no existing application rows were rewritten or seeded.
+
+### Limitations and deferred work
+
+- The first release covers only the three existing intake types: proof of residence, land/PTO and pending community registrations. Other service domains must register their case types as they are implemented.
+- The case queue retains the current source query caps: latest 1,000 proof-of-residence, 1,000 land/PTO and 500 pending registration requests. Server-side pagination across the complete historical population is deferred.
+- The assignment release database operation exists, but an authority-admin release/unassign control is not yet exposed in the interface.
+- Applicant notifications, email/SMS, applicant communication history, general cross-service case notes, configurable SLA policies, automatic escalation/reminders, workload balancing, saved views and attachments are deferred.
+- The official queue is a current-assignment view. It does not yet provide progress updates, delegation, acting cover or official-to-administrator handover notes.
+- Assignment does not change application status, constitute a review, approve/reject an application or replace existing service-specific decision workflows.
+- Authenticated browser acceptance with the fictional authority administrator and governance official accounts remains outstanding. No assignment fixture or real application assignment was created as part of this milestone.
+- No Vercel deployment is claimed by this source milestone. CI and deployment status must be checked separately.
