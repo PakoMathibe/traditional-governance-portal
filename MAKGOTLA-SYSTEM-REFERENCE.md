@@ -2146,3 +2146,8 @@ This milestone implements an employee register and basic employment administrati
 - Added employee-self RLS policies to the existing workforce employment, attendance, attendance-event, timesheet-period, timesheet-entry and timesheet-event tables.
 - Added invoker functions: `employee_record_attendance`, `employee_create_timesheet_period`, `employee_save_timesheet_entry`, `employee_submit_timesheet`.
 - No new employee or attendance records were seeded.
+
+### S56 CI confirmation
+- GitHub Actions run `53158056241` completed successfully on commit `eef611c8e8d3fed78dcd2341ecf86c823f6bda02`: dependency installation, ESLint, TypeScript check and production build all passed.
+- Follow-up date-window policy migration applied successfully to Supabase; employee RLS policies and invoker function definitions were confirmed in the database.
+- Authenticated employee browser acceptance remains outstanding because the connected database currently has no workforce employment records.
