@@ -1662,3 +1662,10 @@ Authority administrators have a live compliance dashboard for current published 
 ### S40 — Publication audience snapshots
 
 At first publication after migration, capture the distinct verified self-linked people for that document version. Snapshot report shows current acknowledgement completion against that frozen audience, including superseded versions; this is not a point-in-time completion rate. Requirement changes are recorded with actor and timestamp; latest 100 displayed. Existing publications are not backfilled. Historical as-of rates, snapshot CSV export, unit breakdowns and authenticated acceptance testing remain deferred. No existing community records changed.
+
+
+## S41 — Governance Compliance Audit & Export (2027-01-01)
+
+Implemented: authority-admin-only historical compliance audit CSV at `/official/compliance/snapshots/export`, linked from the publication snapshot page. The export includes each captured publication audience, acknowledgement totals to date against that frozen audience, outstanding totals, percentage to date, and recorded requirement-change events. The snapshot page now filters all snapshot, audience, acknowledgement and requirement-history reads by the active authority, removes the previous 100-event display limit, and clearly distinguishes current completion from publication-day completion. CSV values are quoted and formula-prefixed values are neutralised. Existing live compliance CSV remains available.
+
+Reference alignment: governance documents, audit trail, reporting and oversight views (Sections 2.2, 7.3 and 8+). This milestone strengthens historical document compliance reporting; it does not implement governance-unit breakdowns because the captured audience does not currently retain a reliable unit-at-publication mapping, nor can it reconstruct acknowledgement state at publication time. Pre-S40 publication audiences and pre-S40 requirement changes are not backfilled. Historical membership and requirement states outside recorded snapshots remain unavailable. Formal signed PDF reports, scheduled distribution, and authenticated multi-account acceptance tests remain deferred.
