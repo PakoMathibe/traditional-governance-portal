@@ -25,7 +25,6 @@ export default async function Invitations({searchParams}:{searchParams:Promise<{
  const messages:Record<string,string>={saved:"Invitation recorded.",rsvp_saved:"RSVP deadline and reminder settings saved.",invalid:"Check the RSVP deadline. It must be in the future and before the meeting starts.",error:"The requested action could not be completed. Refresh and try again."};
  const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
  const meetings=m.data??[],invitations=i.data??[],people=p.data??[];
- const now=Date.now();
  return <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
   <header className="border-b border-stone-200 bg-white"><div className="mx-auto max-w-5xl px-5 py-5 sm:px-8">
    <Link href="/official/meetings" className="text-sm font-semibold text-forest-800">← Meetings register</Link>
@@ -53,13 +52,11 @@ export default async function Invitations({searchParams}:{searchParams:Promise<{
      const declined=rows.filter(x=>x.response==="declined").length;
      const tentative=rows.filter(x=>x.response==="tentative").length;
      const pending=rows.filter(x=>x.response==="pending").length;
-     const deadline=meeting.rsvp_deadline_at?new Date(meeting.rsvp_deadline_at).getTime():null;
-     const overdue=Boolean(deadline&&deadline<=now&&pending>0);
      const responseCount=accepted+declined+tentative;
      return <article key={meeting.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
       <div className="border-b border-stone-100 px-5 py-4 sm:px-6">
        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-gold-700">{meeting.meeting_status.replaceAll("_"," ")}</p><h3 className="mt-1 font-semibold text-forest-950">{meeting.title}</h3><p className="mt-1 text-xs text-stone-500">{formatDate(meeting.starts_at)}</p></div>
-        <span className={"rounded-full px-3 py-1 text-xs font-semibold "+(overdue?"bg-amber-100 text-amber-900":"bg-stone-100 text-stone-600")}>{overdue?"Deadline passed":pending+" awaiting response"}</span>
+        <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">{pending} awaiting response</span>
        </div>
        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Invited",rows.length],["Accepted",accepted],["Declined",declined],["Tentative",tentative]].map(([label,value])=><div key={label} className="rounded-xl bg-stone-50 p-3"><p className="text-xs text-stone-500">{label}</p><p className="mt-1 text-xl font-semibold text-forest-950">{value}</p></div>)}
