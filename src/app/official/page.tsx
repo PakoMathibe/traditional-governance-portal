@@ -11,6 +11,7 @@ type WorkspaceModule = {
 };
 
 const modules: WorkspaceModule[] = [
+  { group: "Governance oversight", name: "Performance dashboard", description: "Review meetings, quorum, resolutions, document compliance and recorded governance activity.", href: "/official/oversight" },
   { group: "Community records", name: "Registration requests", description: "Review and process community registration applications.", href: "/official/registrations" },
   { group: "Community records", name: "People register", description: "Maintain individual person records for this authority.", href: "/official/people" },
   { group: "Community records", name: "Households", description: "Manage household records and household membership.", href: "/official/households" },
