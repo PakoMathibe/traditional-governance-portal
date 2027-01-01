@@ -3376,3 +3376,46 @@ This milestone implements an employee register and basic employment administrati
 - Mutating actions re-verify the signed-in user's active platform appointment server-side and invoke service-role-only RPCs from the server. Browser forms carry only the requested action and bounded configuration values.
 - No user, authority, membership, appointment, notification, consent, outbox or delivery-attempt data was created or modified for testing.
 - No email/SMS was sent. No worker or control secret was created. No Vercel deployment was triggered.
+
+
+### S95 — Notification worker end-to-end operational verification and quality gate (1 January 2027)
+
+#### Implemented and verified
+- [x] Re-read the S91–S94 worker implementation, scheduling workflow, platform dashboard, server actions, database migrations and existing tests against the current `main` branch.
+- [x] Added six additional automated contract tests for the worker HTTP boundary, non-cacheable responses, database concurrency/cooldown gate, idempotent run finalisation, zero provider submissions, dormant scheduler fail-closed behaviour, machine/human audit attribution and platform-admin verification ordering.
+- [x] Confirmed the latest pre-S95 CI run on commit `0bc442a9db59933f4a0d81b491c6cf3f143c40de` passed ESLint, notification-worker tests, TypeScript and production build.
+- [x] Confirmed the hosted worker control singleton remains `enabled=false`, `paused=true`, batch size 10, minimum interval 900 seconds, with no active run.
+- [x] Confirmed hosted worker operational records: 0 runs, 0 control audit events, 0 delivery outbox rows and 0 delivery attempts.
+- [x] Confirmed all four operational RPCs are SECURITY DEFINER with an empty search_path; anon/authenticated cannot execute them and service_role can.
+- [x] Executed a negative database test proving a platform-admin control change without a user identity is rejected. The control state remained disabled/paused and the audit-event count remained zero.
+- [x] Confirmed the GitHub Actions schedule remains dormant unless both repository secrets exist; missing secrets cause a safe no-op. Workflow concurrency prevents overlapping scheduled workflow runs.
+- [x] Confirmed the notification worker remains dry-run only and reports zero provider submissions and zero messages sent.
+
+#### S95 files
+- `tests/notification-worker.test.mjs` — six additional operational/security contract tests.
+- `MAKGOTLA-SYSTEM-REFERENCE.md` — this implementation and verification record.
+
+#### S95 not yet verified / outstanding
+- [ ] Sign in through a real browser as an existing platform administrator and exercise dashboard controls; confirm authority-admin and governance-official accounts are denied. Automated source-contract tests are not a substitute for live role testing.
+- [ ] Invoke the protected worker route in a controlled deployed environment with authorised secrets; verify expected HTTP 401/400/503/200 responses and run history.
+- [ ] Exercise true concurrent invocations, active-run lease expiry, stale completion and recovery using isolated non-production records. No live synthetic records were created for this milestone.
+- [ ] Confirm the scheduler's GitHub Actions secret configuration and scheduled invocation. The schedule is committed but intentionally dormant.
+- [ ] Configure operational alerts, log/metrics retention, incident ownership and a documented rollback procedure.
+- [ ] Complete a project-wide security review of the existing authenticated SECURITY DEFINER functions before production acceptance. The current Supabase security advisor reports 90 such functions as warnings; each function must be reviewed against its caller, authorisation checks and intended exposure before any targeted permission change. Do not bulk-revoke without review.
+- [ ] Enable Supabase leaked-password protection after reviewing the Auth settings and impact on sign-in/password changes.
+- [ ] Resolve the 16 informational RLS-enabled/no-policy findings by confirming each table is intentionally service-role-only or adding narrowly scoped policies where user access is required. Do not add blanket policies.
+- [ ] Continue full product acceptance across community, governance administration, family/succession, land/PTO, meetings, resolutions, documents, reporting, accessibility and responsive layouts.
+
+#### S95 verification and safety
+- The negative database test deliberately supplied a null platform actor; the function rejected it before changing the control row or inserting an audit event.
+- No worker enable/resume action was performed. No scheduler secrets, worker secrets, provider credentials or Vercel environment variables were created.
+- No email or SMS was sent. No authority, user, appointment, membership, consent, contact, notification, case, assignment, outbox, attempt or Bafokeng/demo record was created or changed.
+- No Vercel deployment was triggered.
+- Supabase security advisor snapshot: 90 authenticated-executable SECURITY DEFINER function warnings, one leaked-password-protection warning and 16 informational RLS-enabled/no-policy findings. These are project-wide findings and are not claimed as fixed by S95.
+
+#### S95 acceptance status
+- [x] Static and database contract verification completed.
+- [ ] Live browser role acceptance completed.
+- [ ] Deployed worker and scheduler acceptance completed.
+- [ ] Project-wide security review completed.
+- [ ] Notification provider delivery approved and implemented (intentionally not part of this milestone).

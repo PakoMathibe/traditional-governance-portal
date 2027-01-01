@@ -102,3 +102,58 @@ test("dashboard audit migration attributes actor and keeps RPC server-only", asy
  assert.match(sql,/revoke all on function makgotla\.set_official_notification_worker_control/);
  assert.match(sql,/grant execute on function makgotla\.set_official_notification_worker_control/);
 });
+
+
+test("worker HTTP surface is POST-only, non-cacheable and does not reveal worker internals", () => {
+  assert.match(route, /export async function GET\(\)[\s\S]*?405/);
+  assert.match(route, /Cache-Control.*no-store/);
+  assert.match(route, /Pragma.*no-cache/);
+  assert.match(route, /return response\(\{ error: "Unauthorized" \}, 401\)/);
+  assert.match(route, /NOTIFICATION_WORKER_MODE/);
+});
+
+test("database start gate serialises concurrent runs and enforces cooldown", () => {
+  const start = migration.indexOf("create or replace function makgotla.begin_official_notification_worker_run");
+  const end = migration.indexOf("$$;", start) + 3;
+  const fn = migration.slice(start, end);
+  assert.match(fn, /for update/i);
+  assert.match(fn, /active_run_lease_until > now\(\)/);
+  assert.match(fn, /already_running/);
+  assert.match(fn, /minimum_interval/);
+  assert.match(fn, /last_started_at > now\(\) - make_interval/);
+  assert.match(fn, /active_run_lease_until=now\(\)\+interval '2 minutes'/);
+});
+
+test("worker run finalisation is idempotent and never records delivery", () => {
+  const start = migration.indexOf("create or replace function makgotla.finish_official_notification_worker_run");
+  const end = migration.indexOf("$$;", start) + 3;
+  const fn = migration.slice(start, end);
+  assert.match(fn, /where id=p_run_id and status='running'/);
+  assert.match(fn, /return v_updated=1/);
+  assert.match(fn, /provider_submission_count=0,messages_sent_count=0/);
+  assert.match(fn, /active_run_id=p_run_id/);
+});
+
+test("worker schedule fails closed when repository secrets are absent", () => {
+  assert.match(schedule, /if \[\[ -z "\$WORKER_URL" \|\| -z "\$WORKER_SECRET" \]\]/);
+  assert.match(schedule, /Worker schedule is dormant/);
+  assert.match(schedule, /exit 0/);
+  assert.match(schedule, /--fail-with-body/);
+  assert.match(schedule, /timeout-minutes: 2/);
+});
+
+test("worker control audit cannot attribute a machine action to a human", async () => {
+  const sql = await readFile(new URL("../supabase/migrations/20270101223000_notification_worker_dashboard_audit.sql", import.meta.url), "utf8");
+  assert.match(sql, /platform administrator identity is required/i);
+  assert.match(sql, /secret-controlled actions cannot impersonate a user/i);
+  assert.match(sql, /actor_source in \('platform_admin','worker_secret'\)/);
+  assert.match(sql, /previous_settings,new_settings,actor_user_id,actor_source/);
+});
+
+test("platform controls require the platform appointment before privileged database access", async () => {
+  const actions = await readFile(new URL("../src/app/official/platform/notification-operations/actions.ts", import.meta.url), "utf8");
+  assert.ok(actions.indexOf("verifyOfficialAccess()") < actions.indexOf("createAdminClient()"));
+  assert.match(actions, /access.status!=="authorised_platform"/);
+  assert.match(actions, /p_actor_user_id:access.user.id/);
+  assert.match(actions, /revalidatePath\(PAGE\)/);
+});
