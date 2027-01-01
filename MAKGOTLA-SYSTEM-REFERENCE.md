@@ -3458,3 +3458,44 @@ This milestone implements an employee register and basic employment administrati
 - The test was corrected to assert the exact literal SQL statement. This changes test matching only, not the database migration or runtime behaviour.
 - The migration was independently verified in the hosted database: authenticated and anon EXECUTE are false for all three functions; service_role EXECUTE remains true; all five attached triggers remain enabled.
 - Supabase advisor warning count reduced from 90 to 87 after the targeted revocations. The remaining 87 warnings remain under review.
+
+
+---
+
+## S97 — Existing-platform security and product-continuity audit (1 January 2027)
+
+### Scope and preservation
+- [x] Confirmed the audit started from the existing main branch at 3816fe720a3ed53bac1c2cb03856f7eee35f9776; no application reset, replacement, branch migration or database rebuild was performed.
+- [x] Reviewed the existing official application route inventory. The current application already contains substantial feature areas including announcements, appointments, cases, compliance, councils, documents, family, governance, guardians, households, intake, land, leadership, Losika, meetings, notifications, oversight, people and platform administration.
+- [x] Preserved the existing product and data model. This milestone is an audit and documentation checkpoint, not a rewrite.
+
+### Hosted Supabase security findings
+- [x] Re-ran the hosted Supabase security advisor after S96. Current snapshot: 87 authenticated-executable SECURITY DEFINER warnings, 16 informational RLS-enabled/no-policy findings and one leaked-password-protection warning.
+- [x] Queried all 87 warned SECURITY DEFINER functions: all 87 have an explicitly configured search_path; none grants EXECUTE to anon. The advisor warning is about authenticated-role execution and is not, by itself, proof of an exploitable vulnerability.
+- [x] Inspected representative user-facing RPC definitions, including case escalation updates, announcement publication, official notification consent and notification read actions. The inspected functions use auth.uid() and/or authority membership/admin checks, recipient ownership checks, input validation and/or optimistic concurrency where relevant.
+- [x] Confirmed all 16 RLS-enabled/no-policy tables are inaccessible to anon and authenticated for SELECT/INSERT/UPDATE/DELETE, while service_role retains table access. They are intentionally service-role-only at present; no blanket policies were added.
+- [x] Confirmed the 16 tables include sensitive appeal evidence/reviewer/witness records, internal case assignment records, notification delivery/worker operations and platform administrator records. Their current service-role-only posture is preserved.
+- [x] No broad function permission revocations were made. The remaining 87 functions include application RPCs and RLS/helper functions; changing their grants without reviewing every caller and policy dependency could break existing workflows or security boundaries.
+
+### Outstanding security work
+- [ ] Complete a function-by-function review of all 87 authenticated-executable SECURITY DEFINER functions, including every caller, RLS policy dependency, authority boundary, person/account ownership rule and mutation path. Record and remediate only confirmed issues.
+- [ ] Enable leaked-password protection in Supabase Auth after reviewing the Auth configuration and user impact. It remains outstanding; no unsupported configuration change was attempted.
+- [ ] Continue reviewing storage, file-upload/download authorisation, session handling, role separation and cross-authority access through negative tests.
+- [ ] Run live browser acceptance using the existing platform administrator, authority administrator, governance official and community test accounts. Static tests and database catalog inspection do not replace this.
+- [ ] Confirm production environment variables, domain, Vercel deployment status and deployment logs before publishing a demo link. No deployment was triggered by S97.
+
+### Product delivery direction agreed for the next milestones
+- [x] Preserve and extend the existing Makgotla application; do not start from scratch.
+- [x] Adopt an implementation-first completion approach: make every existing and planned module discoverable, navigable and coherent, then complete its real workflows incrementally.
+- [x] Production-quality acceptance means persistent data, server-side validation, authority and role scoping, audit history for material actions, useful empty/error/loading states, responsive layouts and automated tests.
+- [x] Clearly distinguish operational functionality from integrations that require external credentials or services. Do not simulate successful email/SMS delivery, payments, identity verification or other external transactions.
+- [ ] Complete a route-by-route feature inventory against the full system reference, marking each feature as implemented and tested, implemented but not fully verified, scaffolded, or outstanding.
+- [ ] Prioritise completion of existing modules and cross-module workflows over cosmetic redesign or duplicate implementations.
+- [ ] Complete live role-based acceptance and a hosted demo readiness check before sharing the Vercel URL.
+
+### S97 verification and safety
+- Hosted database inspection was read-only. No rows, users, authorities, memberships, appointments, cases, family records, land records, notifications or Bafokeng/demo data were created, modified or deleted.
+- No RLS policies were added and no function grants were changed in S97.
+- No worker was activated; no email or SMS was sent; no external provider was configured.
+- No Vercel deployment was triggered.
+- The latest confirmed CI and Pages workflows before this audit both passed on S96 commit 3816fe720a3ed53bac1c2cb03856f7eee35f9776. S97 changes only this reference document and still require CI verification.
