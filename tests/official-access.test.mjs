@@ -36,7 +36,9 @@ test("membership updates are authority-scoped and compare-and-set guarded",()=>{
 test("self lockout and removal of the last active authority administrator are blocked",()=>{
  assert.match(actions,/self-lockout/);
  assert.match(actions,/last-authority-admin/);
- assert.match(actions,/current\.user_id===access\.user\.id/);
+ assert.match(actions,/current!\.user_id===access\.user\.id/);
+ assert.match(actions,/new Date\(nextStart\)>now/);
+ assert.match(actions,/new Date\(nextEnd\)<=now/);
 });
 
 test("authority membership changes are audited and deletion is prevented",()=>{
@@ -44,6 +46,10 @@ test("authority membership changes are audited and deletion is prevented",()=>{
  assert.match(migration,/insert into makgotla\.audit_events/i);
  assert.match(migration,/before delete on makgotla\.authority_memberships/i);
  assert.match(migration,/revoke all on function private\.audit_authority_membership_change\(\) from public, anon, authenticated/i);
+});
+
+test("legacy role codes remain visible but cannot be silently changed",()=>{
+ assert.match(page,/This legacy role is not recognised/);
 });
 
 test("authority admins can discover the official access workspace",()=>{

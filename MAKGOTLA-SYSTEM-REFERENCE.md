@@ -3725,3 +3725,8 @@ A module is not marked production-ready merely because its route renders. Each f
 - [ ] Complete browser acceptance with the existing authority-admin test account and a controlled existing verified account.
 - [ ] Complete cross-authority negative tests, including a user ID belonging only to another authority.
 - [ ] Design and implement a separately governed configurable authority permission catalogue and role-to-permission model before adding custom role codes to the authentication layer.
+
+### S101 hardening follow-up
+- [x] Self-lockout and last-administrator safeguards account for future start dates and already-expired end dates, not only membership status and role.
+- [x] Existing legacy role codes remain visible for audit review but are read-only in this screen; the form does not silently coerce them into one of the two supported roles.
+- [x] Added explicit null-safe access for the server-only account lookup after its fail-closed existence checks.

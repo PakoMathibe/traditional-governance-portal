@@ -33,15 +33,15 @@ export async function createOfficialMembership(formData:FormData){
  const admin=createAdminClient();
  const {data:profile,error:profileError}=await admin.schema("makgotla").from("user_profiles").select("user_id,username").eq("username",username).maybeSingle();
  if(profileError)fail("unavailable");if(!profile)fail("account-not-found");
- const {data:userResult,error:userError}=await admin.auth.admin.getUserById(profile.user_id);
+ const {data:userResult,error:userError}=await admin.auth.admin.getUserById(profile!.user_id);
  if(userError||!userResult.user)fail("account-not-found");
- if(!userResult.user.email_confirmed_at)fail("email-unverified");
- const {data:existing,error:existingError}=await supabase.schema("makgotla").from("authority_memberships").select("id").eq("authority_id",access.membership.authority_id).eq("user_id",profile.user_id).in("membership_status",["active","pending"]).limit(1);
+ if(!userResult.user!.email_confirmed_at)fail("email-unverified");
+ const {data:existing,error:existingError}=await supabase.schema("makgotla").from("authority_memberships").select("id").eq("authority_id",access.membership.authority_id).eq("user_id",profile!.user_id).in("membership_status",["active","pending"]).limit(1);
  if(existingError)fail("unavailable");if(existing&&existing.length)fail("membership-exists");
  const {error}=await supabase.schema("makgotla").from("authority_memberships").insert({
-  authority_id:access.membership.authority_id,user_id:profile.user_id,governance_unit_id:scopedUnit,
+  authority_id:access.membership.authority_id,user_id:profile!.user_id,governance_unit_id:scopedUnit,
   role_code:roleCode,role_title:roleTitle||null,membership_status:"active",
-  starts_at:dateStart(starts),ends_at:dateEnd(ends)
+  starts_at:nextStart,ends_at:nextEnd
  });
  if(error){console.error("Official membership create failed",error.code);fail(error.code==="23505"?"membership-exists":"unavailable");}
  redirect("/official/access?status=membership-created");
@@ -57,9 +57,12 @@ export async function updateOfficialMembership(formData:FormData){
  const supabase=await createClient(),scopedUnit=await validateUnit(supabase,access.membership.authority_id,roleCode,unitId);
  const {data:current,error:lookupError}=await supabase.schema("makgotla").from("authority_memberships").select("id,user_id,role_code,membership_status").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
  if(lookupError)fail("unavailable");if(!current)fail("not-found");
- if(current.user_id===access.user.id&&(status!=="active"||roleCode!=="authority_admin"))fail("self-lockout");
- if(current.membership_status==="active"&&current.role_code==="authority_admin"&&(status!=="active"||roleCode!=="authority_admin")){
-  const {count,error}=await supabase.schema("makgotla").from("authority_memberships").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).eq("role_code","authority_admin").eq("membership_status","active").neq("id",id).or("starts_at.is.null,starts_at.lte."+new Date().toISOString()).or("ends_at.is.null,ends_at.gt."+new Date().toISOString());
+ const now=new Date(),nextStart=dateStart(starts),nextEnd=dateEnd(ends);
+ const losesEffectiveAdmin=status!=="active"||roleCode!=="authority_admin"||new Date(nextStart)>now||(nextEnd!==null&&new Date(nextEnd)<=now);
+ if(current!.user_id===access.user.id&&current!.role_code==="authority_admin"&&current!.membership_status==="active"&&losesEffectiveAdmin)fail("self-lockout");
+ if(current!.membership_status==="active"&&current!.role_code==="authority_admin"&&losesEffectiveAdmin){
+  const nowIso=now.toISOString();
+  const {count,error}=await supabase.schema("makgotla").from("authority_memberships").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).eq("role_code","authority_admin").eq("membership_status","active").neq("id",id).or("starts_at.is.null,starts_at.lte."+nowIso).or("ends_at.is.null,ends_at.gt."+nowIso);
   if(error)fail("unavailable");if((count??0)===0)fail("last-authority-admin");
  }
  const {data:updated,error}=await supabase.schema("makgotla").from("authority_memberships").update({

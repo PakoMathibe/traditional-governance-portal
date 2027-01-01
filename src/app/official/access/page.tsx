@@ -63,7 +63,7 @@ export default async function OfficialAccessPage({searchParams}:{searchParams:Pr
      const profile=profileMap.get(m.user_id);
      return <article key={m.id} className="rounded-xl border border-stone-200 p-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start"><div><h3 className="font-semibold text-forest-950">{profile?.full_name??"Account profile unavailable"}</h3><p className="mt-1 text-sm text-stone-500">{profile?.username?"@"+profile.username:"Username unavailable"}{profile?.phone?" · "+profile.phone:""}</p><p className="mt-1 text-xs text-stone-500">{roleName(m.role_code)} · {unitName(m.governance_unit_id)} · {m.membership_status}</p></div><span className={"w-fit rounded-full px-2.5 py-1 text-xs "+(m.membership_status==="active"?"bg-emerald-50 text-emerald-800":"bg-stone-100 text-stone-600")}>{m.membership_status}</span></div>
-      <form action={updateOfficialMembership} className="mt-4 grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 xl:grid-cols-3">
+      {["authority_admin","governance_official"].includes(m.role_code) ? <form action={updateOfficialMembership} className="mt-4 grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 xl:grid-cols-3">
        <input type="hidden" name="membershipId" value={m.id}/><input type="hidden" name="expectedStatus" value={m.membership_status}/><input type="hidden" name="expectedRoleCode" value={m.role_code}/>
        <div><label className={label} htmlFor={"role-"+m.id}>Role</label><select id={"role-"+m.id} name="roleCode" defaultValue={m.role_code} className={field}><option value="authority_admin">Authority administrator</option><option value="governance_official">Governance official</option></select></div>
        <div><label className={label} htmlFor={"unit-"+m.id}>Governance unit</label><select id={"unit-"+m.id} name="unitId" defaultValue={m.governance_unit_id??""} className={field}><option value="">Whole authority / not applicable</option>{units.filter(u=>u.status==="active").map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
@@ -72,7 +72,7 @@ export default async function OfficialAccessPage({searchParams}:{searchParams:Pr
        <div><label className={label} htmlFor={"start-"+m.id}>Access starts</label><input id={"start-"+m.id} name="startsAt" type="date" defaultValue={dateInput(m.starts_at)} className={field}/></div>
        <div><label className={label} htmlFor={"end-"+m.id}>Access ends</label><input id={"end-"+m.id} name="endsAt" type="date" defaultValue={dateInput(m.ends_at)} className={field}/></div>
        <div className="sm:col-span-2 xl:col-span-3"><button className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-forest-900 hover:bg-stone-50">Save access changes</button></div>
-      </form>
+      </form> : <p className="mt-4 border-t border-stone-100 pt-4 text-sm text-amber-800">This legacy role is not recognised by the current official sign-in policy. It is shown for audit visibility and cannot be edited here.</p>}
      </article>;
     })}</div>}
    </section>
