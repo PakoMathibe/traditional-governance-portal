@@ -79,8 +79,8 @@ export async function updateGovernanceUnit(formData:FormData){
  const supabase=await createClient();
  const {data:current,error:currentError}=await supabase.schema("makgotla").from("governance_units").select("parent_unit_id").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
  if(currentError)fail("unavailable");if(!current)fail("not-found");
- if(status==="active"&&current.parent_unit_id){
-  const {data:parent,error:parentError}=await supabase.schema("makgotla").from("governance_units").select("unit_type,status").eq("id",current.parent_unit_id).eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(status==="active"&&current!.parent_unit_id){
+  const {data:parent,error:parentError}=await supabase.schema("makgotla").from("governance_units").select("unit_type,status").eq("id",current!.parent_unit_id).eq("authority_id",access.membership.authority_id).maybeSingle();
   if(parentError)fail("unavailable");if(!parent||parent.status!=="active")fail("invalid-parent");
   const {data:parentType,error:parentTypeError}=await supabase.schema("makgotla").from("governance_unit_types").select("allows_children,is_active").eq("authority_id",access.membership.authority_id).eq("code",parent!.unit_type).maybeSingle();
   if(parentTypeError)fail("unavailable");if(!parentType||!parentType.is_active||!parentType.allows_children)fail("parent-cannot-have-children");

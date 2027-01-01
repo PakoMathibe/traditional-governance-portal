@@ -30,7 +30,7 @@ test("unit closure is blocked while active children or active officials remain",
 });
 
 test("unit reactivation requires an active parent whose type allows children",()=>{
- assert.match(actions,/status===\"active\"&&current\.parent_unit_id/);
+ assert.ok(actions.includes("status===\"active\"&&current!.parent_unit_id"));
  assert.match(actions,/parentType\.allows_children/);
 });
 
