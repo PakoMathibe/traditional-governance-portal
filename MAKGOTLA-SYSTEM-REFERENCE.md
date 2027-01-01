@@ -3721,7 +3721,7 @@ A module is not marked production-ready merely because its route renders. Each f
 - This milestone manages only the two official role codes currently supported by `verifyOfficialAccess()`. It does not claim configurable custom role permissions are implemented.
 - Account invitations, new account creation, email delivery, platform administrator permission assignment and custom authority permission sets remain outside this screen.
 - [x] Apply the additive membership audit/delete-protection migration and verify both triggers, empty function search paths and no direct anon/authenticated EXECUTE privileges.
-- [x] CI run `53204074605` passed ESLint, all 43 automated tests, TypeScript and production build; Pages run `53204072973` also passed.
+- [x] Final S101 CI run `53204412395` passed ESLint, all 43 automated tests, TypeScript and production build; Pages run `53204411016` also passed.
 - [ ] Complete browser acceptance with the existing authority-admin test account and a controlled existing verified account.
 - [ ] Complete cross-authority negative tests, including a user ID belonging only to another authority.
 - [ ] Design and implement a separately governed configurable authority permission catalogue and role-to-permission model before adding custom role codes to the authentication layer.
@@ -3737,8 +3737,10 @@ A module is not marked production-ready merely because its route renders. Each f
 - Both private trigger functions have an empty search path and no direct EXECUTE privilege for `anon` or `authenticated`.
 - CI run `53204074605`: 43/43 tests passed, ESLint passed, TypeScript passed and production build passed.
 - Pages workflow `53204072973`: success.
-- Source commit: `0bb9859b79eea1c02ae1f9f8c99cdfc248aac4e2`.
+- Final S101 source commit: `07d051ad05e500a6fd15638b22440e392f640e87`.
 - No new account or official membership was created. No existing membership, authority record or Bafokeng/demo record was changed during implementation or migration.
 - No Vercel deployment was triggered.
 
 - [x] Last-administrator protection now also checks coverage through future access start/end boundaries. An active administrator cannot schedule the end of their term unless another currently active administrator remains effective through the handover boundary.
+
+- [x] Final S101 handover safeguard verified by CI: if an active authority administrator's access is scheduled to end or become effective later, another administrator must already be active and remain effective through the handover boundary.
