@@ -64,12 +64,15 @@ export async function changeDocumentStatus(form:FormData) {
 
 export async function submitDocumentVersion(form:FormData) {
   const a=await admin(), db=await createClient(), authority=a.membership.authority_id;
-  const id=String(form.get("id")??""), expected=Number(form.get("version")), file=form.get("file");
+  const id=String(form.get("id")??""), expected=Number(form.get("version")), fileValue=form.get("file");
   const back=(status:string):never=>redirect("/official/documents/"+id+"?status="+status);
   if(!uuid.test(id)) go("invalid");
-  if(!Number.isSafeInteger(expected)||expected<1||!(file instanceof File)||file.size<1||file.size>10485760||!mimeTypes.has(file.type)) back("invalid");
+  if(!Number.isSafeInteger(expected)||expected<1) return back("invalid");
+  if(!(fileValue instanceof File)) return back("invalid");
+  const file:File=fileValue;
+  if(file.size<1||file.size>10485760||!mimeTypes.has(file.type)) return back("invalid");
   const {data:current,error:readError}=await db.schema("makgotla").from("governance_documents").select("version_number,document_status").eq("id",id).eq("authority_id",authority).maybeSingle();
-  if(readError||!current) back("error");
+  if(readError||current===null) return back("error");
   if(current.version_number!==expected||!["approved","published"].includes(current.document_status)) back("stale");
   const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(-120)||"document";
   const path=authority+"/"+id+"/"+crypto.randomUUID()+"_"+safeName;
