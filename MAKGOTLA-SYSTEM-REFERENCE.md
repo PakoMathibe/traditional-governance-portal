@@ -2374,3 +2374,40 @@ This milestone implements an employee register and basic employment administrati
 - S61 GitHub Actions run 53161883911 completed successfully: dependency installation, ESLint, TypeScript and production build.
 - Database metadata was checked for the four source tables and existing document/announcement read RPCs. Announcement delivery rows currently total zero.
 - No database migration was required for S62.
+
+
+---
+
+## S63 — Governance workflow notifications (1 January 2027)
+
+### Implemented
+- [x] Extended the existing community notification inbox with governance workflow updates; no separate notification centre was created.
+- [x] Verified community people receive in-app notifications when invited to governance meetings.
+- [x] Meeting invitees are notified when meeting status, scheduled time or venue changes, including cancellations.
+- [x] Verified active governance body members receive notifications when a resolution action is assigned to their membership.
+- [x] Assigned members receive progress/status notifications when action status, percentage or progress note changes.
+- [x] Notifications display source, title, message, authority and South African local timestamp; read acknowledgement is limited to the recipient's verified self account link.
+- [x] Events are generated transactionally by database triggers. Existing meeting and resolution records remain authoritative.
+- [x] No existing authority, Bafokeng/demo, meeting, resolution, membership, account or community records were seeded or modified.
+
+### S63 database changes
+- Migration: supabase/migrations/20270101160000_governance_workflow_notifications.sql.
+- Added makgotla.governance_workflow_notifications with recipient-scoped row policies and an indexed recipient timeline.
+- Added triggers for meeting invitations, meeting status/date/venue changes, resolution action assignment and resolution action progress changes.
+- In-app delivery only; no external email/SMS provider is configured.
+
+### S63 limitations and outstanding
+- [ ] Meeting invitation response notifications to organisers are not implemented.
+- [ ] Assignments to an entire governance body without a named member do not fan out to all members.
+- [ ] Resolution action updates currently notify the assigned member only; watchers, creators and oversight subscriptions are not implemented.
+- [ ] Document review/approval routing continues to use the existing document notification workflow and is not expanded in S63.
+- [ ] Meeting/resolution event preferences and templates are not yet configurable.
+- [ ] Pagination beyond the latest 100 governance workflow notifications, bulk acknowledgement, archive, quiet hours, digest and email/SMS delivery remain outstanding.
+- [ ] Authenticated browser acceptance with populated meeting and resolution fixtures remains outstanding; no test data was inserted.
+- [ ] GitHub CI and Vercel deployment verification are required. No Vercel deployment triggered.
+
+### S63 verification record
+- Supabase migration applied successfully.
+- No existing records were inserted, updated or deleted by the migration.
+- S62 GitHub Actions run 53162244275 completed successfully, including ESLint, TypeScript and production build.
+- No Vercel deployment triggered.
