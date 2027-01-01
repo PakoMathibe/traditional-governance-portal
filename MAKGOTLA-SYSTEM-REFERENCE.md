@@ -3673,3 +3673,9 @@ A module is not marked production-ready merely because its route renders. Each f
 - [ ] Add governance-unit transfer/reparenting only with explicit descendant-cycle and active-membership safeguards.
 - [ ] Continue configurable role/permission management and platform administrator workflows; these are not implemented by this milestone.
 - [ ] Complete cross-authority negative tests and the wider S98 acceptance checklist before declaring core administration complete.
+
+### S100 hardening follow-up
+- [x] Prevent changing a unit type to disallow children while active child units still depend on that type.
+- [x] Unit-type updates verify the authority-scoped record exists and confirm a returned row before reporting success.
+- [x] Removed a duplicate form field that could cause the original unit-type active state to override the administrator's selection.
+- [x] Simplified the audit trigger return value and corrected lint/test issues identified by the first CI run.

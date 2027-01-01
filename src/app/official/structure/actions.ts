@@ -34,11 +34,19 @@ export async function updateGovernanceUnitType(formData:FormData){
  const allowsChildren=formData.get("allowsChildren")==="on",sortOrder=Number(formData.get("sortOrder")??0);
  if(!uuid.test(id)||!["true","false"].includes(active)||label.length<2||label.length>120||(plural&&(plural.length<2||plural.length>120))||description.length>2000||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>10000)fail("invalid-type");
  const supabase=await createClient();
- const {error}=await supabase.schema("makgotla").from("governance_unit_types").update({
+ const {data:existingType,error:lookupError}=await supabase.schema("makgotla").from("governance_unit_types").select("code").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(lookupError)fail("unavailable");if(!existingType)fail("not-found");
+ if(!allowsChildren){
+  const {data:parentUnits,error:parentUnitsError}=await supabase.schema("makgotla").from("governance_units").select("id").eq("authority_id",access.membership.authority_id).eq("unit_type",existingType.code).eq("status","active");
+  if(parentUnitsError)fail("unavailable");
+  const parentIds=(parentUnits??[]).map((unit:{id:string})=>unit.id);
+  if(parentIds.length){const {count,error}=await supabase.schema("makgotla").from("governance_units").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).in("parent_unit_id",parentIds).eq("status","active");if(error)fail("unavailable");if((count??0)>0)fail("type-has-active-children");}
+ }
+ const {data:updated,error}=await supabase.schema("makgotla").from("governance_unit_types").update({
   label,plural_label:plural||null,description:description||null,allows_children:allowsChildren,
   sort_order:sortOrder,is_active:active==="true",updated_at:new Date().toISOString()
- }).eq("id",id).eq("authority_id",access.membership.authority_id);
- if(error)fail("unavailable");
+ }).eq("id",id).eq("authority_id",access.membership.authority_id).select("id").maybeSingle();
+ if(error)fail("unavailable");if(!updated)fail("stale-type");
  redirect("/official/structure?status=type-updated");
 }
 

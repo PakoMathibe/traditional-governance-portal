@@ -16,6 +16,9 @@ const messages:Record<string,string>={
  "invalid-type":"Check the unit type details.","invalid-unit":"Check the governance unit details.",
  "invalid-unit-type":"Select an active governance unit type.","invalid-parent":"Select an active parent unit in this authority.",
  "parent-cannot-have-children":"The selected parent unit type does not allow child units.",
+ "type-has-active-children":"This unit type is still used by a parent with active child units. Resolve the hierarchy before changing this rule.",
+ "stale-type":"Another administrator changed this unit type. Refresh before updating it.",
+ "not-found":"The selected record could not be found in this authority.",
  "unit-has-active-children":"This unit has active child units. Move or deactivate them before closing this unit.",
  "unit-has-active-officials":"This unit still has active official memberships. Reassign or end those memberships first.",
  "stale-unit":"Another administrator changed this unit. Refresh the page before updating it.",
@@ -42,7 +45,7 @@ export default async function GovernanceStructurePage({searchParams}:{searchPara
  return <main className="min-h-screen bg-[#f7f6f1]">
   <header className="border-b border-stone-200 bg-white">
    <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-    <div><Link href="/official" className="text-sm font-semibold text-forest-800 hover:underline">← Official workspace</Link><p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">Core platform administration</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-forest-950">Governance structure</h1><p className="mt-1 text-sm text-stone-500">Configure the authority's own organisational vocabulary and hierarchy.</p></div>
+    <div><Link href="/official" className="text-sm font-semibold text-forest-800 hover:underline">← Official workspace</Link><p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">Core platform administration</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-forest-950">Governance structure</h1><p className="mt-1 text-sm text-stone-500">Configure the authority&apos;s own organisational vocabulary and hierarchy.</p></div>
     <span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 sm:inline-flex">Authority scoped</span>
    </div>
   </header>
@@ -56,7 +59,7 @@ export default async function GovernanceStructurePage({searchParams}:{searchPara
    </section>
    <section className="grid gap-6 xl:grid-cols-2">
     <div className="rounded-2xl border border-stone-200 bg-white p-6">
-     <div className="mb-5"><h2 className="text-lg font-semibold text-forest-950">Create a unit type</h2><p className="mt-1 text-sm text-stone-500">Define local labels such as village, ward, kgosi's council or another authority-specific structure.</p></div>
+     <div className="mb-5"><h2 className="text-lg font-semibold text-forest-950">Create a unit type</h2><p className="mt-1 text-sm text-stone-500">Define local labels such as village, ward, kgosi&apos;s council or another authority-specific structure.</p></div>
      <form action={createGovernanceUnitType} className="grid gap-4 sm:grid-cols-2">
       <div><label className={label} htmlFor="type-code">Code</label><input id="type-code" name="code" required maxLength={64} placeholder="e.g. village" className={field}/></div>
       <div><label className={label} htmlFor="type-label">Display label</label><input id="type-label" name="label" required minLength={2} maxLength={120} placeholder="e.g. Village" className={field}/></div>

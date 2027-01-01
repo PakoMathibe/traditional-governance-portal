@@ -29,7 +29,7 @@ begin
     now()
   );
 
-  return coalesce(new, old);
+  return new;
 end;
 $function$;
 
