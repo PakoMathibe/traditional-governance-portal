@@ -2014,3 +2014,47 @@ This milestone implements an employee register and basic employment administrati
 - No checklist or employee rows were seeded.
 - GitHub CI and authenticated browser acceptance pending for this commit.
 - No Vercel deployment triggered.
+
+
+---
+
+## S54 — Employee leave management (1 January 2027)
+
+### Implemented
+- [x] Authority-admin leave workspace at `/official/workforce/leave`.
+- [x] Configurable leave categories with code, name, paid/unpaid and cover-required flags.
+- [x] Employee leave balance ledger with opening balance, accrual, adjustment and reversal transactions.
+- [x] Available balance calculated from posted ledger transactions; no assumed entitlement or automatic accrual.
+- [x] Leave requests for active employees with dates, explicitly entered days and reason.
+- [x] Optional cover employee, mandatory for categories requiring cover.
+- [x] Reject overlapping pending/approved leave for the same employee; check cover availability against approved leave.
+- [x] Approval checks available balance and records a debit transaction atomically with the decision.
+- [x] Approval and rejection require a reason; events retain actor and timestamps.
+- [x] Links added from workforce register and authority-admin workspace.
+- [x] No employee, appointment, membership, account, balance or leave request rows seeded or changed.
+
+### S54 limitations and outstanding
+- [ ] Employee self-service submission, viewing and cancellation.
+- [ ] Configurable policies by employment type, service length, department and leave year.
+- [ ] South African statutory leave entitlements/accrual rules verified against labour law and authority policy; no legal defaults assumed.
+- [ ] Working-day and public-holiday calculations; days are explicitly entered.
+- [ ] Leave year, carry-over, expiry and negative-balance policy.
+- [ ] Manager/acting authority approval chains and delegation.
+- [ ] Employee leave calendar, team absence view and cover workload planning.
+- [ ] Notifications, reminders and escalation.
+- [ ] Payroll, attendance and timesheet integration.
+- [ ] Pagination beyond current query limits and detailed balance statement export.
+- [ ] Authenticated multi-account browser acceptance and Vercel deployment verification.
+
+### S54 verification record
+- Branch: `main`.
+- Migration: `supabase/migrations/20270101001900_employee_leave_management.sql`.
+- Tables: `makgotla.workforce_leave_types`, `makgotla.workforce_leave_requests`, `makgotla.workforce_leave_balance_transactions`, `makgotla.workforce_leave_events`.
+- Functions: `makgotla.create_workforce_leave_type`, `makgotla.record_workforce_leave_balance`, `makgotla.submit_workforce_leave_request`, `makgotla.decide_workforce_leave_request`.
+- Migration applied successfully to Supabase project `nveivxtiqaeyxljkxdsn`.
+- No leave balances or requests seeded.
+- GitHub CI and authenticated browser acceptance pending for this commit.
+- No Vercel deployment triggered.
+
+### S53 CI follow-up
+- GitHub Actions run `53154698323` completed successfully after the S53 reference document was committed: ESLint, TypeScript check and production build passed.
