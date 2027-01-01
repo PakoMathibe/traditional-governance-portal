@@ -55,7 +55,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
-        if (validTheme(parsed)) setTheme(parsed);
+        if (validTheme(parsed)) window.requestAnimationFrame(() => setTheme(parsed));
       }
     } catch {
       // A blocked or unavailable browser store must not prevent the portal loading.
