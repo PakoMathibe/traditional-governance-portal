@@ -56,12 +56,14 @@ export async function updateOfficialMembership(formData:FormData){
  const supabase=await createClient(),scopedUnit=await validateUnit(supabase,access.membership.authority_id,roleCode,unitId);
  const {data:current,error:lookupError}=await supabase.schema("makgotla").from("authority_memberships").select("id,user_id,role_code,membership_status").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
  if(lookupError)fail("unavailable");if(!current)fail("not-found");
- const now=new Date(),nextStart=dateStart(starts),nextEnd=dateEnd(ends);
- const losesEffectiveAdmin=status!=="active"||roleCode!=="authority_admin"||new Date(nextStart)>now||(nextEnd!==null&&new Date(nextEnd)<=now);
+ const now=new Date(),nextStart=dateStart(starts),nextEnd=dateEnd(ends),nextStartDate=new Date(nextStart),nextEndDate=nextEnd?new Date(nextEnd):null;
+ const losesEffectiveAdmin=status!=="active"||roleCode!=="authority_admin"||nextStartDate>now||(nextEndDate!==null&&nextEndDate<=now);
  if(current!.user_id===access.user.id&&current!.role_code==="authority_admin"&&current!.membership_status==="active"&&losesEffectiveAdmin)fail("self-lockout");
- if(current!.membership_status==="active"&&current!.role_code==="authority_admin"&&losesEffectiveAdmin){
+ const requiresAdminCoverage=losesEffectiveAdmin||(nextEndDate!==null&&nextEndDate>now);
+ if(current!.membership_status==="active"&&current!.role_code==="authority_admin"&&requiresAdminCoverage){
+  const coverageUntil=new Date(Math.max(now.getTime(),nextStartDate.getTime(),nextEndDate?.getTime()??0)).toISOString();
   const nowIso=now.toISOString();
-  const {count,error}=await supabase.schema("makgotla").from("authority_memberships").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).eq("role_code","authority_admin").eq("membership_status","active").neq("id",id).or("starts_at.is.null,starts_at.lte."+nowIso).or("ends_at.is.null,ends_at.gt."+nowIso);
+  const {count,error}=await supabase.schema("makgotla").from("authority_memberships").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).eq("role_code","authority_admin").eq("membership_status","active").neq("id",id).or("starts_at.is.null,starts_at.lte."+nowIso).or("ends_at.is.null,ends_at.gt."+coverageUntil);
   if(error)fail("unavailable");if((count??0)===0)fail("last-authority-admin");
  }
  const {data:updated,error}=await supabase.schema("makgotla").from("authority_memberships").update({

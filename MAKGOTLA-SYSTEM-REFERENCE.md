@@ -3740,3 +3740,5 @@ A module is not marked production-ready merely because its route renders. Each f
 - Source commit: `0bb9859b79eea1c02ae1f9f8c99cdfc248aac4e2`.
 - No new account or official membership was created. No existing membership, authority record or Bafokeng/demo record was changed during implementation or migration.
 - No Vercel deployment was triggered.
+
+- [x] Last-administrator protection now also checks coverage through future access start/end boundaries. An active administrator cannot schedule the end of their term unless another currently active administrator remains effective through the handover boundary.
