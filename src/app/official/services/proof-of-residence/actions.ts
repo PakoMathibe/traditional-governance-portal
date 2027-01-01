@@ -22,7 +22,8 @@ export async function submitProofOfResidence(formData:FormData){
  const evidenceReference=value(formData,"evidenceReference",500);
  if(!uuidPattern.test(authorityId)||!uuidPattern.test(personId)||(householdMembershipId&&!uuidPattern.test(householdMembershipId))
   ||address1.length<2||village.length<2||purpose.length<2||formData.get("applicantDeclaration")!=="on")communityFail("invalid");
- if(residenceSince&&(!/^\d{4}-\d{2}-\d{2}$/.test(residenceSince)||residenceSince>new Date().toISOString().slice(0,10)))communityFail("invalid");
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
+ if(residenceSince&&(!/^\d{4}-\d{2}-\d{2}$/.test(residenceSince)||residenceSince>today))communityFail("invalid");
 
  const {data:link,error:linkError}=await supabase.schema("makgotla").from("person_account_links")
   .select("id").eq("authority_id",authorityId).eq("person_id",personId).eq("user_id",user.id)
@@ -32,7 +33,6 @@ export async function submitProofOfResidence(formData:FormData){
  const {data:person,error:personError}=await supabase.schema("makgotla").from("people")
   .select("id,person_status,date_of_birth").eq("id",personId).eq("authority_id",authorityId).maybeSingle();
  if(personError||!person||person.person_status!=="active"||!person.date_of_birth)communityFail("person-not-eligible");
- const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
  const cutoff=new Date(today+"T00:00:00Z");cutoff.setUTCFullYear(cutoff.getUTCFullYear()-18);
  if(person.date_of_birth>cutoff.toISOString().slice(0,10))communityFail("adult-applicant-required");
  const {data:membership,error:membershipError}=await supabase.schema("makgotla").from("community_memberships")
