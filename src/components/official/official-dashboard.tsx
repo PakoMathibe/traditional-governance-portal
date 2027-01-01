@@ -392,7 +392,7 @@ export default function OfficialDashboard({
                       <h2 className="font-semibold text-forest-950">Governance documents</h2>
                       <p className="mt-1 text-sm text-stone-500">Register, review and control official governance records.</p>
                     </div>
-                    <div className="flex flex-wrap gap-2"><a href="/official/reviews" className="rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Review queue →</a><a href="/official/documents" className="rounded-lg border px-4 py-2 text-sm font-semibold text-forest-950">Document register</a></div>
+                    <div className="flex flex-wrap gap-2"><a href="/official/reviews" className="rounded-lg bg-forest-950 px-4 py-2 text-sm font-semibold text-white">Review queue →</a><a href="/official/documents" className="rounded-lg border px-4 py-2 text-sm font-semibold text-forest-950">Document register</a><a href="/official/compliance" className="rounded-lg border px-4 py-2 text-sm font-semibold text-forest-950">Compliance report</a></div>
                   </div>
                 </section>
               )}
