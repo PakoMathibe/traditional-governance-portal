@@ -2772,3 +2772,18 @@ This milestone implements an employee register and basic employment administrati
 ### Database
 - Migration: `supabase/migrations/20270101200000_meeting_pack_notifications.sql`.
 - Recipient and lifecycle-event triggers use the existing governance notification preference gate. No existing meeting or community data is seeded or modified.
+
+
+## S74 — Meeting pack distribution tracker
+
+### Implemented
+- [x] Authority-admin distribution tracker at /official/meetings/pack/distribution, linked from the pack workspace.
+- [x] Select a published edition and view snapshot recipient counts, recorded opens, receipt acknowledgements and required-paper acknowledgement progress.
+- [x] Recipient-level outstanding acknowledgements and latest open time; publication lifecycle status shown.
+- [x] Uses existing authority-scoped publication snapshots and acknowledgement events; no data seeded or changed.
+
+### Outstanding
+- [ ] Notification delivery and external delivery receipts are not tracked in this dashboard; inbox creation is not proof of delivery.
+- [ ] Email, SMS and WhatsApp delivery, retry and receipt integration.
+- [ ] Browser acceptance with populated fixtures; production deployment and live verification.
+- [ ] Edition selector shows the latest 200 editions; pagination and export remain outstanding.
