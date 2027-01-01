@@ -3333,3 +3333,46 @@ This milestone implements an employee register and basic employment administrati
 - Status RPC returned zero runs and zero sent messages. No test run was created during verification.
 - All four S93 RPCs are SECURITY DEFINER with an empty search_path; EXECUTE is denied to anon/authenticated and granted to service_role only.
 - Supabase security advisors still report existing project-wide findings (90 authenticated SECURITY DEFINER functions and leaked-password protection disabled). The three new private worker tables produce the expected informational `RLS enabled with no policy` findings: no client role is granted direct access, and the worker uses service-role-only RPCs. These broader findings were not changed as part of S93.
+
+
+---
+
+## S94 — Notification Worker Operations Dashboard (1 January 2027)
+
+### Implemented
+- [x] Added a platform-administrator-only operations dashboard at `/official/platform/notification-operations`.
+- [x] The dashboard checks the signed-in identity and active platform-administrator appointment on every page request. Authority administrators and governance officials are denied.
+- [x] Server actions repeat platform appointment verification before every control change. No worker bearer secret or Supabase service-role credential is exposed to the browser.
+- [x] Added worker state, active-run indicator, batch size, minimum interval and last-started information.
+- [x] Added 24-hour aggregate metrics: run totals, completed, failed, skipped, claimed, eligible, suppressed, deferred and sent counts.
+- [x] Added latest 20 execution records with trigger, status, timestamps, counts and bounded skip/error codes.
+- [x] Added operational controls for enable/disable, pause/resume and batch/interval configuration. Enabling and resuming remain separate actions.
+- [x] Added audit attribution to control changes: platform administrator user ID or protected worker-secret source. Control history records previous and new settings.
+- [x] Preserved the protected secret-based control API for automation; it records `worker_secret` as the actor source and cannot impersonate a user.
+- [x] Kept the worker dry-run only. Dashboard controls do not activate email/SMS delivery or bypass consent and destination checks.
+- [x] Added tests for platform appointment checks, server-side privileged client use, actor attribution, migration hardening and secret non-exposure.
+
+### S94 files and database changes
+- `src/app/official/platform/notification-operations/page.tsx`
+- `src/app/official/platform/notification-operations/actions.ts`
+- `src/app/official/page.tsx` — platform workspace entry point.
+- `src/app/api/internal/notification-worker/control/route.ts` — actor source recorded for protected machine actions.
+- `supabase/migrations/20270101223000_notification_worker_dashboard_audit.sql`
+- `tests/notification-worker.test.mjs`
+- Extended `official_notification_worker_control_events` with `actor_user_id` and `actor_source`.
+- Extended `set_official_notification_worker_control` to require actor attribution for platform-admin changes.
+- Extended `get_official_notification_worker_status` with the latest 20 control-audit events.
+
+### S94 limitations and outstanding work
+- [ ] Configure the hosting secrets and GitHub Actions secrets described in S93 before scheduled invocation can run.
+- [ ] Verify the dashboard using an existing platform administrator account and confirm authority officials cannot access it.
+- [ ] Add a formal platform permission catalogue entry for notification-worker operations when the platform-level permission catalogue is extended to cover this operations surface. Current access is gated by an active platform-administrator appointment.
+- [ ] Add external alert delivery and retention policies for operational telemetry.
+- [ ] Complete isolated end-to-end tests against a non-production worker environment, including concurrent start, pause during an active lease and expired-run recovery.
+- [ ] Do not activate provider delivery until a provider, data-protection review, consent flow, operational monitoring and user approval are complete.
+
+### S94 verification and safety
+- The dashboard reads aggregate operational telemetry and the latest 20 run/control events; it does not query recipient contact details, message bodies or delivery destinations.
+- Mutating actions re-verify the signed-in user's active platform appointment server-side and invoke service-role-only RPCs from the server. Browser forms carry only the requested action and bounded configuration values.
+- No user, authority, membership, appointment, notification, consent, outbox or delivery-attempt data was created or modified for testing.
+- No email/SMS was sent. No worker or control secret was created. No Vercel deployment was triggered.

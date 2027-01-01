@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await createAdminClient().schema("makgotla").rpc("set_official_notification_worker_control", {
       p_action: input.action, p_batch_size: input.batch_size ?? null,
       p_min_interval_seconds: input.min_interval_seconds ?? null,
+      p_actor_user_id: null, p_actor_source: "worker_secret",
     });
     if (error) {
       console.error("Notification worker control update failed:", error.message);

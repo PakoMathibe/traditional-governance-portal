@@ -84,3 +84,21 @@ test("worker status and operational controls expose aggregate-only data", () => 
   assert.match(controlRoute, /get_official_notification_worker_status/);
   assert.match(controlRoute, /set_official_notification_worker_control/);
 });
+
+test("platform notification worker dashboard is platform-appointment protected", async () => {
+ const page=await readFile(new URL("../src/app/official/platform/notification-operations/page.tsx",import.meta.url),"utf8");
+ const actions=await readFile(new URL("../src/app/official/platform/notification-operations/actions.ts",import.meta.url),"utf8");
+ assert.match(page,/verifyOfficialAccess/);assert.match(page,/access.status!=="authorised_platform"/);
+ assert.match(page,/get_official_notification_worker_status/);assert.match(page,/createAdminClient/);
+ assert.match(actions,/verifyOfficialAccess/);assert.match(actions,/access.status!=="authorised_platform"/);
+ assert.match(actions,/p_actor_user_id:access.user.id/);assert.match(actions,/p_actor_source:"platform_admin"/);
+ assert.doesNotMatch(page+actions,/NOTIFICATION_WORKER_(?:SECRET|CONTROL_SECRET)/);
+});
+test("dashboard audit migration attributes actor and keeps RPC server-only", async () => {
+ const sql=await readFile(new URL("../supabase/migrations/20270101223000_notification_worker_dashboard_audit.sql",import.meta.url),"utf8");
+ assert.match(sql,/actor_user_id uuid references auth.users/);assert.match(sql,/actor_source text not null/);
+ assert.match(sql,/control_history/);assert.match(sql,/p_actor_user_id uuid default null/);
+ assert.match(sql,/p_actor_source text default 'platform_admin'/);
+ assert.match(sql,/revoke all on function makgotla\.set_official_notification_worker_control/);
+ assert.match(sql,/grant execute on function makgotla\.set_official_notification_worker_control/);
+});

@@ -77,6 +77,11 @@ function PlatformWorkspace() {
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Account</p>
             <p className="mt-2 text-sm font-medium text-stone-900">Platform administrator</p>
           </div>
+          <div className="mt-5 rounded-xl border border-stone-200 bg-white p-5">
+            <p className="text-sm font-semibold text-forest-950">Notification worker operations</p>
+            <p className="mt-1 text-sm leading-6 text-stone-600">Monitor worker runs, review aggregate metrics and manage the protected dry-run controls.</p>
+            <Link href="/official/platform/notification-operations" className="mt-4 inline-flex rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800">Open operations dashboard →</Link>
+          </div>
           <p className="mt-6 text-xs leading-6 text-stone-500">
             Platform administration is separate from traditional authority governance. Access to sensitive records and personal information requires additional permissions.
           </p>
