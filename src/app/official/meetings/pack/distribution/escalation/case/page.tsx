@@ -22,7 +22,7 @@ export default async function Cases({searchParams}:{searchParams:Promise<{editio
  const person=(id:string)=>people.find((u:{user_id:string})=>u.user_id===id)?.display_name??"Former or unavailable official";
  const events=c?await db.from("pack_escalation_case_events").select("*").eq("authority_id",authority).eq("case_id",c.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100):{data:[],error:null};
  return <main className="min-h-screen bg-[#f7f6f1] p-5 text-stone-800"><div className="mx-auto max-w-4xl space-y-5">
- <Link href={"/official/meetings/pack/distribution/escalation?edition="+id}>← Escalation management</Link>
+ <div className="flex flex-wrap gap-4"><Link href={"/official/meetings/pack/distribution/escalation?edition="+id}>← Escalation management</Link><Link href="/official/meetings/pack/distribution/escalation/inbox" className="font-semibold underline">My assignment inbox →</Link></div>
  <header className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold uppercase text-forest-800">Governance administration · S82</p><h1 className="text-2xl font-semibold text-forest-950">Escalation case</h1><p>{pub.data.meeting_title} · Edition {pub.data.publication_number}</p><p className="mt-2 font-semibold">{c?c.status.replaceAll("_"," "):"No case opened"}</p></header>
  {q.status&&<p role="status">{q.status==="ok"?"Case saved.":"Could not save. Check details and refresh before retrying."}</p>}
  <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Case management</h2><p className="mt-1 text-sm">Assign an active authority official and record progress. Resolving a case does not mark acknowledgements complete.</p>

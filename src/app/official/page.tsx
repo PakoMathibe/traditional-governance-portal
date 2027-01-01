@@ -12,6 +12,7 @@ type WorkspaceModule = {
 };
 
 const modules: WorkspaceModule[] = [
+  { group: "Governance administration", name: "My escalation inbox", description: "Review case assignments, reassignment notices and case activity.", href: "/official/meetings/pack/distribution/escalation/inbox" },
   { group: "Governance oversight", name: "Performance dashboard", description: "Review meetings, quorum, resolutions, document compliance and recorded governance activity.", href: "/official/oversight" },
   { group: "Community records", name: "Application intake", description: "See registration, proof-of-residence and land/PTO submissions in one authority-scoped queue.", href: "/official/intake" },
   { group: "Community records", name: "Registration requests", description: "Review and process community registration applications.", href: "/official/registrations" },

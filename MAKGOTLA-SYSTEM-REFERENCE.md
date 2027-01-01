@@ -2907,3 +2907,19 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Assignment and reassignment notifications; assignment-specific history labels and full history pagination.
 - [ ] Workload reporting for inactive assignees and case resolution performance analytics.
 - [ ] Browser and permission acceptance with authorised fixtures; CI and production verification.
+
+
+## S83 — Assignment notifications and official case inbox
+
+### Implemented
+- [x] Transactional in-app notification when a case is assigned or reassigned; previous assignee receives an assignment-changed notice.
+- [x] Dedicated personal inbox with unread indicators, mark-as-read action and latest 100 notices.
+- [x] Assigned official case view with authority- and assignee-scoped case detail and activity history; officials cannot update case status or assignments.
+- [x] Notification and case-read RPCs verify the authenticated user and active authority membership; notification table has RLS and no direct client writes.
+- [x] Migrations 20270101181258_pack_escalation_assignment_notifications.sql, 20270101181322_pack_assigned_case_official_read.sql, 20270101181338_pack_assigned_case_inbox_detail.sql applied. No existing community records changed; notifications are in-app only.
+
+### Outstanding
+- [ ] Email/SMS delivery and delivery receipts; in-app notices are not external delivery.
+- [ ] Notification retention and pagination beyond latest 100; unread count badge in global navigation.
+- [ ] Assignment notification preference controls and browser/concurrency/permission acceptance tests.
+- [ ] CI and production verification.
