@@ -3679,3 +3679,5 @@ A module is not marked production-ready merely because its route renders. Each f
 - [x] Unit-type updates verify the authority-scoped record exists and confirm a returned row before reporting success.
 - [x] Removed a duplicate form field that could cause the original unit-type active state to override the administrator's selection.
 - [x] Simplified the audit trigger return value and corrected lint/test issues identified by the first CI run.
+
+- [x] TypeScript identified nullable Supabase lookup results after the server-side fail-closed guards; added explicit non-null assertions only at the already-guarded access points. No runtime behaviour or data scope changed.

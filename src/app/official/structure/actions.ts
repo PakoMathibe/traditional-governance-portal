@@ -37,7 +37,7 @@ export async function updateGovernanceUnitType(formData:FormData){
  const {data:existingType,error:lookupError}=await supabase.schema("makgotla").from("governance_unit_types").select("code").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
  if(lookupError)fail("unavailable");if(!existingType)fail("not-found");
  if(!allowsChildren){
-  const {data:parentUnits,error:parentUnitsError}=await supabase.schema("makgotla").from("governance_units").select("id").eq("authority_id",access.membership.authority_id).eq("unit_type",existingType.code).eq("status","active");
+  const {data:parentUnits,error:parentUnitsError}=await supabase.schema("makgotla").from("governance_units").select("id").eq("authority_id",access.membership.authority_id).eq("unit_type",existingType!.code).eq("status","active");
   if(parentUnitsError)fail("unavailable");
   const parentIds=(parentUnits??[]).map((unit:{id:string})=>unit.id);
   if(parentIds.length){const {count,error}=await supabase.schema("makgotla").from("governance_units").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).in("parent_unit_id",parentIds).eq("status","active");if(error)fail("unavailable");if((count??0)>0)fail("type-has-active-children");}
@@ -61,7 +61,7 @@ export async function createGovernanceUnit(formData:FormData){
  if(parentId){
   const {data:parent,error:parentError}=await supabase.schema("makgotla").from("governance_units").select("id,unit_type,status").eq("id",parentId).eq("authority_id",access.membership.authority_id).maybeSingle();
   if(parentError)fail("unavailable");if(!parent||parent.status!=="active")fail("invalid-parent");
-  const {data:parentType,error:parentTypeError}=await supabase.schema("makgotla").from("governance_unit_types").select("allows_children,is_active").eq("authority_id",access.membership.authority_id).eq("code",parent.unit_type).maybeSingle();
+  const {data:parentType,error:parentTypeError}=await supabase.schema("makgotla").from("governance_unit_types").select("allows_children,is_active").eq("authority_id",access.membership.authority_id).eq("code",parent!.unit_type).maybeSingle();
   if(parentTypeError)fail("unavailable");if(!parentType||!parentType.is_active||!parentType.allows_children)fail("parent-cannot-have-children");
  }
  const {error}=await supabase.schema("makgotla").from("governance_units").insert({
