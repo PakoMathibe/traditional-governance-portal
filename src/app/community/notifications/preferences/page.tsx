@@ -2,7 +2,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { saveWorkforceNotificationPreference, saveGovernanceNotificationPreference } from "./actions";
-const governanceEvents=[\n {type:"invited",name:"Meeting invitations"},\n {type:"status_changed",name:"Meeting status changes"},\n {type:"cancelled",name:"Meeting cancellations"},\n {type:"rescheduled",name:"Meeting time or venue changes"},\n {type:"assigned",name:"Resolution action assignments"},\n {type:"progress_updated",name:"Resolution action progress updates"}\n];\nconst events=[
+const governanceEvents=[
+ {type:"invited",name:"Meeting invitations"},
+ {type:"status_changed",name:"Meeting status changes"},
+ {type:"cancelled",name:"Meeting cancellations"},
+ {type:"rescheduled",name:"Meeting time or venue changes"},
+ {type:"assigned",name:"Resolution action assignments"},
+ {type:"progress_updated",name:"Resolution action progress updates"}
+];
+const events=[
  {type:"request_submitted",name:"Leave request submitted"},
  {type:"supervisor_action_required",name:"Team request needs review"},
  {type:"request_approved",name:"Leave request approved"},
@@ -24,10 +32,11 @@ export default async function NotificationPreferencesPage({searchParams}:{search
   supabase.schema("makgotla").from("workforce_employment_records").select("authority_id,person_id,employment_status").in("person_id",personIds).in("authority_id",authorityIds).in("employment_status",["active","on_leave"]).limit(100),
   supabase.schema("makgotla").from("workforce_leave_notification_preferences").select("authority_id,person_id,event_type,enabled").in("person_id",personIds).in("authority_id",authorityIds),
   supabase.schema("makgotla").from("traditional_authorities").select("id,name").in("id",authorityIds)
- ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null}];
+ ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null},{data:[],error:null}];
  const employees=(employeeResult.data??[]) as Employee[],preferences=(preferenceResult.data??[]) as Preference[],authorities=(authorityResult.data??[]) as Authority[],governancePreferences=(governancePreferenceResult.data??[]) as Preference[];
  const valid=new Set(links.map(x=>x.authority_id+":"+x.person_id));
- const uniqueEmployees=employees.filter(e=>valid.has(e.authority_id+":"+e.person_id));\n const uniqueLinks=links.filter((link,index)=>links.findIndex(x=>x.authority_id===link.authority_id&&x.person_id===link.person_id)===index);
+ const uniqueEmployees=employees.filter(e=>valid.has(e.authority_id+":"+e.person_id));
+ const uniqueLinks=links.filter((link,index)=>links.findIndex(x=>x.authority_id===link.authority_id&&x.person_id===link.person_id)===index);
  const params=await searchParams,status=params.status==="saved"?"Notification preferences saved.":params.status==="invalid"?"Your verified identity could not be confirmed for that preference.":params.status==="unavailable"?"Preferences could not be saved. Refresh and try again.":null;
  const failed=Boolean(linkError||employeeResult.error||preferenceResult.error||authorityResult.error||governancePreferenceResult.error);
  return <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
