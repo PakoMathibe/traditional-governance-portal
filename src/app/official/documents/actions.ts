@@ -46,7 +46,7 @@ export async function uploadGovernanceDocument(form:FormData) {
 }
 export async function changeDocumentStatus(form:FormData) {
   const a=await admin(),db=await createClient(),id=String(form.get("id")??""),next=String(form.get("next")??""),notes=String(form.get("notes")??"").trim();
-  if(!uuid.test(id)||notes.length>1000||!["submitted","approved","published","rejected","archived"].includes(next)) go("invalid");
+  if(!uuid.test(id)||notes.length>1000||!["draft","submitted","approved","published","rejected","archived"].includes(next)) go("invalid");
   const {data:current,error:readError}=await db.schema("makgotla").from("governance_documents").select("document_status").eq("id",id).eq("authority_id",a.membership.authority_id).maybeSingle();
   if(readError||!current) go("error");
   const allowed:Record<string,string[]>={draft:["submitted"],submitted:["approved","rejected"],rejected:["draft"],approved:["published","archived"],published:["archived"],archived:[]};
@@ -57,5 +57,7 @@ export async function changeDocumentStatus(form:FormData) {
   if(["approved","rejected"].includes(next)) patch.review_notes=notes||null;
   const {error}=await db.schema("makgotla").from("governance_documents").update(patch).eq("id",id).eq("authority_id",a.membership.authority_id).eq("document_status",current.document_status);
   if(error) go("error");
-  revalidatePath("/official/documents"); go("updated");
+  revalidatePath("/official/documents"); revalidatePath("/official/reviews");
+  if(form.get("returnTo")==="reviews") redirect("/official/reviews?tab="+(next==="published"?"approved":next==="draft"?"rejected":"submitted")+"&status=updated");
+  go("updated");
 }

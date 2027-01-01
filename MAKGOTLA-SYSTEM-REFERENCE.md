@@ -1617,3 +1617,9 @@ Next delivery:
 
 - Approval and return decisions require a signed-in reviewer different from both the original uploader and the current version uploader. Return requires a reason of at least five characters; review notes are stored separately from the document description and included in the existing audit trail.
 - Database workflow trigger enforces the decision rule; the administrator interface collects review notes. Existing records are preserved. Configurable approval permissions, a dedicated review queue and authenticated multi-account acceptance tests remain deferred. Two distinct authority administrators are needed to complete review.
+
+
+### S33 — Governance review queue
+
+- Added authority-admin review workspace at /official/reviews with pending submissions, approved awaiting publication, returned documents and paginated decision history from document audit events. Counts and records are authority-scoped. Decisions use the existing document workflow and database separation-of-duties rule; current version uploader restrictions remain enforced by the database. Dashboard links to the queue.
+- No database migration or existing data changes. Document inspection remains in the register. Authenticated multi-account acceptance, current-version uploader UI identification, configurable approval roles and production deployment remain pending.
