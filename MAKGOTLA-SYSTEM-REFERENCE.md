@@ -2723,5 +2723,35 @@ This milestone implements an employee register and basic employment administrati
 
 ### S71 verification record
 - S70 CI run 53170780350 completed successfully before S71 changes.
-- S71 migration was applied and its new columns, RLS policies and empty event table were verified. CI and deployment status are recorded after repository verification.
+- S71 migration was applied and its new columns, RLS policies and empty event table were verified. GitHub Actions run 53171912199 completed successfully (ESLint, TypeScript and production build). No Vercel deployment was included.
 - No Vercel deployment is included in this milestone.
+
+
+## S72 — Meeting pack publication change management (1 January 2027)
+
+### Implemented
+- [x] Authority administrators can add a dated correction note to a published edition without altering its immutable meeting, agenda or document snapshots.
+- [x] Authority administrators can withdraw an edition with an explanatory note. Withdrawn editions are removed from the Community Portal calendar and their pack page displays a withdrawal notice instead of papers.
+- [x] Publishing a new edition automatically records the prior active edition as superseded and links it to the replacement edition. Historical publication rows and acknowledgement events are retained.
+- [x] The community pack page labels superseded editions as historical and links directly to the replacement edition. The calendar labels superseded editions and omits withdrawn editions.
+- [x] Publication lifecycle events are append-only, authority-scoped and timestamped. No authenticated update/delete privilege is granted.
+- [x] No existing publication or meeting was withdrawn, superseded or changed. No notification or test records were inserted.
+
+### S72 database changes
+- Migration: `supabase/migrations/20270101193000_meeting_pack_publication_change_management.sql`.
+- Added `makgotla.governance_meeting_pack_publication_events` with correction-note, superseded and withdrawn event types.
+- Added `makgotla.record_meeting_pack_publication_change(uuid,text,text,uuid)`, an authority-admin-only invoker function for correction notes and withdrawals.
+- Updated `makgotla.publish_meeting_pack(uuid)` to mark earlier active editions superseded in the same publication transaction.
+- RLS permits authority administrators and verified publication invitees to read lifecycle events; only authority administrators can insert through the invoker RPC. Events cannot be updated or deleted by authenticated users.
+
+### S72 limitations and outstanding
+- [ ] No email, SMS, WhatsApp or new in-app notification is sent when an edition is published, corrected, superseded or withdrawn. Notification delivery and preferences remain a separate milestone.
+- [ ] Withdrawal reasons are administrator-entered, but a separate confirmation step is not yet implemented.
+- [ ] A correction note does not modify an edition; material corrections should be made in a newly published edition so the previous copy remains historical.
+- [ ] No browser acceptance with populated meeting/invitee/document fixtures was performed. No test data was inserted.
+- [ ] No Vercel deployment was performed.
+
+### S72 verification record
+- S71 GitHub Actions run 53171912199 completed successfully (ESLint, TypeScript and production build).
+- S72 database migration was applied successfully. Post-migration verification and S72 CI status are recorded after commit.
+- No existing meeting, invitation, publication, acknowledgement, person, account, membership, authority or Bafokeng/demo data was changed.
