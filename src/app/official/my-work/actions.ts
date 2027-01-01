@@ -27,7 +27,5 @@ export async function updateMyWorkAction(form:FormData){
  const now=new Date().toISOString();
  const {error:updateError}=await db.schema("makgotla").from("governance_resolution_actions").update({action_status:status,progress_percent:status==="completed"?100:progress,progress_note:note,current_blocker:blocker||null,evidence_description:evidence||null,evidence_reference:reference||null,completion_notes:status==="completed"?note:null,completed_at:status==="completed"?now:null,updated_at:now}).eq("id",id).eq("authority_id",authority).in("assigned_to_membership_id",memberIds);
  if(updateError)fail("invalid");
- const {error:historyError}=await db.schema("makgotla").from("governance_resolution_action_updates").insert({authority_id:authority,action_id:id,progress_percent:status==="completed"?100:progress,action_status:status,update_note:note,blocker:blocker||null,evidence_description:evidence||null,evidence_reference:reference||null,recorded_by:a.user.id});
- if(historyError)fail("unavailable");
  revalidatePath("/official/my-work");revalidatePath("/official/resolutions");redirect("/official/my-work?status=updated");
 }

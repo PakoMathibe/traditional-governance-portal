@@ -154,6 +154,7 @@ export default async function OfficialPortalPage() {
                 <span className="h-2 w-2 rounded-full bg-gold-400" />Overview
               </a>
             </nav>
+            {!isAuthorityAdmin ? <Link href="/official/my-work" className="mt-2 block rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white">My assigned work</Link> : null}
             {isAuthorityAdmin ? (
               <>
                 {moduleGroups.map((group) => (
@@ -195,6 +196,7 @@ export default async function OfficialPortalPage() {
                 </summary>
                 <nav aria-label="Mobile navigation" className="mt-4 space-y-1 border-t border-stone-100 pt-3">
                   <a href="#overview" className="block rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-forest-950">Overview</a>
+                  {!isAuthorityAdmin ? <Link href="/official/my-work" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">My assigned work</Link> : null}
                   {isAuthorityAdmin ? modules.map((module) => (
                     <Link key={module.href} href={module.href} className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">{module.group}: {module.name}</Link>
                   )) : null}
@@ -276,8 +278,9 @@ export default async function OfficialPortalPage() {
                 <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5">
                   <p className="text-sm font-semibold text-amber-950">Scoped module access is not yet configured</p>
                   <p className="mt-2 text-sm leading-6 text-amber-900">
-                    The platform still needs authority-managed roles and fine-grained unit permissions. No additional administration links are shown here, and direct access remains subject to each route&apos;s server-side checks.
+                    Your current personal work queue is available below. Broader unit-scoped administration modules still require authority-managed role and permission configuration.
                   </p>
+                  <Link href="/official/my-work" className="mt-4 inline-flex rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white">Open my assigned work</Link>
                 </div>
               )}
             </section>
