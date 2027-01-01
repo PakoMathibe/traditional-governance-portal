@@ -26,6 +26,7 @@ export default async function Escalation({searchParams}:{searchParams:Promise<{e
  {q.status&&<p role="status">{q.status==="ok"?"Operation completed.":"Operation failed; check settings and edition eligibility."}</p>}
  {(settings.error||history.error||events.error)&&<p role="alert">Some escalation data could not be loaded.</p>}
  <Link className="inline-block font-semibold underline" href={"/official/meetings/pack/distribution/escalation/report?edition="+encodeURIComponent(id)}>Escalation reports and history →</Link>
+ <Link className="inline-block font-semibold underline" href={"/official/meetings/pack/distribution/escalation/case?edition="+encodeURIComponent(id)}>Manage escalation case →</Link>
  <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Escalation status</h2><p>{outstanding} outstanding · {overdue?"Deadline passed":"Not overdue"} · {active?"Active edition":"Inactive edition"}</p><p>{s?"Deadline: "+reportDate(s.deadline)+" SAST":"No deadline configured"}</p></section>
  <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Escalation rules</h2>
  <form action={escalationAction} className="mt-3 grid gap-3"><input type="hidden" name="edition" value={id}/><input type="hidden" name="operation" value="save"/>

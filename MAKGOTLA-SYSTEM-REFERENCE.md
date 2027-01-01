@@ -2864,3 +2864,19 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Scheduled-run CSV export, retention policy and failure recovery controls.
 - [ ] Browser acceptance with authorised fixtures and CI verification.
 - [ ] External delivery receipts and production acceptance.
+
+
+## S80 — Escalation resolution and case management
+
+### Implemented
+- [x] Authority-admin case page, one case per publication edition.
+- [x] Open, in-progress and resolved lifecycle; optional active authority official/admin assignment by user ID.
+- [x] Required activity notes and resolution outcome; append-only application activity history.
+- [x] Authority-scoped reads and controlled database writes with concurrent-update check.
+- [x] Migration 20270101175544_pack_escalation_cases.sql applied; no existing community records changed.
+
+### Outstanding
+- [ ] Assignee picker and assignment notifications.
+- [ ] Case history pagination, reporting and resolution analytics.
+- [ ] Browser, concurrency and permission acceptance tests with authorised fixtures.
+- [ ] CI and production verification.
