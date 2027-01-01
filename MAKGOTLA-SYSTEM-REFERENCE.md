@@ -2802,3 +2802,22 @@ This milestone implements an employee register and basic employment administrati
 - [ ] External delivery, retries and delivery receipts; in-app acknowledgement is not external delivery proof.
 - [ ] Browser acceptance with populated fixtures and production deployment/live verification.
 - [ ] CI verification of S75 after push.
+
+
+## S76 — Meeting pack distribution follow-up
+
+### Implemented
+- [x] Authority-admin follow-up page linked from tracker, with outstanding progress and manual in-app reminders.
+- [x] Verified recipients and active editions only; receipt and required-paper acknowledgements determine eligibility.
+- [x] Transaction lock and 24-hour per-recipient cooldown; notification rules and preferences apply.
+- [x] Administrator-readable reminder attempt history, including preference suppression; latest 100 shown.
+- [x] Notification preference and authority rule option. No reminders sent during migration.
+
+### Database
+- Migration 20270101173853_meeting_pack_followup_reminders.sql adds reminder history and controlled RPC. No existing community or Bafokeng records changed.
+
+### Outstanding
+- [ ] Browser acceptance and populated fixture testing, including concurrent sends and preference suppression.
+- [ ] External delivery, receipts and retries; notification creation is not proof of reading.
+- [ ] Full reminder history pagination and edition selector pagination.
+- [ ] CI and production verification.

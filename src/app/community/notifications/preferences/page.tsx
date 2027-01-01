@@ -14,7 +14,8 @@ const governanceEvents=[
  {type:"pack_published",name:"Meeting pack published"},
  {type:"pack_superseded",name:"Meeting pack superseded"},
  {type:"pack_corrected",name:"Meeting pack correction notes"},
- {type:"pack_withdrawn",name:"Meeting pack withdrawn"}
+ {type:"pack_withdrawn",name:"Meeting pack withdrawn"},
+ {type:"pack_reminder",name:"Meeting pack acknowledgement reminders"}
 ];
 const events=[
  {type:"request_submitted",name:"Leave request submitted"},

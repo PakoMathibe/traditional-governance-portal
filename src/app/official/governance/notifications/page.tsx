@@ -15,7 +15,8 @@ const events=[
  {type:"pack_published",name:"Meeting pack published",description:"Notify verified recipients of the affected edition."},
  {type:"pack_superseded",name:"Meeting pack superseded",description:"Notify verified recipients of the affected edition."},
  {type:"pack_corrected",name:"Meeting pack correction notes",description:"Notify verified recipients of the affected edition."},
- {type:"pack_withdrawn",name:"Meeting pack withdrawn",description:"Notify verified recipients of the affected edition."}
+ {type:"pack_withdrawn",name:"Meeting pack withdrawn",description:"Notify verified recipients of the affected edition."},
+ {type:"pack_reminder",name:"Meeting pack reminders",description:"Remind verified recipients with outstanding acknowledgements."}
 ];
 type Rule={event_type:string;is_enabled:boolean};
 export default async function GovernanceNotificationSettings({searchParams}:{searchParams:Promise<{status?:string}>}){
