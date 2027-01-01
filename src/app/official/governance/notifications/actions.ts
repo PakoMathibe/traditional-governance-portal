@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
-const events=["invited","status_changed","cancelled","rescheduled","assigned","progress_updated"];
+const events=["invited","status_changed","cancelled","rescheduled","assigned","progress_updated","rsvp_response"];
 export async function saveGovernanceNotificationRule(formData:FormData){
  const access=await verifyOfficialAccess();
  if(access.status==="unauthenticated")redirect("/official-access");

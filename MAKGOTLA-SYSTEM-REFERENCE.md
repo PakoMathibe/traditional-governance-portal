@@ -2449,3 +2449,40 @@ This milestone implements an employee register and basic employment administrati
 - Supabase migration applied successfully.
 - Existing governance workflow notification rows remain unchanged; no notification or preference fixtures were inserted.
 - No Vercel deployment triggered.
+
+
+---
+
+## S65 — Meeting RSVP response notifications (1 January 2027)
+
+### Implemented
+- [x] Meeting organisers receive an in-app governance notification when an invitee changes their RSVP response to accepted, declined or tentative.
+- [x] Response notifications are generated transactionally by a database trigger on the existing `makgotla.meeting_invitations` table; the invitation remains the authoritative RSVP record.
+- [x] The organiser recipient is resolved from the meeting's `created_by` account to a verified self person-account link within the same authority. The invitee is excluded from receiving their own organiser notification.
+- [x] The notification identifies the invitee, meeting title and response; it links from the existing community inbox to the official meeting RSVP register.
+- [x] The authority-admin governance notification settings and community personal notification preferences now include the `rsvp_response` event type.
+- [x] The official RSVP register displays the response state and South African local response timestamp, or indicates that a response is still pending.
+- [x] The existing response RPC remains the entry point for community RSVP changes; no new parallel RSVP workflow was created.
+- [x] No notification backfill, test fixture, invitation, meeting, person, membership, account or authority data was inserted or modified.
+
+### S65 database changes
+- Migration: `supabase/migrations/20270101162000_meeting_rsvp_response_notifications.sql`.
+- Extended the event-type check constraints on `governance_workflow_notification_rules` and `governance_workflow_notification_preferences` to include `rsvp_response`.
+- Added `private.notify_meeting_rsvp_response()` and trigger `governance_meeting_rsvp_response_notification`.
+- The existing governance notification preference trigger continues to apply authority and individual opt-outs to RSVP notifications.
+- No new tables or public notification endpoints were added.
+
+### S65 limitations and outstanding
+- [ ] Organiser notification requires the meeting creator's account to have a verified self person-account link in the same authority. If no such link exists, the RSVP remains recorded but no organiser notification is generated.
+- [ ] If a meeting is created by a shared/service account or an account without a verified person link, fallback routing to authority administrators is not implemented.
+- [ ] Invitation recipients cannot currently add a response note or reason; only accepted, declined and tentative states are supported.
+- [ ] Notification templates, escalation when invitees do not respond, RSVP deadlines and automatic reminders remain outstanding.
+- [ ] RSVP response changes are notified to the organiser; additional watchers, minute secretaries and delegated organisers are not included.
+- [ ] Authenticated browser acceptance with a meeting creator and invitee test accounts remains outstanding; no test records were inserted.
+- [ ] GitHub CI and Vercel deployment verification are required. No Vercel deployment triggered.
+
+### S65 verification record
+- S64 GitHub Actions run 53163613399 completed successfully: dependency installation, ESLint, TypeScript and production build.
+- Supabase migration applied successfully.
+- Existing meeting invitations, governance workflow notifications, preferences and authority rules were not backfilled or modified.
+- No Vercel deployment triggered.

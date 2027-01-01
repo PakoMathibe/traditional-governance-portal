@@ -20,7 +20,7 @@ export async function saveWorkforceNotificationPreference(formData:FormData){
  redirect("/community/notifications/preferences?status=saved");
 }
 
-const governanceEvents=["invited","status_changed","cancelled","rescheduled","assigned","progress_updated"];
+const governanceEvents=["invited","status_changed","cancelled","rescheduled","assigned","progress_updated","rsvp_response"];
 export async function saveGovernanceNotificationPreference(formData:FormData){
  const authorityId=String(formData.get("authorityId")??""),personId=String(formData.get("personId")??""),eventType=String(formData.get("eventType")??"");
  if(!uuid.test(authorityId)||!uuid.test(personId)||!governanceEvents.includes(eventType))redirect("/community/notifications/preferences?status=invalid");
