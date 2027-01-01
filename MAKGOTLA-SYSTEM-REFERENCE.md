@@ -1692,3 +1692,76 @@ Implemented in the fictional **Makgotla Test Authority** only. Added one clearly
 Verification query confirmed the person, verified self link, active membership, body and appointment date join correctly under the test authority. The official test account now satisfies the data prerequisites for `/official/my-work`. No implementation actions are assigned yet; the existing test authority has no approved resolution/action rows. No schema migration was required. This is a database test fixture, not a real appointment or production community record.
 
 Deferred: full appointment administration UI and approval workflow; assignment of a synthetic approved resolution action; end-to-end sign-in and browser verification of the personal queue; CI confirmation for the S43 code commit; deployment. The next milestone should exercise the complete authority-admin assignment → governance-official progress update → authority-admin verification lifecycle using only this fictional test authority.
+
+
+## S45 — System-wide requirements and operational readiness review (2027-01-01)
+
+This review checks the current repository and deployment against the original requirements in Sections 1–20. A route, table, migration or dashboard card is not counted as a complete workflow unless the end-user capture, processing, decision, record history and outcome are implemented and verified.
+
+### Overall conclusion
+
+Makgotla is a substantial working application foundation with implemented community, governance, land/succession and document-management workflows. It is **not yet feature-complete and is not ready to be represented as a fully operational production system for a traditional authority**. Several required operational domains are still absent, and a number of implemented slices have not passed authenticated end-to-end acceptance with separate community, authority-admin and governance-official accounts.
+
+### Requirements coverage matrix
+
+| Reference requirement | Current status | Evidence / remaining work |
+|---|---|---|
+| Community account, login and profile | Partial | Registration, login, profile display/update and verified person-account linking exist. New registration requires an active authority; the fictional test authority remains in setup, so onboarding is not end-to-end accepted. |
+| Community person and membership records | Partial | Person, membership, household and verified self-link reads exist. Full member self-service editing, verification lifecycle and comprehensive data-quality rules remain incomplete. |
+| Households, family relationships, guardians and minors | Partial | Household/family/guardian routes and database foundations exist. Full family relationship verification, representative authority, dependant/minor lifecycle and family-wide permissions are not acceptance-complete. |
+| Losika and clan management | Partial | Official Losika and governance routes exist. Full configurable lineage/clan lifecycle and community self-service are not complete. |
+| Community service catalogue | Partial | Current catalogue exposes proof of residence, land/PTO and selected succession/family participation workflows. The catalogue is not a configurable service/form builder. |
+| Proof of residence | Partial | Member application and official processing/certificate routes exist. The complete reference workflow, including required-document configuration, assignment, review separation, notification, issued-document retrieval and audit, still needs multi-account acceptance. |
+| Land/PTO and succession | Partial, advanced domain slice | Application, family participation, objections, evidence, hearings, appeals, decisions, implementation and successor-readiness routes exist. This is not equivalent to a general land-administration product; complete parcel/stand/transfer, registration and cross-role lifecycle acceptance remains outstanding. |
+| General applications and configurable forms | Missing as a platform capability | Existing service forms are domain-specific. Authorities cannot yet configure arbitrary application types, fields, required documents, routing and approval stages without code changes. |
+| Administrator work queue | Partial | Governance-official personal queue for resolution actions exists. A general employee queue covering new applications, missing information, review, assignment, deadlines and escalation does not. |
+| Document wallet and governance library | Partial | Community document wallet/evidence and published governance library, versioning, review, acknowledgements and compliance reporting exist. Full official certificates/letters/receipts wallet and complete storage acceptance remain outstanding. |
+| Governance documents and minutes | Substantial partial implementation | Register, private uploads, version history, review separation, publication, acknowledgements, notifications, snapshots and exports exist. Digital signatures, retention/legal hold, full archive/restore and authenticated storage/role tests remain outstanding. |
+| Meetings, invitations, attendance and quorum | Partial | Scheduling, invitations, community calendar, attendance and indicative quorum calculation exist. Voting, recusals, proxies, full event management and formal quorum certification are not implemented. |
+| Minutes, resolutions and action tracking | Partial | Minutes versions/approval, resolution decisions, implementation actions, official progress updates and admin verification are represented. The complete assigned-official lifecycle still needs authenticated browser acceptance and a populated fictional action fixture. |
+| Announcements and notifications | Partial | Authority-wide and targeted announcements, in-app notifications and meeting/document notification flows exist. Newsletters, moderated community/lekgotla chat, email/SMS delivery and full notification preferences are absent. |
+| Finance, fees, levies, payments and receipts | Not implemented as a complete module | No end-to-end configurable obligation, payment, reconciliation, refund/query and receipt workflow. No payment provider integration should be assumed. |
+| Burial, Mabitla, Diphiri and graveyard mapping | Not implemented | No operational burial register, grave/stand map, Diphiri register/assignments or configured fees and collections. |
+| Livestock and grazing | Not implemented | No complete livestock register, permits, movement or grazing workflow. |
+| Initiation administration | Not implemented | No restricted initiation application and records workflow. |
+| General Lekgotla disputes and complaints | Not implemented as a general case module | Succession appeals are a specialised case workflow. General disputes, complaints, enquiries, submissions, mediation and outcomes remain outstanding. |
+| Organisational structure builder | Partial | Governance units, bodies and relationships are represented. A complete authority-managed hierarchy builder with arbitrary levels, historical structural versions and terminology configuration is not complete. |
+| Employees, workforce and appointments | Partial | Leadership appointments and governance-body memberships exist. Employee register, leave/acting cover, assignment management and full appointment lifecycle are incomplete. |
+| Configurable roles, permissions and scope | Not complete; critical platform gap | Existing account types and route guards provide a foundation, but authority-managed roles and permission-to-role configuration do not yet drive all navigation and operations. The proposed catalogue in Section 15 is not fully implemented. |
+| Workflow configuration engine | Not implemented as a general engine | Existing workflows are implemented per domain. Authorities cannot yet configure arbitrary stages, required fields/documents, assignment, approvals, deadlines and escalation rules. |
+| Reporting, oversight and audit | Partial | Document compliance snapshots/exports and a governance activity dashboard exist. A comprehensive operational and financial reporting suite, configurable reports and a complete audit viewer are not present. |
+| Platform administration | Partial | Platform access is separated from authority access, but authority onboarding, subscription lifecycle, platform account administration and time-limited support access are not a complete operational workspace. |
+| Theme and visual design | Improved foundation | Neutral default palette, preset themes and custom primary/accent colours are now available in community and official portal headers. Preferences are browser-local; account-wide synchronisation, complete dark mode and a full design-system accessibility review remain outstanding. |
+| Error handling and reliability | Partial | Several pages and server actions handle query/validation failures explicitly. A root route error boundary, global error boundary and not-found experience have now been added. This does not prove every form/action handles every failure or that the system cannot fail. |
+| Mobile and desktop UX | Partial | Community has mobile bottom navigation with safe-area padding and desktop navigation; official workspace has responsive desktop/mobile navigation. A full device/browser accessibility and task-based usability test has not been completed. |
+
+### S45 implementation in this commit
+
+- Added a global theme provider and header appearance control. Neutral slate/teal is the default. Presets include Neutral, Ocean, Forest, Plum and Charcoal; users can select custom primary and accent colours. Existing semantic status colours remain distinct from brand colours.
+- Theme preference is stored locally in the current browser. It is not a server-side user preference and will not automatically follow the account to another device.
+- Added root error.tsx, global-error.tsx and not-found.tsx experiences. Unexpected errors are not exposed as raw stack traces to the user; the retry action is available where Next.js can recover the segment.
+- No database schema, storage bucket, authority, person, membership, appointment or application record was changed.
+
+### Deployment and verification status at this review
+
+- GitHub main was updated with the theme foundation and error experiences. The current source commit must be taken from the live branch head, not inferred from an earlier deployment.
+- The last verified production deployment observed during this review is READY but references commit 4bf25a10c1dfa8ade55ea37560694d9088edfdac, not the current S43/S44 or S45 source. Production is therefore behind GitHub.
+- No Vercel deployment was triggered as part of this review.
+- CI for the S45 UI commit was queued at the time of inspection; no pass is claimed until the current head commit's workflow reports success.
+- Authenticated browser acceptance with the community, authority-admin and governance-official test accounts remains outstanding. Build success is not a substitute for those tests.
+- The repository migration folder still does not reproduce the complete remote migration history (120 remote history entries versus 20 checked-in migration files at the earlier reconciliation). A clean isolated database replay remains a release blocker.
+- This review does not certify the security posture or replace a dedicated review of the permission catalogue, RLS, storage access and tenant isolation.
+
+### Release decision
+
+**Status: controlled demonstration / pre-production development. Not yet approved for real authority-wide operational use.**
+
+Before live operational rollout, the next work must prioritise:
+1. Reproducible database migrations and an isolated test database.
+2. Configurable organisation structure, role/permission catalogue and scoped authorization.
+3. Complete general application intake, review, assignment, missing-information and applicant outcome workflow.
+4. Finance and payments, burial/Mabitla, livestock, initiation and general Lekgotla case modules.
+5. Authenticated end-to-end acceptance for each role and representative workflow, including failure/retry and cross-authority test cases.
+6. Current-main CI green, Vercel deployment parity, health checks and a deliberate release/rollback procedure.
+
+No feature in this matrix should be reclassified as complete solely because its route exists.
