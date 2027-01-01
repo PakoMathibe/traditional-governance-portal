@@ -3631,3 +3631,6 @@ A module is not marked production-ready merely because its route renders. Each f
 - [x] The first S99 CI run confirmed ESLint passed but exposed one false-negative in the new history-format test: its regular expression expected a different JavaScript string representation than the source uses.
 - [x] Corrected the test to assert the decision-history components without depending on the exact concatenation syntax.
 - [ ] Rerun the complete CI pipeline; TypeScript and production build were skipped by the first run because the test step failed.
+
+- [x] Follow-up correction: the first test adjustment still over-escaped a regular expression. Replaced it with exact source-fragment assertions, avoiding regex escaping ambiguity. The application implementation remains unchanged.
+- [ ] Confirm all tests, type-check and production build on the next CI run.
