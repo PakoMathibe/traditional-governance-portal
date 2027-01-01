@@ -3062,3 +3062,37 @@ This milestone implements an employee register and basic employment administrati
 - Migration creates empty consent and event tables; no consent was presumed and no users were opted in.
 - No contact details, notification history, memberships, authority records, cases, assignments or Bafokeng/demo data were modified.
 - No outbox jobs were created and no external message was sent. Provider delivery remains disabled.
+
+
+## S88 — Consent-gated notification enqueue and dispatch claims (1 January 2027)
+
+### Implemented
+- [x] Added a service-role-only enqueue RPC for case-assignment notification records. It creates email/SMS outbox jobs only where the destination is currently present and verified, explicit channel consent is active, the consent's captured Auth identity timestamp still matches, and the recipient has an active authority appointment.
+- [x] Enqueue is idempotent using the outbox's source/channel uniqueness constraints and deterministic idempotency key. Repeated enqueue calls do not create duplicate jobs.
+- [x] Added a bounded batch claim RPC (1–50 jobs) using row locks with SKIP LOCKED, processing leases and a 15-minute stale-lease recovery window.
+- [x] Claim re-checks consent, destination verification, identity timestamp, active appointment and source notification ownership immediately before returning a job. Jobs failing any gate are cancelled with a suppression code and are not returned.
+- [x] Claim returns the current destination only in the service-role RPC result; no destination is stored in the outbox tables or exposed to authenticated users.
+- [x] Both RPCs use SECURITY DEFINER with an empty search path; EXECUTE is revoked from public, anon and authenticated and granted only to service_role.
+- [x] S87 CI run 53182787963 passed ESLint, TypeScript and production build.
+
+### S88 database changes
+- Migration: supabase/migrations/20270101214000_official_notification_consent_gated_dispatch.sql.
+- Added makgotla.enqueue_official_notification_deliveries(uuid) and makgotla.claim_official_notification_deliveries(integer).
+- Existing outbox and attempt tables are unchanged. No provider secrets, destination columns, schedules, triggers or external endpoints were added.
+- Supabase advisor still reports pre-existing project-wide security findings, including existing SECURITY DEFINER functions callable by authenticated users and RLS-enabled tables without policies. The new S88 RPCs are explicitly service-role-only. Existing findings were not broadly modified as part of this milestone.
+
+### S88 limitations and outstanding
+- [ ] Connect enqueue RPC to the transactional case-assignment notification creation path so jobs are enqueued automatically only after notification records commit.
+- [ ] Implement a worker that calls the claim RPC, renders approved templates and sends through a selected provider.
+- [ ] Add a final consent/verification re-check immediately before provider submission and provider-level suppression handling. A database check cannot make a third-party send atomic with a concurrent consent withdrawal.
+- [ ] Add lease-token-guarded completion/retry/dead-letter RPCs and write one delivery-attempt row per actual provider attempt.
+- [ ] Implement provider webhooks, bounce/complaint handling, SMS STOP/HELP and unsubscribe links.
+- [ ] Add authorised tests for missing/revoked consent, identity changes, inactive appointments, duplicate enqueue, batch bounds, concurrent claimers and expired leases.
+- [ ] Configure provider credentials only in encrypted hosting secrets after provider selection and privacy/legal review.
+- [ ] Browser acceptance and production verification. No Vercel deployment triggered.
+
+### S88 safety and data record
+- Migration creates/updates functions only. No users were opted in, no outbox jobs were enqueued, and no external message was sent.
+- Existing notification history, contacts, memberships, authority records, cases, assignments and Bafokeng/demo data were not modified.
+- Destination addresses are returned only to service-role callers at claim time and are not persisted to the outbox.
+- Provider delivery remains inactive until a worker/provider is explicitly configured.
