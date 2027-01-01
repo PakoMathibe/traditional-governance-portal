@@ -1773,3 +1773,23 @@ No feature in this matrix should be reclassified as complete solely because its 
 - This prevents a date-boundary discrepancy around midnight South African time.
 - No database schema or existing application records changed.
 - CI and authenticated browser acceptance for the current head commit must still be checked; this correction does not complete the broader application validation and error-handling backlog.
+
+
+## S47 — Unified Application Intake Overview (2027-01-01)
+
+### Implemented
+
+- Added authority-admin-only `/official/intake` as a consolidated, read-oriented view across community registration requests, proof-of-residence applications and land/PTO applications.
+- Each record is scoped to the authority in the verified official appointment. The page uses the signed-in server Supabase client for service applications and the existing admin-client pattern for pending registration requests.
+- Added combined record totals, awaiting-action totals, type counts, applicant/reference/description search, type filtering and status filtering.
+- Added links from each item into its existing service-specific processing workflow; the new overview does not duplicate decision actions or bypass the current workflows.
+- Added the new module to the authority-admin desktop and mobile workspace navigation.
+- Added explicit partial-load error messaging. The page identifies that results are limited to the latest 1,000 proof-of-residence and land/PTO applications and 250 pending registrations.
+- No database schema, RLS policy, storage bucket, user account or existing authority record was changed.
+
+### Deferred / limitations
+
+- This is an intake overview, not yet a general case-management engine. Assignment, reassignment, due dates, SLA timers, escalations, saved views, applicant communication and configurable form definitions are not yet unified.
+- Existing service workflows continue to own their transitions and validation. Registration requests are shown only while pending; closed registration history is not included in this queue.
+- Pagination and server-side search across records beyond the stated limits are deferred.
+- Authenticated browser acceptance with authority-admin and community accounts remains required. No successful test submission or decision is claimed by this milestone.
