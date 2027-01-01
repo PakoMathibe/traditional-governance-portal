@@ -3082,7 +3082,7 @@ This milestone implements an employee register and basic employment administrati
 - Supabase advisor still reports pre-existing project-wide security findings, including existing SECURITY DEFINER functions callable by authenticated users and RLS-enabled tables without policies. The new S88 RPCs are explicitly service-role-only. Existing findings were not broadly modified as part of this milestone.
 
 ### S88 limitations and outstanding
-- [ ] Connect enqueue RPC to the transactional case-assignment notification creation path so jobs are enqueued automatically only after notification records commit.
+- [x] S90 connects the consent-gated enqueue RPC to the transactional case-assignment notification path; notification and eligible outbox rows commit or roll back together.
 - [ ] Implement a worker that calls the claim RPC, renders approved templates and sends through a selected provider.
 - [ ] Add a final consent/verification re-check immediately before provider submission and provider-level suppression handling. A database check cannot make a third-party send atomic with a concurrent consent withdrawal.
 - [x] S89 added lease-token-guarded completion/retry/dead-letter RPCs, lease recovery and one attempt-ledger row per worker attempt; see S89.
@@ -3121,7 +3121,7 @@ This milestone implements an employee register and basic employment administrati
 - Extended the outbox status constraint to include `dead_letter`. No new tables, columns, triggers, schedules, public endpoints or provider integrations were added.
 
 ### S89 limitations and outstanding
-- [ ] Connect the consent-gated enqueue RPC to the transactional assignment-notification creation path.
+- [x] S90 connects the consent-gated enqueue RPC to the transactional assignment-notification creation path; see S90.
 - [ ] Build and deploy a server-side worker to claim jobs, perform the final consent/identity/appointment check immediately before provider submission, render approved templates and call a selected email/SMS provider. A database check cannot make a third-party send atomic with a concurrent consent withdrawal.
 - [ ] Select and configure providers; add secrets only through encrypted hosting environment settings after privacy/legal review.
 - [ ] Add provider webhooks and reconciliation for delivered, bounced, complained, rejected and SMS STOP/HELP events; implement provider-level unsubscribe/suppression.
@@ -3135,3 +3135,42 @@ This milestone implements an employee register and basic employment administrati
 - Verification confirmed zero outbox rows and zero delivery-attempt rows. The stale-token probe made no data changes; the recovery routine processed zero jobs.
 - No user consent, Auth identity, contact detail, notification history, membership, case, assignment, authority or Bafokeng/demo record was modified.
 - No provider credentials were added and no external message was sent. No Vercel deployment triggered.
+
+
+---
+
+## S90 — Transactional case-assignment notification enqueue (1 January 2027)
+
+### Implemented
+- [x] Updated `makgotla.save_pack_escalation_case` so each newly-created assignment, reassignment or unassignment notification invokes `makgotla.enqueue_official_notification_deliveries` within the same database transaction.
+- [x] The source notification row is inserted first; the consent-gated enqueue RPC then creates eligible email/SMS outbox rows using the existing active-consent, current Auth identity, verified destination and active appointment checks.
+- [x] If any part of the case update, notification insert or enqueue operation fails, PostgreSQL rolls back the whole transaction. This prevents an assignment notification being committed without its corresponding eligible enqueue operation, or an orphaned outbox row being committed.
+- [x] The existing case-authorisation, authority scoping, active-official assignee validation, optimistic concurrency check, resolved-case protection, case event history and in-app notification behaviour are preserved.
+- [x] The enqueue function remains service-role-only for direct API callers. The case-save function is SECURITY DEFINER and owned by postgres; its owner can call the internal enqueue function while authenticated users cannot call enqueue directly.
+- [x] S89 GitHub Actions run 53184696889 passed ESLint, TypeScript and production build.
+- [x] Database verification confirmed the case-save function retains an empty search_path, remains callable by authenticated users as before, contains two enqueue call sites (new assignee and previous assignee), and direct anon execution is false.
+- [x] Database verification found zero assignment-notification rows, zero outbox rows and zero attempt rows. No existing operational records were used as test fixtures.
+
+### S90 database changes
+- Migration: `supabase/migrations/20270101220000_pack_escalation_transactional_notification_enqueue.sql`.
+- Replaced the body of `makgotla.save_pack_escalation_case(uuid,text,uuid,text,timestamptz)` to call the existing enqueue RPC for both sides of an assignment change.
+- No tables, columns, policies, triggers, schedules, provider integrations or secrets were added.
+
+### S90 limitations and outstanding
+- [ ] Run an authorised end-to-end test using dedicated fictional test authority/users with explicit email/SMS consent, including assignment, reassignment and unassignment; verify outbox idempotency and rollback behaviour without touching Bafokeng records.
+- [ ] Build and deploy the server-side worker. It must perform the final consent, identity, verified-destination and appointment check immediately before provider submission.
+- [ ] Select/configure email and SMS providers and store secrets only in encrypted hosting environment settings after privacy/legal review.
+- [ ] Add provider webhooks and reconciliation for delivery, bounce, complaint, rejection and SMS STOP/HELP events; implement provider-level suppression.
+- [ ] Add templates, localisation, rate limits, provider health monitoring and an authority-admin delivery health view that does not expose contact details or provider secrets.
+- [ ] Complete authorised integration tests for success, retry, permanent failure, retry exhaustion, duplicate completion, stale lease tokens, concurrent claimers/recovery, revoked consent and provider callbacks.
+- [ ] Complete POPIA/privacy/legal review, browser acceptance and production verification. No Vercel deployment triggered.
+
+### S90 security/advisor notes
+- Supabase security advisors continue to report existing project-wide findings, including authenticated-callable SECURITY DEFINER functions and RLS-enabled tables without policies. The case-save function was already an authenticated SECURITY DEFINER entry point before S90; S90 preserves its existing access contract and does not grant authenticated users direct access to the enqueue RPC.
+- S90 does not broaden direct access to outbox tables or delivery RPCs. The delivery pipeline remains inactive unless a user has explicitly opted in and a future service-role worker is configured.
+
+### S90 safety and data record
+- The migration replaced one function body only. It did not invoke the case-save function or create any case, notification or outbox records.
+- Verification counts were zero for assignment notifications, outbox rows and delivery-attempt rows.
+- No community, authority, membership, consent, contact, case, assignment or Bafokeng/demo data was modified.
+- No email or SMS was sent, no provider credentials were added and no Vercel deployment triggered.
