@@ -3621,7 +3621,7 @@ A module is not marked production-ready merely because its route renders. Each f
 - No Vercel deployment was triggered.
 
 ### S99 outstanding
-- [ ] Run the new automated tests and full Makgotla CI on the S99 commit.
+- [x] Run the new automated tests and full Makgotla CI on the corrected S99 commit; CI run `53201792647` passed all 27 tests, ESLint, TypeScript and production build.
 - [ ] Complete real-browser acceptance with the existing authority-admin test account, including two-admin concurrent review and persisted history.
 - [ ] Review the wider platform-admin/authority-admin/governance-official role and permission configuration paths; this milestone does not claim that configurable RBAC or all authority administration is complete.
 - [ ] Continue the core administration route-by-route review for governance-unit lifecycle, authority settings, role/permission templates, official access and cross-authority negative tests.
@@ -3630,10 +3630,10 @@ A module is not marked production-ready merely because its route renders. Each f
 ### S99 CI correction
 - [x] The first S99 CI run confirmed ESLint passed but exposed one false-negative in the new history-format test: its regular expression expected a different JavaScript string representation than the source uses.
 - [x] Corrected the test to assert the decision-history components without depending on the exact concatenation syntax.
-- [ ] Rerun the complete CI pipeline; TypeScript and production build were skipped by the first run because the test step failed.
+- [x] Reran the complete CI pipeline after correcting the test assertion; the corrected run passed.
 
 - [x] Follow-up correction: the first test adjustment still over-escaped a regular expression. Replaced it with exact source-fragment assertions, avoiding regex escaping ambiguity. The application implementation remains unchanged.
-- [ ] Confirm all tests, type-check and production build on the next CI run.
+- [x] Confirmed all tests, type-check and production build on the successful S99 CI run.
 
 ---
 
@@ -3663,12 +3663,12 @@ A module is not marked production-ready merely because its route renders. Each f
 - Existing `governance_units`, `governance_unit_types`, `authority_memberships` and audit-event schemas, constraints and RLS policies were inspected read-only before implementation.
 - The new workspace uses the existing `makgotla` tables and authenticated authority-admin RLS. It does not add a second organisational hierarchy or hardcode one authority's structure.
 - No unit types, units, memberships, authority records, accounts or Bafokeng/demo records were created or modified during implementation.
-- The audit/delete-protection migration is additive and contains no data backfill or data deletion. It must be applied and verified before the new workspace is treated as production-ready.
+- The audit/delete-protection migration is additive and contains no data backfill or data deletion. It was applied successfully to the existing Supabase project; read-only verification confirmed both audit triggers, both delete-protection triggers, empty function search paths and no direct anon/authenticated EXECUTE privileges. No controlled test records were inserted.
 - No Vercel deployment was triggered.
 
 ### S100 outstanding
-- [ ] Apply the additive migration and verify trigger behaviour against a controlled test record; do not alter existing Bafokeng/demo data.
-- [ ] Run the new automated tests, TypeScript check and production build on the S100 commit.
+- [x] Apply the additive migration and verify trigger registration, function search paths and execute privileges. [ ] Exercise actual trigger writes with a disposable, isolated test authority/fixture before production acceptance; no Bafokeng/demo records were touched.
+- [x] S100 CI run `53202761142` passed ESLint, all 35 automated tests, TypeScript and the production build; GitHub Pages run `53202759944` also passed on commit `e0332b742f7b0696e3d7c2bd45202491b0c0e9d5`.
 - [ ] Complete browser acceptance with the existing authority-admin test account.
 - [ ] Add governance-unit transfer/reparenting only with explicit descendant-cycle and active-membership safeguards.
 - [ ] Continue configurable role/permission management and platform administrator workflows; these are not implemented by this milestone.
@@ -3683,3 +3683,12 @@ A module is not marked production-ready merely because its route renders. Each f
 - [x] TypeScript identified nullable Supabase lookup results after the server-side fail-closed guards; added explicit non-null assertions only at the already-guarded access points. No runtime behaviour or data scope changed.
 
 - [x] Reactivating an inactive child unit now revalidates its current parent and parent-type nesting rule, preventing an archived/inactive parent or disabled nesting type from being bypassed.
+
+### S100 migration and CI record
+- Supabase migration applied: `20270101241000_governance_structure_admin_audit`.
+- Verification confirmed `governance_units_audit`, `governance_unit_types_audit`, `governance_units_no_delete` and `governance_unit_types_no_delete` are installed.
+- Both trigger functions have an empty search path and no direct EXECUTE privilege for `anon` or `authenticated`.
+- S100 CI: run `53202761142`, 35/35 tests passed, ESLint passed, TypeScript passed, production build passed.
+- Pages workflow: run `53202759944`, success.
+- Source commit: `e0332b742f7b0696e3d7c2bd45202491b0c0e9d5`.
+- No Vercel deployment was triggered. No live authority or demo data was modified.
