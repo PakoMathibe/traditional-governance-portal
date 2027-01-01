@@ -3499,3 +3499,97 @@ This milestone implements an employee register and basic employment administrati
 - No worker was activated; no email or SMS was sent; no external provider was configured.
 - No Vercel deployment was triggered.
 - The latest confirmed CI and Pages workflows before this audit both passed on S96 commit 3816fe720a3ed53bac1c2cb03856f7eee35f9776. S97 changes only this reference document and still require CI verification.
+
+
+---
+
+## S98 — Existing route inventory and module completion baseline (1 January 2027)
+
+### Inventory method and limits
+- [x] Inspected the current Git tree on main at 3758f2dc258b52784e4f19e02400a7a9e4e87d1e; the inventory below is based on actual tracked Next.js page files, not proposed or imagined modules.
+- [x] Counted 91 existing page routes under the official and community portal route trees: 70 official pages and 21 community pages. The earlier broad application count of 101 also included authentication and other public routes.
+- [x] Grouped the existing routes by module and recorded the current application structure below.
+- [ ] This route inventory is not a substitute for end-to-end functional acceptance. A page can exist while an action, integration, role boundary, or edge case remains incomplete.
+- [ ] Review every route's server component, actions, data access, RPCs, policies, validation and test coverage before assigning a production-ready status.
+
+### Existing official portal routes
+| Module | Existing page routes | Current scope evidenced by route structure |
+|---|---:|---|
+| Announcements | 1 | Official announcement management |
+| Appointments | 1 | Official appointment administration |
+| Cases and casework | 3 | Case register, assigned cases and official work |
+| Compliance | 2 | Document compliance and publication snapshots |
+| Councils and governance structures | 1 | Council administration |
+| Documents | 3 | Document library, document detail and acknowledgements |
+| Family | 1 | Family administration |
+| Guardians | 1 | Guardian administration |
+| Households | 1 | Household administration |
+| Intake and registrations | 2 | Intake and registration processing |
+| Land and succession | 19 | Land administration, applications, decisions, successor participation/readiness, family register/objections, appeals, hearings, reviewers, witnesses, appeal notices, publication, execution, implementation, reconciliation and timeline |
+| Leadership | 1 | Leadership register/administration |
+| Losika | 2 | Losika and Losika governance |
+| Meetings and packs | 16 | Meetings, agenda, attendance, invitations, minutes, packs, distribution, follow-up, escalation cases, workload and reports |
+| Notifications | 3 | Governance notifications, official notification centre and preferences |
+| Oversight | 1 | Oversight workspace |
+| People | 1 | People administration |
+| Platform notification operations | 1 | Notification worker operations dashboard |
+| Resolutions | 1 | Resolution administration |
+| Reviews | 1 | Review workspace |
+| Proof of residence | 1 | Official service processing |
+| Workforce | 7 | Workforce, attendance, calendar, leave, lifecycle, timesheets and notifications |
+
+### Existing community portal routes
+| Module | Existing page routes | Current scope evidenced by route structure |
+|---|---:|---|
+| Announcements | 1 | Published community announcements and read status |
+| Applications | 1 | Community application tracking |
+| Calendar and meeting packs | 2 | Community calendar and individual pack access |
+| Documents | 1 | Community documents |
+| Family | 1 | Family information |
+| Library | 2 | Published library and acknowledgement |
+| Notifications | 2 | Community notifications and preferences |
+| Services | 7 | Service centre, land, proof of residence, family participation, succession inbox/appeals and appeal witnesses |
+| Workforce | 4 | Workforce, approvals, calendar and leave |
+
+### Existing authentication and public entry routes
+- Community and official login, registration, password recovery and reset routes.
+- Public appeal-decision and family/successor invitation entry routes.
+- Existing role separation and official appointment verification remain part of the current architecture; this milestone did not replace authentication.
+
+### Explicitly identified community-service gaps
+The current community service-centre page explicitly identifies these as not yet available online:
+- [ ] Finance and payments.
+- [ ] Livestock services.
+- [ ] Initiation services.
+- [ ] Burial and graveyard services.
+- [ ] General Lekgotla cases.
+- [ ] Other authority-configurable community services.
+
+These are genuine product gaps, not routes to be relabelled as complete. They need service definitions, authority-configurable eligibility and forms, secure submissions, staff work queues, status tracking, decisions, audit events and resident notifications. Payment processing must not be represented as live until a provider and reconciliation process are configured.
+
+### Production acceptance standard for each existing module
+A module is not marked production-ready merely because its route renders. Each feature must satisfy all applicable checks:
+- [ ] Authenticated access and explicit role/permission checks on the server for every read and mutation.
+- [ ] Authority scoping enforced in database queries/RPCs and RLS; no cross-authority leakage.
+- [ ] Real persistence with constraints, transaction boundaries and safe concurrency for material changes.
+- [ ] Server-side input validation, bounded queries and safe handling of malformed or stale requests.
+- [ ] Audit history for material administrative decisions and changes.
+- [ ] Loading, empty, validation, success and recoverable error states.
+- [ ] Responsive desktop and mobile experience with accessible labels and keyboard operation.
+- [ ] Automated tests for normal, invalid, unauthorised, cross-authority and concurrency cases as appropriate.
+- [ ] Browser acceptance with the relevant existing test role and a review of the persisted result.
+- [ ] External integrations clearly marked unavailable until configured and verified.
+
+### Completion sequence
+1. [ ] Core platform and authority configuration: authority records, governance units, configurable roles/permissions, appointments, platform/authority administration.
+2. [ ] Community identity and records: registration, identity verification, people, households, guardians, family and memberships.
+3. [ ] Governance operations: councils, leadership, meetings, agenda, attendance, minutes, resolutions, documents, announcements and notifications.
+4. [ ] Land and succession: applications, PTO/allocation records, transfers, family participation, hearings, appeals, decisions, execution and reconciliation.
+5. [ ] Services and case management: proof of residence, general Lekgotla cases, livestock, initiation, burial/graveyard, payments and configurable service catalogue.
+6. [ ] Workforce, compliance, oversight, reporting and audit.
+7. [ ] Cross-role acceptance, security review, hosted demo readiness and deployment.
+
+### S98 verification and safety
+- Route inventory was read-only against the GitHub repository tree. No source files, database records, accounts, memberships, authority data or Bafokeng/demo records were changed by the inventory.
+- No migrations, permission changes, external provider calls or Vercel deployments were performed.
+- S98 records the baseline and gaps. It does not claim that all listed routes have passed end-to-end testing.
