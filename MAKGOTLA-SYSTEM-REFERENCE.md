@@ -1956,7 +1956,7 @@ Makgotla has a substantial implementation foundation and several working domain 
 - [ ] Account invitation, identity linking, configurable roles/permissions and automatic access revocation when employment ends. Employment status does not grant or revoke login access in this milestone.
 - [ ] Pagination beyond the latest 500 employee records and 2,000 history events.
 - [ ] Multi-account browser acceptance tests, including authority-boundary and manager-selection scenarios.
-- [ ] CI result, production build and Vercel deployment verification.
+- [x] GitHub CI passed on code commit `250884d6c023e391cbfc6cf11ece1fbb74e1fe62`: ESLint, TypeScript check and production build all succeeded. - [ ] Authenticated browser acceptance. - [ ] Vercel production deployment.
 
 ### S52 verification record
 - Branch: `main`.
@@ -1967,7 +1967,9 @@ Makgotla has a substantial implementation foundation and several working domain 
 - Read-only row counts after migration: 0 workforce records; 0 workforce events.
 - No employee data was seeded and no existing person, appointment, membership or authority record was changed.
 - The functions use the authenticated authority-admin context and append employment events transactionally.
-- Build/lint/type-check/CI and browser acceptance are not yet confirmed.
+- GitHub Actions run `53151108196` completed successfully on code commit `250884d6c023e391cbfc6cf11ece1fbb74e1fe62`: ESLint, TypeScript check and production build passed.
+- Authenticated multi-account browser acceptance remains outstanding.
+- No Vercel deployment triggered.
 - No Vercel deployment triggered.
 
 ### S52 scope boundary
