@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 export async function GET(request:NextRequest){
  const access=await verifyOfficialAccess();if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official");
  const params=request.nextUrl.searchParams,from=params.get("from")??"",to=params.get("to")??"";
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to||new Date(to).getTime()-new Date(from).getTime()>366*86400000)return NextResponse.json({error:"Invalid reporting date range"},{status:400});
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to||new Date(to).getTime()-new Date(from).getTime()>366*86400000)return NextResponse.json({error:"Invalid reporting date range"},{status:400});
  const r=await oversightReport({from,to});
  const rows:(string|number)[][]=[["Section","Record","Status","Date","Metric","Value"]];
  for(const x of r.meetings)rows.push(["Meeting",x.title,x.meeting_status,x.starts_at,"Attendance / quorum",`${x.present} present; required ${x.quorum_required}; ${x.quorumMet===null?"not measured":x.quorumMet?"met":"not met"}`]);
