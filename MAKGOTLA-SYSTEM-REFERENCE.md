@@ -2293,3 +2293,47 @@ This milestone implements an employee register and basic employment administrati
 - Database verification confirmed the trigger and both database functions exist, the reminder job is active, and workforce employee/request/notification/event counts remain zero.
 - No existing authority, Bafokeng/demo, community, account, appointment or workforce records were changed.
 - No Vercel deployment triggered.
+
+
+---
+
+## S61 — Notification preferences and authority configuration (1 January 2027)
+
+### Implemented
+- [x] Extends the existing /community/notifications centre; no duplicate notification centre created.
+- [x] Added authority-admin configuration at /official/workforce/notifications, linked from Leave management.
+- [x] Authorities can independently enable or disable six workforce leave notification events: employee submission, supervisor review, approval, rejection, cancellation and pending-request reminder.
+- [x] Authorities can customise each event's title and message templates. Supported placeholders: {employee_name}, {leave_name}, {start_date} and {end_date}.
+- [x] Existing/default event wording remains active when an authority has not saved a rule. Saving a rule changes future notifications only; existing notification history is retained.
+- [x] Added community self-service preferences at /community/notifications/preferences for each active linked employee identity. Individuals can enable or disable each of the six in-app workforce leave event types.
+- [x] Authority event rules and individual preferences are applied by the database trigger before new notifications are inserted. Daily supervisor reminders also respect both the authority rule and the supervisor's personal preference.
+- [x] Authority rules are authority-scoped; individual preferences are limited to the user's verified self person-account link. No preferences are created for other people.
+- [x] Existing notifications, leave decisions, leave balances, reminder schedule and recipient read-state workflow remain intact.
+- [x] No email/SMS provider, external delivery, quiet hours, digest, delivery receipt or escalation service is claimed or configured.
+- [x] No authority, Bafokeng/demo, employee, leave request, account, membership, appointment or community records were seeded or changed.
+
+### S61 database changes
+- Migration: supabase/migrations/20270101155158_workforce_leave_notification_preferences_and_authority_rules.sql.
+- Added makgotla.workforce_leave_notification_rules for authority-level event switches and message templates.
+- Added makgotla.workforce_leave_notification_preferences for per-person, per-authority, per-event in-app preferences.
+- Both tables have RLS enabled, authenticated grants limited to required operations, and row policies scoped to the authority administrator or the verified notification recipient respectively.
+- Updated private.notify_workforce_leave_request() to apply authority rules, templates and recipient preferences to new leave events.
+- Updated private.dispatch_workforce_leave_reminders() to apply the configured reminder event and recipient preference while retaining the 48-hour initial delay and 72-hour repeat throttle.
+- Existing cron job makgotla-workforce-leave-reminders remains scheduled at 07:15 Africa/Johannesburg. No schedule change was made.
+
+### S61 limitations and outstanding
+- [ ] Authority event configuration currently covers workforce leave notifications only; succession, document, announcement and other notification types are not yet configurable through this workspace.
+- [ ] Current official access check still uses the existing authority_admin role code. Full authority-created roles, permission assignment and scope remain outstanding under the original configurable RBAC requirement.
+- [ ] User preferences currently cover in-app leave notifications only; channel preferences, quiet hours, digest schedules and per-device settings are not implemented.
+- [ ] Supervisor cancellation notices currently use the standard wording rather than a separately configurable supervisor-specific cancellation template.
+- [ ] Email/SMS provider integration, consent management, delivery receipts, retries, failure queues and escalation remain outstanding.
+- [ ] Acting supervisor and delegated approver notification routing remains outstanding.
+- [ ] Authenticated browser acceptance with employee, supervisor and authority-admin accounts remains outstanding; connected database has zero workforce employees and leave requests.
+- [ ] GitHub CI and Vercel deployment verification are required for this commit. No Vercel deployment is triggered by this milestone.
+
+### S61 verification record
+- S60 CI run 53161259879 completed successfully, including dependency installation, ESLint, TypeScript and production build.
+- Supabase migration 20270101155158 applied successfully.
+- Supabase verification confirmed both new tables, all six row policies, both updated private functions and the active existing reminder cron job.
+- New rule/preference rows, workforce notification rows, employee records and leave requests all remain at zero.
+- No Vercel deployment triggered.
