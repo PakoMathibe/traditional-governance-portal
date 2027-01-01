@@ -1874,7 +1874,7 @@ No feature in this matrix should be reclassified as complete solely because its 
 - [x] Existing data preserved; no appointment/person/membership records seeded or changed.
 
 ### S51 outstanding
-- [ ] General employee/workforce register and HR profile.
+- [x] Basic employee workforce register delivered in S52; full HR management remains outstanding.
 - [ ] Contracts, payroll, leave, timesheets and disciplinary processes.
 - [ ] Person-to-login invitation and verified account linking from this workspace.
 - [ ] Immutable appointment event ledger storing each decision actor, reason and timestamp. The current schema does not persist decision reasons as a dedicated history event.
@@ -1896,12 +1896,12 @@ A checked item means an implementation foundation or workflow is evidenced in th
 | Community and governance portals (2) | [x] Separate community and official access experiences; community portal foundation; authority dashboard and administration routes. | [ ] Full service coverage and mobile/desktop acceptance of all workflows. |
 | People, households and family (3–4) | [x] Person register, household/family links, guardian and family participation foundations, verified account links, succession family responses. | [ ] Full family payment scenarios, all household changes and complete family workflow acceptance. |
 | Configurable structure (5) | [x] Governance units, governance bodies, parent links and body memberships. | [ ] Visual structure builder, hierarchy version snapshots, full terminology configuration. |
-| Employees, officials and appointments (6) | [x] Person records, configurable traditional office titles, substantive/acting/interim appointments, verification and lifecycle actions, governance body memberships. | [ ] Employee HR, leave cover, delegation, expiry automation, appointment event history, account linking and permission assignment. |
+| Employees, officials and appointments (6) | [x] Person records; configurable traditional office titles and appointment lifecycle; employee workforce register with employee number, job title, employment type, department/unit, reporting line, dates, status and reasoned employment history. | [ ] Full HR profiles, contract storage and lifecycle, payroll, leave requests/approvals, timesheets, disciplinary workflows, acting-cover/delegation, appointment event ledger, account linking and permission assignment. |
 | Roles, permissions and scope (7) | [x] Official access checks, permission catalogue foundations, authority/unit memberships and server-side checks in implemented workflows. | [ ] Authority-defined roles, permission assignment UI, complete scoped authorization engine, dynamic navigation and acceptance. |
 | Burial, Mabitla and Diphiri (8) | [ ] No complete operational module evidenced. | [ ] Burial workflow, grave register/map, allocation, Diphiri register/work allocation, fees and reconciliation. |
 | Meetings and resolutions (9) | [x] Governance bodies, meetings, attendance, quorum data, minutes and resolution workflow foundations. | [ ] Full lifecycle acceptance, configurable quorum/notice policies, publication and follow-up verification. |
 | Communication (10) | [x] Announcements, in-app notifications, targeted communication and reminders. | [ ] Newsletter distribution, community/lekgotla chat, moderation, configured email/SMS and delivery receipts. |
-| Operational modules (11) | [x] People/family, proof-of-residence, land/PTO, succession/appeals, unified intake and assignment, governance meetings/resolutions. | [ ] Livestock, burial/graveyard, initiation, general lekgotla cases, finance/levies/payments/reconciliation and full workforce management. |
+| Operational modules (11) | [x] People/family, proof-of-residence, land/PTO, succession/appeals, unified intake and assignment, governance meetings/resolutions. | [ ] Livestock, burial/graveyard, initiation, general lekgotla cases, finance/levies/payments/reconciliation and full HR management (payroll, leave, timesheets, contracts and disciplinary workflows). |
 | Applications/workflows (12.1, 12.3–12.4) | [x] Proof-of-residence, land/PTO and succession workflows; hearings/appeals; unified intake, assignment and personal case queue. | [ ] Generic authority-configurable forms/workflow designer, universal SLA/routing engine and end-to-end acceptance per service. |
 | Documents/correspondence (12.2) | [x] Governance document register/review/version foundations, private succession evidence, metadata and upload-time SHA-256. | [ ] Independent stored-object hash verification, malware scanning, retention/legal hold, full replacement lineage and correspondence register. |
 | Privacy/access/audit (13) | [x] Server-side official checks, authority-scoped patterns, RLS/private schema foundations, selected audit/event records. | [ ] Complete access assurance and negative tests, audit coverage, documented access model for every RPC/table/storage object. |
@@ -1919,3 +1919,56 @@ Makgotla has a substantial implementation foundation and several working domain 
 - No database rows inserted, updated or deleted.
 - Build/lint/type-check/CI not run by the repository file-commit operation.
 - No Vercel deployment triggered.
+
+
+---
+
+## S52 — Employee workforce register (1 January 2027)
+
+### Implemented in the repository and database
+- [x] Authority-admin workspace at `/official/workforce`.
+- [x] Employee record linked to an existing active person in the same authority; no duplicate person record is created.
+- [x] Employee number unique within the authority.
+- [x] Job title and employment type: permanent, fixed term, temporary, contractor or intern.
+- [x] Department/governance-unit placement and reporting manager.
+- [x] Start date, optional end date and contract reference.
+- [x] Employment statuses: pending, active, on leave, suspended and ended.
+- [x] Mandatory reason for employee record creation and every update.
+- [x] Transactional database functions create/update the employee record and append its event in one database transaction.
+- [x] Employment history shows event type, previous/new status, reason, actor identifier and timestamp.
+- [x] Search by employee name, employee number or job title; status filter.
+- [x] Dashboard link to the workforce register.
+- [x] Employment records are separate from traditional office appointments, community membership and login accounts.
+- [x] New database tables and functions applied; both new tables contain zero seeded rows.
+- [x] Existing Bafokeng and test person records were not modified.
+
+### S52 outstanding
+- [ ] Full employee profile with contact, qualifications, skills and next-of-kin details (collect only what the authority requires).
+- [ ] Contract document upload, storage, versioning, renewal and expiry workflow; current register stores a contract reference only.
+- [ ] Payroll, salary scales, payslips, tax and bank/payment details.
+- [ ] Leave types, balances, applications, approvals, calendars and cover arrangements.
+- [ ] Timesheets, attendance, shifts and overtime.
+- [ ] Performance management, training and disciplinary processes.
+- [ ] Employee onboarding/offboarding checklists and equipment/property register.
+- [ ] Rehire and multiple concurrent employment/assignment history model.
+- [ ] Reporting-line cycle prevention and organisation chart visualisation.
+- [ ] Appointment-to-employment links without merging their independent lifecycles.
+- [ ] Account invitation, identity linking, configurable roles/permissions and automatic access revocation when employment ends. Employment status does not grant or revoke login access in this milestone.
+- [ ] Pagination beyond the latest 500 employee records and 2,000 history events.
+- [ ] Multi-account browser acceptance tests, including authority-boundary and manager-selection scenarios.
+- [ ] CI result, production build and Vercel deployment verification.
+
+### S52 verification record
+- Branch: `main`.
+- Migration: `supabase/migrations/20270101001700_employee_workforce_register.sql`.
+- Tables: `makgotla.workforce_employment_records`, `makgotla.workforce_employment_events`.
+- Functions: `makgotla.create_workforce_employment`, `makgotla.update_workforce_employment`.
+- Database verification confirmed both tables and both functions exist.
+- Read-only row counts after migration: 0 workforce records; 0 workforce events.
+- No employee data was seeded and no existing person, appointment, membership or authority record was changed.
+- The functions use the authenticated authority-admin context and append employment events transactionally.
+- Build/lint/type-check/CI and browser acceptance are not yet confirmed.
+- No Vercel deployment triggered.
+
+### S52 scope boundary
+This milestone implements an employee register and basic employment administration, not a complete HR/payroll product. It does not collect salary, bank, tax or identity-document data. It does not create login accounts, assign application permissions or alter traditional office appointments.
