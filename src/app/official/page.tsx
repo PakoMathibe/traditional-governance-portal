@@ -161,6 +161,7 @@ export default async function OfficialPortalPage() {
               </a>
             </nav>
             <Link href="/official/notifications" className="mt-2 flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white"><span>Notification centre</span>{unreadCount !== null && unreadCount > 0 ? <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-bold text-forest-950">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}</Link>
+            <Link href="/official/notifications/preferences" className="block rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white">Notification preferences</Link>
             {!isAuthorityAdmin ? <Link href="/official/my-work" className="mt-2 block rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white">My assigned work</Link> : null}
             {isAuthorityAdmin ? (
               <>
@@ -206,6 +207,7 @@ export default async function OfficialPortalPage() {
                 <nav aria-label="Mobile navigation" className="mt-4 space-y-1 border-t border-stone-100 pt-3">
                   <a href="#overview" className="block rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-forest-950">Overview</a>
                   <Link href="/official/notifications" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">Notification centre{unreadCount !== null && unreadCount > 0 ? ` (${unreadCount > 99 ? "99+" : unreadCount} unread)` : ""}</Link>
+                  <Link href="/official/notifications/preferences" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">Notification preferences</Link>
                   {!isAuthorityAdmin ? <Link href="/official/my-work" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">My assigned work</Link> : null}
                   {isAuthorityAdmin ? modules.map((module) => (
                     <Link key={module.href} href={module.href} className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">{module.group}: {module.name}</Link>

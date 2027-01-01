@@ -2953,5 +2953,40 @@ This milestone implements an employee register and basic employment administrati
 ### S84 verification record
 - Supabase migration applied successfully. Function signatures and authenticated EXECUTE grants were verified.
 - The first migration attempt exposed an SQL ordering alias issue and was corrected before successful application; no partial schema change was left behind by the failed attempt.
-- S83 GitHub Actions run 53178995234 failed ESLint because the escalation settings page called `Date.now()` during render. The subsequent S84 validation run 53179678575 passed ESLint but failed TypeScript on two implicit-any parameters in the S83 personal inbox; the notification centre commit adds explicit notification typing and uses a server-clock helper for the deadline check. A fresh CI run is required to confirm all three stages.
+- S83 GitHub Actions run 53178995234 initially failed ESLint. The follow-up S84 validation run 53179678575 passed ESLint but exposed TypeScript errors in the S83 inbox. These were corrected; final S84 run 53179944093 passed ESLint, TypeScript and production build.
 - No existing community or Bafokeng/demo records were changed. No Vercel deployment triggered.
+
+---
+
+## S85 — Official notification preferences and delivery foundations (1 January 2027)
+
+### Implemented
+- [x] Added `/official/notifications/preferences` for officials to control in-app case-assignment notices.
+- [x] Preference is authority-scoped and user-scoped; a user can change only their own setting for an authority where they currently hold an active membership.
+- [x] Case-assignment notifications are enabled by default for existing and new officials unless they explicitly opt out.
+- [x] Official notification centre, unread count and mark-all-as-read respect the in-app case-assignment preference. Assignment records remain retained when an official hides this notification category; changing preference does not alter assignment or case workflow.
+- [x] Added links to preferences from official navigation and notification centre.
+- [x] Email and SMS are clearly marked unavailable and remain disabled. No external messages are sent or implied.
+- [x] Added a database table with RLS, authenticated-only grants and active-membership checks. No preference rows are pre-seeded.
+- [x] S84 CI run 53179944093 passed ESLint, TypeScript and production build.
+
+### S85 database changes
+- Migration: `supabase/migrations/20270101203000_official_notification_preferences.sql`.
+- Added `makgotla.official_notification_preferences`, keyed by authority, user and category; current supported category is `case_assignment`.
+- Updated `my_official_notification_centre()`, `my_official_notification_unread_count()` and `mark_all_official_notifications_read()` to respect the preference.
+- Existing workflow notification preferences remain unchanged and continue to apply to their person-linked event categories.
+- No external contact details, channel consent, delivery jobs or provider credentials are stored by this milestone.
+
+### S85 outstanding
+- [ ] Extend official preference controls to other official-recipient categories after each category's recipient/authority scope is defined.
+- [ ] Unify existing community governance and workforce preference screens without changing their existing person-account link rules.
+- [ ] Email/SMS/WhatsApp: verified destinations, explicit channel-specific consent, unsubscribe/STOP processing, templates, provider integration, retry/backoff, idempotency and delivery receipts.
+- [ ] Durable delivery outbox and provider-neutral worker architecture; no outbox is created until delivery provider and consent requirements are agreed.
+- [ ] Preference audit history and bulk category controls.
+- [ ] Browser acceptance for enabled/disabled preferences, multi-authority accounts, expired memberships and concurrent updates.
+- [ ] S85 CI and production verification.
+
+### S85 safety and data record
+- Migration applied successfully. RLS policies and table grants were verified.
+- No notification history, person records, memberships, cases, assignments, authority records or Bafokeng/demo data were seeded, deleted or modified.
+- No email/SMS provider was configured; no external message was sent. No Vercel deployment triggered.
