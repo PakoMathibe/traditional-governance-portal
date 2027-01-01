@@ -40,7 +40,7 @@ export async function createOfficialMembership(formData:FormData){
  const {error}=await supabase.schema("makgotla").from("authority_memberships").insert({
   authority_id:access.membership.authority_id,user_id:profile!.user_id,governance_unit_id:scopedUnit,
   role_code:roleCode,role_title:roleTitle||null,membership_status:"active",
-  starts_at:nextStart,ends_at:nextEnd
+  starts_at:dateStart(starts),ends_at:dateEnd(ends)
  });
  if(error){console.error("Official membership create failed",error.code);fail(error.code==="23505"?"membership-exists":"unavailable");}
  redirect("/official/access?status=membership-created");
