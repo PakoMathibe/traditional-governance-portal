@@ -11,7 +11,8 @@ export async function escalationAction(f:FormData){
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))redirect("/official/meetings/pack/distribution");
  const db=(await createClient()).schema("makgotla");
  let error:unknown=null;
- if(f.get("operation")==="run"){const result=await db.rpc("run_pack_escalation",{p_id:id});error=result.error;}
+ if(f.get("operation")==="automation"){const result=await db.rpc("set_pack_automation",{p_id:id,p_enabled:f.get("enabled")==="on"});error=result.error;}
+ else if(f.get("operation")==="run"){const result=await db.rpc("run_pack_escalation",{p_id:id});error=result.error;}
  else {
  const date=String(f.get("deadline")??"");
  const recipients=String(f.get("recipients")??"").split(/[\\s,;]+/).filter(Boolean);

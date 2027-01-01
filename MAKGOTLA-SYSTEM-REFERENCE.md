@@ -2835,3 +2835,17 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Recipient picker (currently verified person IDs), notification preference UI for escalation event.
 - [ ] Browser acceptance, concurrency and preference tests; CI and production verification.
 - [ ] External delivery and delivery receipts.
+
+## S78 — Automated meeting pack escalation processing
+
+### Implemented
+- [x] Hourly database scheduler checks enabled, overdue, active editions.
+- [x] Per-edition opt-in automation and pause controls; disabled by default.
+- [x] Existing recipient verification, notification preferences and cooldown apply; shared edition lock prevents duplicate manual/scheduled attempts.
+- [x] Scheduled processing outcomes and notification counts in the administrator dashboard; per-edition failures recorded.
+- [x] Migration 20270101174717_automated_pack_escalation.sql applied; cron registration verified. No existing community data changed or automation enabled.
+
+### Outstanding
+- [ ] End-to-end scheduled execution, failure recovery and concurrency acceptance with authorised test fixtures.
+- [ ] Configurable scheduler frequency (currently hourly); history pagination, export and retention.
+- [ ] Browser acceptance, CI and production verification; external delivery receipts.
