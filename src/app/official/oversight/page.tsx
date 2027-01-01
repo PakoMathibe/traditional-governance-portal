@@ -9,7 +9,7 @@ export default async function Oversight({searchParams}:{searchParams:Promise<{fr
  const params=await searchParams,now=new Date(),defaultTo=date(now),defaultFrom=date(new Date(now.getTime()-89*86400000));
  const from=params.from&&/^\\d{4}-\\d{2}-\\d{2}$/.test(params.from)?params.from:defaultFrom;
  const to=params.to&&/^\\d{4}-\\d{2}-\\d{2}$/.test(params.to)?params.to:defaultTo;
- if(from>to||new Date(to).getTime()-new Date(from).getTime()>366*86400000)redirect("/official/oversight");
+ if(from>to||to>defaultTo||new Date(to).getTime()-new Date(from).getTime()>366*86400000)redirect("/official/oversight");
  const r=await oversightReport({from,to});
  const pct=r.quorumMeasured?Math.round(r.quorumMet*100/r.quorumMeasured):null;
  const tiles=[["Meetings",r.meetingCount],["Held meetings",r.heldMeetings],["Quorum achieved",pct===null?"N/A":pct+"%"],["Resolutions decided",r.resolutionCount],["Actions created",r.actionCount],["Overdue actions",r.overdueActions],["Verified actions",r.verifiedActions],["Documents published",r.publishedDocuments],["Acknowledgements recorded",r.acknowledgementCount],["Audit events",r.activityCount]];

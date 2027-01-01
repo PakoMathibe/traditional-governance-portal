@@ -7,8 +7,8 @@ export async function oversightReport(range:OversightRange){
  const access=await verifyOfficialAccess();
  if(access.status!=="authorised"||access.membership.role_code!=="authority_admin")redirect("/official");
  const authority=access.membership.authority_id,db=await createClient(),s=db.schema("makgotla");
- const start=new Date(range.from+"T00:00:00.000Z").toISOString();
- const end=new Date(new Date(range.to+"T00:00:00.000Z").getTime()+86400000).toISOString();
+ const start=new Date(range.from+"T00:00:00+02:00").toISOString();
+ const end=new Date(new Date(range.to+"T00:00:00+02:00").getTime()+86400000).toISOString();
  const [meetings,decisions,actions,documents,snapshots,acks,activity]=await Promise.all([
   s.from("governance_meetings").select("id,title,meeting_status,starts_at,quorum_required").eq("authority_id",authority).gte("starts_at",start).lt("starts_at",end).order("starts_at",{ascending:false}).limit(1000),
   s.from("governance_resolutions").select("id,title,resolution_status,decided_at").eq("authority_id",authority).not("decided_at","is",null).gte("decided_at",start).lt("decided_at",end).order("decided_at",{ascending:false}).limit(2000),

@@ -8,7 +8,7 @@ export async function GET(request:NextRequest){
  const params=request.nextUrl.searchParams,from=params.get("from")??"",to=params.get("to")??"";
  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to||new Date(to).getTime()-new Date(from).getTime()>366*86400000)return NextResponse.json({error:"Invalid reporting date range"},{status:400});
  const r=await oversightReport({from,to});
- const rows=[["Section","Record","Status","Date","Metric","Value"]];
+ const rows:(string|number)[][]=[["Section","Record","Status","Date","Metric","Value"]];
  for(const x of r.meetings)rows.push(["Meeting",x.title,x.meeting_status,x.starts_at,"Attendance / quorum",`${x.present} present; required ${x.quorum_required}; ${x.quorumMet===null?"not measured":x.quorumMet?"met":"not met"}`]);
  for(const x of r.resolutions)rows.push(["Resolution",x.title,x.resolution_status,x.decided_at??"","",""]);
  for(const x of r.actions)rows.push(["Resolution action",x.title,x.action_status,x.created_at,"Due date",x.due_date??""]);
