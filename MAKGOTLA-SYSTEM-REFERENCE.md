@@ -3270,3 +3270,10 @@ This milestone implements an employee register and basic employment administrati
 - No existing Bafokeng/demo data, authority, membership, consent, contact details, notification, case or assignment was changed.
 - No email or SMS was sent; no provider credential, worker secret or schedule was created.
 - No Vercel deployment triggered.
+
+
+### S92 verification results
+- GitHub Actions CI run: [53188444775](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53188444775) — passed ESLint, all notification worker tests, TypeScript and production build.
+- GitHub Pages workflow: [53188443083](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53188443083) — build and deploy jobs passed. This is the Pages workflow, not a Vercel deployment.
+- Supabase runtime probes using non-existent UUIDs returned `false` for final eligibility and `lease_lost` for stale finalisation. These probes did not match or update any real outbox row.
+- Read-only database verification confirmed both S91 worker functions are SECURITY DEFINER with empty search_path, no EXECUTE for anon/authenticated, and EXECUTE for service_role only. Outbox, attempt ledger and source notification counts remained zero.
