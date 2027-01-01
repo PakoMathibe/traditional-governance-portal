@@ -2,7 +2,7 @@ import { markDocumentNotificationRead } from "./document-actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { markCommunityNotificationRead } from "./actions";
+import { markCommunityNotificationRead, markWorkforceLeaveNotificationRead } from "./actions";
 
 type SelfLink = { authority_id: string; person_id: string };
 type Notification = {
