@@ -26,6 +26,7 @@ export async function saveOfficialChannelConsent(formData:FormData){
  const supabase=await createClient(),{data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)redirect("/official-access");
  const verified=channel==="email"?Boolean(user.email&&user.email_confirmed_at):Boolean(user.phone&&user.phone_confirmed_at);
+ if(granted&&formData.get("consent_acknowledged")!=="on")redirect("/official/notifications/preferences?status=consent-error");
  if(granted&&!verified)redirect("/official/notifications/preferences?status=unverified");
  const {error}=await supabase.schema("makgotla").rpc("set_official_notification_channel_consent",{
   p_authority_id:access.membership.authority_id,p_channel:channel,p_granted:granted,p_terms_version:"2027-01-v1"
