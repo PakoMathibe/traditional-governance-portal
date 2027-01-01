@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { updateCommunityProfile } from "./actions";
+import { ThemeControl } from "@/components/theme-control";
 
 type Profile = { full_name: string; phone: string | null; preferred_language: string };
 type LinkRow = { authority_id: string; person_id: string; verification_status: string; link_type: string };
@@ -113,6 +114,7 @@ export default async function CommunityPortalPage({
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-stone-500 sm:inline">{profile?.full_name ?? user.email}</span>
+            <ThemeControl />
             <form action="/logout" method="post"><button className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Sign out</button></form>
           </div>
         </div>

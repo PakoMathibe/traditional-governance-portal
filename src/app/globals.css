@@ -2,23 +2,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest-950: #14251f;
-  --color-forest-900: #1c342b;
-  --color-forest-800: #29483a;
-  --color-forest-700: #365b49;
-  --color-forest-600: #47745d;
+  --color-forest-950: var(--makgotla-primary-950);
+  --color-forest-900: var(--makgotla-primary-900);
+  --color-forest-800: var(--makgotla-primary-800);
+  --color-forest-700: var(--makgotla-primary-700);
+  --color-forest-600: var(--makgotla-primary-600);
 
-  --color-gold-500: #c9a45c;
-  --color-gold-400: #dfc58e;
+  --color-gold-500: var(--makgotla-accent);
+  --color-gold-400: var(--makgotla-accent-light);
 
-  --color-cream-50: #fbfaf7;
-  --color-cream-100: #f5f2eb;
+  --color-cream-50: var(--makgotla-cream);
+  --color-cream-100: var(--makgotla-cream-strong);
 
   --font-sans: Arial, Helvetica, sans-serif;
 }
 
 :root {
   color-scheme: light;
+  --makgotla-primary: #334155;
+  --makgotla-primary-950: #17212f;
+  --makgotla-primary-900: #1e293b;
+  --makgotla-primary-800: #29384c;
+  --makgotla-primary-700: #354a63;
+  --makgotla-primary-600: #425c7a;
+  --makgotla-accent: #0f766e;
+  --makgotla-accent-light: #83c5bd;
+  --makgotla-accent-soft: #e7f3f1;
+  --makgotla-cream: #fbfdfc;
+  --makgotla-cream-strong: #f1f7f6;
   --background: #fbfaf7;
   --foreground: #202923;
   --muted: #737d76;

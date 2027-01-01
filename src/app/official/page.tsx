@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
+import { ThemeControl } from "@/components/theme-control";
 
 type WorkspaceModule = {
   name: string;
@@ -52,7 +53,7 @@ function PlatformWorkspace() {
             <p className="text-xl font-bold tracking-tight text-forest-950">Makgotla</p>
             <p className="mt-1 text-xs uppercase tracking-[0.18em] text-stone-500">Platform administration</p>
           </div>
-          <SignOutButton />
+          <div className="flex items-center gap-3"><ThemeControl /><SignOutButton /></div>
         </div>
       </header>
       <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
