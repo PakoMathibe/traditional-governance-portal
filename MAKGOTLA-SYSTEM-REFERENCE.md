@@ -3419,3 +3419,35 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Deployed worker and scheduler acceptance completed.
 - [ ] Project-wide security review completed.
 - [ ] Notification provider delivery approved and implemented (intentionally not part of this milestone).
+
+
+---
+
+## S96 — Remove direct client execution from trigger-only database functions (1 January 2027)
+
+### Implemented
+- [x] Reviewed the 90 Supabase-advisor SECURITY DEFINER warnings as a set, then inspected candidate function definitions and PostgreSQL trigger dependencies rather than applying blanket permission changes.
+- [x] Confirmed three functions are trigger-only PostgreSQL functions and are not application RPCs:
+  - `makgotla.guard_appeal_adjudication_conflicts()` — trigger on `succession_appeal_hearings`.
+  - `makgotla.notify_succession_event()` — triggers on `land_succession_hearing_participants`, `land_succession_hearings` and `land_succession_participants`.
+  - `makgotla.require_appeal_hearing_review()` — trigger on `succession_decision_appeals`.
+- [x] Added a targeted migration revoking EXECUTE from PUBLIC, anon and authenticated for those three functions only. PostgreSQL continues to invoke trigger functions through their attached triggers.
+- [x] Added an automated migration contract test to prevent accidental re-exposure.
+
+### S96 files and database changes
+- `supabase/migrations/20270101224000_revoke_trigger_function_client_execute.sql`
+- `tests/notification-worker.test.mjs`
+- Three function ACLs changed; no tables, rows, trigger definitions, function bodies or application workflows changed.
+
+### S96 verification and safety
+- Before change, all three functions had authenticated EXECUTE and each was attached to the expected enabled PostgreSQL trigger(s); anon EXECUTE was already false.
+- The migration only revokes direct function execution from client roles. It does not drop, disable or replace any trigger.
+- No user, authority, family, succession, appeal, meeting, case, notification, consent, outbox, attempt or Bafokeng/demo data was modified.
+- No notification provider was activated and no Vercel deployment was triggered.
+
+### S96 remaining security review
+- [ ] Review the remaining authenticated-executable SECURITY DEFINER functions individually. Many have internal checks such as `private.has_authority_admin_access`, `private.is_verified_person` or `auth.uid()`; these must be assessed from their complete definitions and call paths before changing grants.
+- [ ] Review helper functions and SECURITY DEFINER functions used by triggers separately from user-facing RPCs.
+- [ ] Re-run Supabase security advisors after migration and record the reduced warning count.
+- [ ] Complete role-based negative tests for authority boundaries and person/account ownership.
+
