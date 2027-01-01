@@ -3324,3 +3324,12 @@ This milestone implements an employee register and basic employment administrati
 - No test authority, membership, consent, contact, case, assignment, outbox or delivery-attempt data was created or changed.
 - No email or SMS was sent. No provider credentials, worker bearer secret or Vercel environment variable was created.
 - No Vercel deployment triggered.
+
+
+### S93 verification results
+- GitHub Actions CI: [53189544745](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53189544745) — passed ESLint, notification worker tests, TypeScript and production build on the final S93 commit.
+- GitHub Pages workflow: [53189542769](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53189542769) — build, status report and Pages deployment jobs passed. This does not deploy to Vercel.
+- Read-only database verification confirmed the singleton control row remains `enabled=false`, `paused=true`, batch size 10, minimum interval 900 seconds, with no active run.
+- Status RPC returned zero runs and zero sent messages. No test run was created during verification.
+- All four S93 RPCs are SECURITY DEFINER with an empty search_path; EXECUTE is denied to anon/authenticated and granted to service_role only.
+- Supabase security advisors still report existing project-wide findings (90 authenticated SECURITY DEFINER functions and leaked-password protection disabled). The three new private worker tables produce the expected informational `RLS enabled with no policy` findings: no client role is granted direct access, and the worker uses service-role-only RPCs. These broader findings were not changed as part of S93.
