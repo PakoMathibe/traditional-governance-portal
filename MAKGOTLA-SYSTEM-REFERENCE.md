@@ -2981,12 +2981,49 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Extend official preference controls to other official-recipient categories after each category's recipient/authority scope is defined.
 - [ ] Unify existing community governance and workforce preference screens without changing their existing person-account link rules.
 - [ ] Email/SMS/WhatsApp: verified destinations, explicit channel-specific consent, unsubscribe/STOP processing, templates, provider integration, retry/backoff, idempotency and delivery receipts.
-- [ ] Durable delivery outbox and provider-neutral worker architecture; no outbox is created until delivery provider and consent requirements are agreed.
+- [x] S86 durable provider-neutral outbox and delivery-attempt ledger created; queue remains empty and no worker/provider is active.
+- [ ] Provider worker, consent-gated enqueue path and delivery receipts.
 - [ ] Preference audit history and bulk category controls.
 - [ ] Browser acceptance for enabled/disabled preferences, multi-authority accounts, expired memberships and concurrent updates.
-- [ ] S85 CI and production verification.
+- [x] S85 GitHub Actions run 53180566904 passed ESLint, TypeScript and production build.
+- [ ] S85 browser acceptance with authorised fixtures and production verification.
 
 ### S85 safety and data record
 - Migration applied successfully. RLS policies and table grants were verified.
 - No notification history, person records, memberships, cases, assignments, authority records or Bafokeng/demo data were seeded, deleted or modified.
 - No email/SMS provider was configured; no external message was sent. No Vercel deployment triggered.
+
+
+---
+
+## S86 — Official notification delivery outbox foundation (1 January 2027)
+
+### Implemented
+- [x] Added a provider-neutral official notification delivery outbox for email and SMS channels, currently scoped to case-assignment notification references.
+- [x] Added idempotency keys and a second uniqueness guard on authority, source notification and channel to prevent duplicate delivery jobs.
+- [x] Added queue lifecycle fields for pending, processing, sent, failed and cancelled states, including attempt limits, retry scheduling, processing leases and provider references.
+- [x] Added a separate delivery-attempt ledger recording attempt number, outcome, provider reference, error code, duration and timestamp.
+- [x] Both tables have RLS enabled and no client-facing policies. Table privileges are explicitly revoked from public, anon and authenticated; only service_role receives table access.
+- [x] No destination address or phone number is copied into the queue. A future worker must resolve a verified destination at dispatch time and enforce current channel consent and opt-out state.
+- [x] Migration applied and verified. Both tables are empty; no messages have been queued or sent.
+
+### S86 database changes
+- Migration: `supabase/migrations/20270101210000_official_notification_delivery_outbox.sql`.
+- Added `makgotla.official_notification_delivery_outbox` and `makgotla.official_notification_delivery_attempts`.
+- Added partial due-work index and authority/recipient history index.
+- No security-definer functions, public endpoints, scheduled jobs, provider credentials or storage buckets were added.
+
+### S86 limitations and outstanding
+- [ ] Implement a server-side worker with bounded batch claiming, lease expiry recovery, retry/backoff, dead-letter handling and provider webhook reconciliation.
+- [ ] Implement verified email/mobile destination resolution, channel-specific consent evidence, unsubscribe/STOP processing and suppression checks before enqueue or dispatch.
+- [ ] Select and configure an email/SMS provider; add secrets only through the hosting provider's encrypted environment settings.
+- [ ] Add notification templates, localisation, rate limits, provider health monitoring and delivery receipt handling.
+- [ ] Add an authority-admin delivery health view without exposing recipient contact details or provider secrets.
+- [ ] Add authorised integration tests for idempotency, concurrent workers, lease expiry, retry exhaustion, revoked consent and provider callbacks.
+- [ ] S86 CI and production verification.
+
+### S86 safety and data record
+- The migration created schema objects only. Existing notification history, users, contacts, preferences, memberships, cases, assignments, authority records and Bafokeng/demo data were not modified.
+- The queue and attempt ledger contain zero rows. No external message was sent.
+- Supabase security advisor reports the two new tables under its informational `rls_enabled_no_policy` finding. This is intentional: the tables are service-role-only, have no authenticated/anon grants and expose no user policies. The advisor also reports pre-existing findings on other Makgotla tables/functions; those were not changed in S86.
+- No Vercel deployment triggered.
