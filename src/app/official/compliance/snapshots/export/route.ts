@@ -2,7 +2,7 @@ import {createClient} from "@/lib/supabase/server";
 import {verifyOfficialAccess} from "@/lib/auth/official-access";
 import {redirect} from "next/navigation";
 export const dynamic="force-dynamic";
-function cell(value:unknown){let s=String(value??"");if(/^[\\s]*[=+\\-@\\t\\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function cell(value:unknown){let s=String(value??"");const first=s.trimStart()[0];if(first&&"=+-@".includes(first))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 export async function GET(){
  const a=await verifyOfficialAccess();if(a.status!=="authorised"||a.membership.role_code!=="authority_admin")redirect("/official");
  const authority=a.membership.authority_id,db=await createClient(),s=db.schema("makgotla");
