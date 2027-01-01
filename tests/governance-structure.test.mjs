@@ -29,6 +29,11 @@ test("unit closure is blocked while active children or active officials remain",
  assert.match(actions,/membership_status\",\"active\"/);
 });
 
+test("unit reactivation requires an active parent whose type allows children",()=>{
+ assert.match(actions,/status===\"active\"&&current\.parent_unit_id/);
+ assert.match(actions,/parentType\.allows_children/);
+});
+
 test("unit updates use expected status to prevent stale overwrites",()=>{
  assert.match(actions,/\.eq\(\"status\",expectedStatus\)/);
  assert.match(actions,/if\(!updated\)fail\(\"stale-unit\"\)/);

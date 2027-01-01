@@ -77,6 +77,14 @@ export async function updateGovernanceUnit(formData:FormData){
  const name=String(formData.get("name")??"").trim(),description=String(formData.get("description")??"").trim(),status=String(formData.get("status")??"");
  if(!uuid.test(id)||!["active","inactive","archived"].includes(expectedStatus)||!["active","inactive","archived"].includes(status)||name.length<2||name.length>160||description.length>2000)fail("invalid-unit");
  const supabase=await createClient();
+ const {data:current,error:currentError}=await supabase.schema("makgotla").from("governance_units").select("parent_unit_id").eq("id",id).eq("authority_id",access.membership.authority_id).maybeSingle();
+ if(currentError)fail("unavailable");if(!current)fail("not-found");
+ if(status==="active"&&current.parent_unit_id){
+  const {data:parent,error:parentError}=await supabase.schema("makgotla").from("governance_units").select("unit_type,status").eq("id",current.parent_unit_id).eq("authority_id",access.membership.authority_id).maybeSingle();
+  if(parentError)fail("unavailable");if(!parent||parent.status!=="active")fail("invalid-parent");
+  const {data:parentType,error:parentTypeError}=await supabase.schema("makgotla").from("governance_unit_types").select("allows_children,is_active").eq("authority_id",access.membership.authority_id).eq("code",parent!.unit_type).maybeSingle();
+  if(parentTypeError)fail("unavailable");if(!parentType||!parentType.is_active||!parentType.allows_children)fail("parent-cannot-have-children");
+ }
  if(status!=="active"){
   const [{count:children, error:childrenError},{count:officials,error:officialsError}]=await Promise.all([
    supabase.schema("makgotla").from("governance_units").select("id",{count:"exact",head:true}).eq("authority_id",access.membership.authority_id).eq("parent_unit_id",id).eq("status","active"),

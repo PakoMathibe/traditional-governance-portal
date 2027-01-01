@@ -3681,3 +3681,5 @@ A module is not marked production-ready merely because its route renders. Each f
 - [x] Simplified the audit trigger return value and corrected lint/test issues identified by the first CI run.
 
 - [x] TypeScript identified nullable Supabase lookup results after the server-side fail-closed guards; added explicit non-null assertions only at the already-guarded access points. No runtime behaviour or data scope changed.
+
+- [x] Reactivating an inactive child unit now revalidates its current parent and parent-type nesting rule, preventing an archived/inactive parent or disabled nesting type from being bypassed.
