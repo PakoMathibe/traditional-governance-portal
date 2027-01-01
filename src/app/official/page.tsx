@@ -22,6 +22,7 @@ const modules: WorkspaceModule[] = [
   { group: "Community records", name: "Family relationships", description: "Record and review family relationships.", href: "/official/family" },
   { group: "Community records", name: "Guardians and minors", description: "Manage minor records and guardian representation.", href: "/official/guardians" },
   { group: "Community records", name: "Losika and clans", description: "Maintain Losika groups and affiliation records.", href: "/official/losika" },
+  { group: "Governance structures", name: "Governance structure", description: "Configure authority-specific unit types and the parent/child governance hierarchy.", href: "/official/structure" },
   { group: "Governance structures", name: "Traditional leadership", description: "Manage offices, appointments, vacancies and appointment history.", href: "/official/leadership" },
   { group: "Governance structures", name: "Councils and committees", description: "Manage governance bodies, memberships, meetings and resolutions.", href: "/official/councils" },
   { group: "Governance structures", name: "Resolutions", description: "Track approved resolutions and implementation actions.", href: "/official/resolutions" },

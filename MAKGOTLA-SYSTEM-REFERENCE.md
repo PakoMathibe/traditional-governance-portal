@@ -3634,3 +3634,42 @@ A module is not marked production-ready merely because its route renders. Each f
 
 - [x] Follow-up correction: the first test adjustment still over-escaped a regular expression. Replaced it with exact source-fragment assertions, avoiding regex escaping ambiguity. The application implementation remains unchanged.
 - [ ] Confirm all tests, type-check and production build on the next CI run.
+
+---
+
+## S100 — Authority-specific governance structure administration (1 January 2027)
+
+### Implemented
+- [x] Added an authority-administrator-only Governance Structure workspace at `/official/structure` and linked it from the existing official workspace navigation.
+- [x] Added authority-specific governance unit type management: create and update display labels, plural labels, descriptions, ordering, nesting capability and active state.
+- [x] Added governance unit creation using existing unit types, with optional parent/child placement and optional reference codes.
+- [x] Server-side validation confirms the selected type is active, the parent belongs to the same authority and is active, and the parent type permits children.
+- [x] Added unit name, description and status maintenance. Unit type and parent are intentionally immutable after creation in this first release to preserve existing references and avoid accidental hierarchy rewrites.
+- [x] Added compare-and-set status updates to prevent stale concurrent changes.
+- [x] Prevented deactivation/archive while active child units or active official memberships remain assigned; administrators must resolve those dependencies first.
+- [x] Added additive database audit triggers for governance unit and unit-type inserts/updates, writing actor, action, resource and record snapshot to the existing authority audit register.
+- [x] Added database-level delete protection for governance units and unit types; use inactive/archived status rather than deleting historical structure.
+- [x] Added automated tests for administrator access, authority scope, parent validation, dependency checks, concurrency protection, audit triggers and navigation.
+
+### S100 files
+- `src/app/official/structure/actions.ts`
+- `src/app/official/structure/page.tsx`
+- `src/app/official/page.tsx`
+- `supabase/migrations/20270101241000_governance_structure_admin_audit.sql`
+- `tests/governance-structure.test.mjs`
+- `MAKGOTLA-SYSTEM-REFERENCE.md`
+
+### S100 verification and safety
+- Existing `governance_units`, `governance_unit_types`, `authority_memberships` and audit-event schemas, constraints and RLS policies were inspected read-only before implementation.
+- The new workspace uses the existing `makgotla` tables and authenticated authority-admin RLS. It does not add a second organisational hierarchy or hardcode one authority's structure.
+- No unit types, units, memberships, authority records, accounts or Bafokeng/demo records were created or modified during implementation.
+- The audit/delete-protection migration is additive and contains no data backfill or data deletion. It must be applied and verified before the new workspace is treated as production-ready.
+- No Vercel deployment was triggered.
+
+### S100 outstanding
+- [ ] Apply the additive migration and verify trigger behaviour against a controlled test record; do not alter existing Bafokeng/demo data.
+- [ ] Run the new automated tests, TypeScript check and production build on the S100 commit.
+- [ ] Complete browser acceptance with the existing authority-admin test account.
+- [ ] Add governance-unit transfer/reparenting only with explicit descendant-cycle and active-membership safeguards.
+- [ ] Continue configurable role/permission management and platform administrator workflows; these are not implemented by this milestone.
+- [ ] Complete cross-authority negative tests and the wider S98 acceptance checklist before declaring core administration complete.
