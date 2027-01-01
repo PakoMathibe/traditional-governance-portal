@@ -3214,7 +3214,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Before any provider call is implemented, call the final eligibility RPC immediately before submission and define handling for the unavoidable race between a consent withdrawal and a third-party provider accepting a message.
 - [ ] Select email/SMS providers, complete POPIA/operator review, configure credentials and implement provider-specific adapters and approved templates.
 - [ ] Implement provider callbacks, delivery reconciliation, bounce/complaint handling, SMS STOP/HELP and provider-level suppression.
-- [ ] Add authorised end-to-end tests with fictional test authority/users covering claim, dry-run release, consent withdrawal, identity change, appointment expiry, stale lease, concurrent worker and failure recovery.
+- [x] S92 adds automated Node test coverage for worker authentication, batch validation, dry-run-only behaviour, final-check deferral and service-role-only SQL function contracts. [ ] Authorised end-to-end tests with fictional test authority/users are still required for claim, dry-run release, consent withdrawal, identity change, appointment expiry, stale lease, concurrent worker and failure recovery.
 - [ ] Add rate limits, delivery metrics, retention controls and an authority-admin delivery health view without exposing contact data or provider secrets.
 - [ ] Browser acceptance and production verification. No Vercel deployment triggered.
 
@@ -3230,3 +3230,42 @@ This milestone implements an employee register and basic employment administrati
 ### S91 verification update
 - GitHub Actions CI run: [53186159875](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53186159875) — passed dependency installation, ESLint, TypeScript and production build.
 - GitHub Pages workflow: [53186158313](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53186158313) — build and deploy jobs passed. This is the repository's Pages workflow, not a Vercel deployment.
+
+
+---
+
+## S92 — Notification worker testing and operational readiness (1 January 2027)
+
+### Implemented
+- [x] Extracted worker bearer-token comparison into a small server-side utility using Node's constant-time `timingSafeEqual` comparison after equal-length validation.
+- [x] Extracted bounded batch-size parsing. The default is 10 and only integer values from 1 to 10 are accepted.
+- [x] Added a Node built-in test suite; no additional test framework or runtime dependency was installed.
+- [x] Added `npm test` to the project scripts.
+- [x] Tests cover exact bearer match, missing/empty/wrong/different-length tokens, absent batch default, lower/upper bounds, invalid batch sizes, auth-before-admin-client ordering, dry-run-only/no-provider boundary, failed final-check deferral, and database function hardening/grants.
+- [x] Worker request parsing now rejects malformed non-empty JSON. An empty request body uses the default batch size.
+- [x] A failed final eligibility RPC or dry-run finalisation no longer silently disappears from the aggregate response. It is counted as deferred and left under its lease for the existing bounded expiry-recovery process. It is never treated as eligible and is never sent.
+- [x] S91's dry-run mode and service-role-only database functions remain unchanged in their permissions and safety boundary.
+- [x] No new database migration or schema change was required for S92.
+
+### S92 files
+- `src/lib/notification-worker/worker-utils.mjs`
+- `src/lib/notification-worker/worker-utils.d.mts`
+- `src/app/api/internal/notification-worker/route.ts`
+- `tests/notification-worker.test.mjs`
+- `package.json` (`npm test` script)
+- `MAKGOTLA-SYSTEM-REFERENCE.md`
+
+### S92 outstanding
+- [ ] Run controlled end-to-end tests using authorised fictional test authority/users. No synthetic records were created in the live database in S92.
+- [ ] Test actual concurrent claimers and expired lease recovery against isolated test rows in a non-production environment.
+- [ ] Configure a dedicated worker secret and verify HTTP 401/400/503/200 behaviour in a controlled hosting environment.
+- [ ] Add scheduled invocation, rate limits, alerting and operational metrics.
+- [ ] Select and integrate email/SMS providers only after privacy/operator review and explicit approval.
+- [ ] Browser/production acceptance. No Vercel deployment triggered.
+
+### S92 verification and safety
+- Unit tests are self-contained and use Node's built-in `node:test`; they do not require Supabase credentials or alter any database records.
+- Database verification is limited to read-only privilege/function metadata checks and stale-lease probes using random, non-existent UUIDs.
+- No existing Bafokeng/demo data, authority, membership, consent, contact details, notification, case or assignment was changed.
+- No email or SMS was sent; no provider credential, worker secret or schedule was created.
+- No Vercel deployment triggered.
