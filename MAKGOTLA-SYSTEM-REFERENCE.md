@@ -2649,3 +2649,45 @@ This milestone implements an employee register and basic employment administrati
 - The existing governance document register currently contains no records in the connected project, so no live pack attachments were created or changed.
 - S68 GitHub Actions run 53166710451 completed successfully, including ESLint, TypeScript and production build.
 - S69 GitHub CI is pending after the repository commit. No Vercel deployment triggered.
+
+ 
+---
+
+## S70 — Meeting pack publication and controlled invitee distribution (1 January 2027)
+
+### Implemented
+- [x] Authority administrators can publish a prepared meeting pack from `/official/meetings/pack`.
+- [x] Publishing creates a numbered, immutable edition. Re-publishing creates a new edition and leaves earlier editions unchanged.
+- [x] Each edition snapshots meeting title/number, start/end time, venue, free-text agenda, structured agenda items and outcomes, and the exact attached document versions.
+- [x] The publication operation is transactional. It requires an authority-admin session, a scheduled or held meeting and at least one attached paper.
+- [x] The publication recipient list is snapshotted from meeting invitations at publication time, including each invitee's RSVP state at that point. Invitations added later are not silently added to an earlier edition.
+- [x] Verified invitees can open published editions from their existing Community Portal meeting calendar at `/community/calendar`.
+- [x] A dedicated community pack page displays the published meeting details, agenda and supporting papers. Private paper links expire after 10 minutes and use the existing governance-records bucket.
+- [x] Invitee visibility requires a matching publication recipient and a currently verified self person-account link. Authority administrators retain their existing administrative access.
+- [x] No email, SMS, WhatsApp or external message is sent. Distribution is in-app only.
+- [x] No existing meeting, invitation, document, document version, agenda item, person, account, membership, authority or Bafokeng/demo record was inserted, updated or deleted.
+
+### S70 database changes
+- Migration: `supabase/migrations/20270101182000_meeting_pack_publication_and_invitee_distribution.sql`.
+- Added `makgotla.governance_meeting_pack_publications`, `makgotla.governance_meeting_pack_publication_documents` and `makgotla.governance_meeting_pack_publication_recipients`.
+- Publication rows preserve meeting and agenda snapshots. Publication-document rows preserve exact document/version metadata and private storage paths. Recipient rows preserve the invitee and RSVP state at publication time.
+- Added `makgotla.publish_meeting_pack(uuid)`, an atomic publication function with authority-admin, meeting-state and non-empty-pack checks.
+- All three tables have RLS enabled, explicit authenticated grants, admin read/insert policies and invitee read policies. No authenticated update/delete grants are provided.
+- Added a Storage read policy for published pack documents that permits only a verified person included in the edition's recipient snapshot. The existing private bucket is reused.
+- No new storage bucket or duplicate file content was created.
+
+### S70 limitations and outstanding
+- [ ] Distribution is in-app only. Email/SMS/WhatsApp delivery, delivery retries and external delivery receipts remain outstanding.
+- [ ] An invitee added after publication is not automatically added to an existing edition. The administrator must publish a new edition to include the updated invitation list.
+- [ ] There is no combined PDF, cover sheet, print-ready export, digital signature or signed manifest.
+- [ ] Per-paper view/download audit, read receipts and acknowledgement workflow remain outstanding.
+- [ ] Publication withdrawal, correction notes and superseded-edition banners remain outstanding. Previous editions are retained as historical snapshots.
+- [ ] Invitee access is based on a verified self person-account link. Proxy/guardian access and delegated representation are not included.
+- [ ] No browser acceptance with populated meeting/document/invitation fixtures was performed. No test data was inserted.
+- [ ] GitHub CI and Vercel deployment verification are required. No Vercel deployment triggered.
+
+### S70 verification record
+- Supabase migration applied successfully.
+- Existing document register and meeting-pack attachment register were empty at the last check; no publication or recipient rows were seeded.
+- S69 CI run 53169430912 completed successfully, including ESLint, TypeScript and production build.
+- S70 GitHub CI is pending after the repository commit. No Vercel deployment triggered.
