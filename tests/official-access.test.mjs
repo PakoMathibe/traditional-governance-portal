@@ -14,7 +14,7 @@ test("official access management is authority-administrator-only",()=>{
 
 test("new official access is granted only to an existing username account with verified email",()=>{
  assert.match(actions,/from\(\"user_profiles\"\)/);
- assert.match(actions,/getUserById\\(profile\\!\\.user_id\\)/);
+ assert.match(actions,/getUserById\(profile!\.user_id\)/);
  assert.match(actions,/email_confirmed_at/);
  assert.match(actions,/membership_status:\"active\"/);
 });
