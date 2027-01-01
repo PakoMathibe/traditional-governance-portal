@@ -4,7 +4,7 @@ import {parseRegisterFilters} from "../filters";
 export const dynamic="force-dynamic";
 function cell(value:unknown) {
  let s=String(value??"");
- if(/^[\\s]*[=+@-]/.test(s)||/^[\\t\\r\\n]/.test(s))s="'"+s;
+ if(/^[\s]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;
  return '"'+s.replace(/"/g,'""')+'"';
 }
 export async function GET(request:Request) {
