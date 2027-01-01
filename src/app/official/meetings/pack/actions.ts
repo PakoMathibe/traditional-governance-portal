@@ -14,6 +14,6 @@ export async function attachMeetingPackDocument(form:FormData){
  if(de||!d||!["approved","published"].includes(d.document_status))go(meeting,"unavailable");
  const {data:v,error:ve}=await db.schema("makgotla").from("governance_document_versions").select("storage_path,original_file_name,mime_type,size_bytes").eq("document_id",d.id).eq("authority_id",authority).eq("version_number",d.version_number).maybeSingle();
  if(ve||!v)go(meeting,"unavailable");
- const {error}=await db.schema("makgotla").from("governance_meeting_pack_documents").insert({authority_id:authority,meeting_id:meeting,agenda_item_id:item||null,document_id:d.id,version_number:d.version_number,document_title:d.title,document_category:d.category,original_file_name:v.original_file_name,mime_type:v.mime_type,size_bytes:v.size_bytes,storage_path:v.storage_path,attached_by:a.user.id});
+ const {error}=await db.schema("makgotla").from("governance_meeting_pack_documents").insert({authority_id:authority,meeting_id:meeting,agenda_item_id:item||null,document_id:d.id,version_number:d.version_number,document_title:d.title,document_category:d.category,original_file_name:v.original_file_name,mime_type:v.mime_type,size_bytes:v.size_bytes,storage_path:v.storage_path,acknowledgement_required:form.get("acknowledgementRequired")==="on",attached_by:a.user.id});
  if(error)go(meeting,error.code==="23505"?"duplicate":"error");revalidatePath("/official/meetings/pack");go(meeting,"attached");
 }

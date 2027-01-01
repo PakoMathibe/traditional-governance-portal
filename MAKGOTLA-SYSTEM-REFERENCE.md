@@ -2680,7 +2680,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Distribution is in-app only. Email/SMS/WhatsApp delivery, delivery retries and external delivery receipts remain outstanding.
 - [ ] An invitee added after publication is not automatically added to an existing edition. The administrator must publish a new edition to include the updated invitation list.
 - [ ] There is no combined PDF, cover sheet, print-ready export, digital signature or signed manifest.
-- [ ] Per-paper view/download audit, read receipts and acknowledgement workflow remain outstanding.
+- [x] Pack opens, receipt acknowledgements and required-paper acknowledgements are implemented in S71; file-level view/download audit remains outstanding.
 - [ ] Publication withdrawal, correction notes and superseded-edition banners remain outstanding. Previous editions are retained as historical snapshots.
 - [ ] Invitee access is based on a verified self person-account link. Proxy/guardian access and delegated representation are not included.
 - [ ] No browser acceptance with populated meeting/document/invitation fixtures was performed. No test data was inserted.
@@ -2690,4 +2690,38 @@ This milestone implements an employee register and basic employment administrati
 - Supabase migration applied successfully.
 - Existing document register and meeting-pack attachment register were empty at the last check; no publication or recipient rows were seeded.
 - S69 CI run 53169430912 completed successfully, including ESLint, TypeScript and production build.
-- S70 GitHub CI is pending after the repository commit. No Vercel deployment triggered.
+- S70 GitHub CI run 53170780350 completed successfully (ESLint, TypeScript and production build). No Vercel deployment triggered.
+
+ 
+## S71 — Meeting pack acknowledgements and read receipts (1 January 2027)
+
+### Implemented
+- [x] Published pack page visits create append-only `pack_opened` events for the verified invitee. A page open is not treated as acknowledgement.
+- [x] Invitees can explicitly acknowledge receipt of a published edition. The action is recorded once per invitee and edition.
+- [x] Authority administrators can mark individual attached papers as requiring acknowledgement before publication. This requirement is copied into the immutable publication snapshot.
+- [x] Invitees can explicitly acknowledge each paper marked as required in that edition. Each required paper can be acknowledged once by each invitee.
+- [x] The authority-admin Meeting Pack workspace includes an edition-level register showing invitee pack opens, receipt acknowledgement status and required-paper acknowledgement totals.
+- [x] Event history is append-only. Authenticated users cannot update or delete acknowledgement events.
+- [x] Only a verified invitee linked to the publication recipient snapshot can record their own events. Authority administrators can read the register for their authority.
+- [x] No email, SMS or WhatsApp delivery was added. No test or demo data was inserted.
+
+### S71 database changes
+- Migration: `supabase/migrations/20270101190000_meeting_pack_acknowledgements.sql`.
+- Added `acknowledgement_required` to draft pack attachments and publication-document snapshots. The publication function copies the requirement into each immutable edition.
+- Added `makgotla.governance_meeting_pack_acknowledgement_events` for pack opens, receipt acknowledgements and required-paper acknowledgements.
+- Unique indexes prevent duplicate receipt and document acknowledgements for the same invitee and edition. Pack opens remain a separate repeatable event.
+- RLS permits verified invitees to insert their own events and read their own history; authority administrators can read their authority's event register. No authenticated update/delete privileges are granted.
+
+### S71 limitations and outstanding
+- [ ] Pack opens are recorded when the published pack page is rendered; this is not proof that every paper was opened or read.
+- [ ] File-level view/download events, time spent reading, device/session metadata and delivery receipts remain outstanding.
+- [ ] Acknowledgements cannot currently be withdrawn, corrected or annotated by an administrator; correction governance remains outstanding.
+- [ ] Guardian/proxy acknowledgement and delegated recipient workflows remain outstanding.
+- [ ] The admin register currently identifies invitees by a shortened person reference rather than a resolved display name.
+- [ ] Browser acceptance with populated meeting/invitee/document fixtures remains outstanding. No fixtures were inserted.
+- [ ] External notifications and delivery remain outstanding.
+
+### S71 verification record
+- S70 CI run 53170780350 completed successfully before S71 changes.
+- S71 migration was applied and its new columns, RLS policies and empty event table were verified. CI and deployment status are recorded after repository verification.
+- No Vercel deployment is included in this milestone.
