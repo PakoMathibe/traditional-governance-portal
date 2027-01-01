@@ -2186,3 +2186,39 @@ This milestone implements an employee register and basic employment administrati
 - Added employee-select policies to leave types, balance transactions, requests and events; constrained request insert, pending cancellation update and event insert policies.
 - Added invoker functions `employee_submit_workforce_leave_request` and `employee_cancel_workforce_leave_request`.
 - No new tables or seeded records.
+
+
+---
+
+## S58 — Supervisor leave review and cover management (1 January 2027)
+
+### Implemented
+- [x] Team leave approvals workspace at `/community/workforce/approvals`, linked from My employment.
+- [x] Supervisor identity is established by a verified self person-account link matching the employee register's existing `reports_to_person_id` relationship.
+- [x] Supervisors can view pending leave requests from their direct reports only.
+- [x] Supervisors can approve or reject employee-submitted requests with a mandatory reason.
+- [x] A supervisor cannot approve or reject a request they personally submitted; authority administrators retain the exception/oversight route.
+- [x] Supervisors can submit requests on behalf of direct reports, including cover-required categories.
+- [x] Cover employee must be a different active employee in the same authority; overlapping pending or approved cover leave is rejected.
+- [x] Approval rechecks available balance, employee date conflicts and cover availability before recording the debit and decision.
+- [x] Approval, rejection and supervisor submission events are retained in the existing leave event history.
+- [x] Added supervisor-scoped row policies for direct-report employment, leave categories, requests, events and constrained approval balance transactions.
+- [x] No employee, reporting-line, leave, cover, account, membership, appointment or community records were seeded or changed.
+
+### S58 limitations and outstanding
+- [ ] Acting supervisor appointments and time-limited delegation are not implemented.
+- [ ] Multi-level approval chains and authority-configured approval policies remain outstanding.
+- [ ] Supervisors can select cover only from their own direct reports; cross-team cover must be arranged by an authority administrator.
+- [ ] Supervisor requests submitted on behalf of employees require authority-admin approval; supervisors cannot self-approve.
+- [ ] No notifications, reminders, escalations or approval service-level targets.
+- [ ] No calendar/team workload visualisation or payroll/attendance integration.
+- [ ] Leave days remain manually entered; statutory rules, public holidays, accrual and carry-over are not inferred.
+- [ ] Authenticated browser acceptance with real supervisor/direct-report account links remains outstanding.
+- [ ] GitHub CI and Vercel production deployment verification remain outstanding. No Vercel deployment triggered.
+
+### S58 database changes
+- Migrations: `supabase/migrations/20270101002500_supervisor_leave_review_and_cover.sql` and `supabase/migrations/20270101002600_supervisor_leave_review_read_scope.sql`.
+- Added invoker RPC `supervisor_submit_workforce_leave_request`.
+- Extended invoker RPC `decide_workforce_leave_request` to support verified direct supervisors and authority administrators, while preventing submitter self-approval.
+- Added direct-supervisor RLS policies for request visibility, submission, decision, event history, employment-register rows, leave categories and tightly constrained approved-leave balance debits.
+- No new tables or seeded records.
