@@ -3292,7 +3292,7 @@ This milestone implements an employee register and basic employment administrati
 - [x] Added an atomic database start gate with a row lock, active-run lease and minimum-interval enforcement. Concurrent invocations are skipped; expired worker-run leases are recorded as failed before a new run is allowed.
 - [x] Added run history for scheduled/manual, completed/failed/skipped invocations, skip reasons, counts, timestamps and bounded error codes.
 - [x] Added aggregate 24-hour metrics and the latest 20 run records. Monitoring responses contain no recipient contact details, message content or provider secrets.
-- [x] Added a bearer-protected control/status endpoint at `/api/internal/notification-worker/control`.
+- [x] Added a separately bearer-protected control/status endpoint at `/api/internal/notification-worker/control`, using `NOTIFICATION_WORKER_CONTROL_SECRET` rather than the scheduler's `NOTIFICATION_WORKER_SECRET`.
 - [x] Worker run completion records claimed, eligible, suppressed, lease-lost and deferred counts. Provider submissions and messages sent are constrained to zero.
 - [x] Operational tables have RLS enabled and no direct access for public, anon or authenticated roles. Operational RPCs are SECURITY DEFINER with an empty search_path and EXECUTE is service_role-only.
 - [x] S93 remains dry-run only. No email/SMS provider or provider submission path was introduced.
@@ -3308,6 +3308,7 @@ This milestone implements an employee register and basic employment administrati
 
 ### S93 activation requirements — deliberately not completed
 - [ ] Add `NOTIFICATION_WORKER_URL` and `NOTIFICATION_WORKER_SECRET` as encrypted GitHub Actions repository secrets. The URL must be the full protected worker endpoint URL.
+- [ ] Configure a separate high-entropy `NOTIFICATION_WORKER_CONTROL_SECRET` in the hosting environment for operator status/control calls; do not reuse the scheduler secret.
 - [ ] Add the same high-entropy `NOTIFICATION_WORKER_SECRET` and existing Supabase server credentials to the hosting environment. No secret was generated or copied by this milestone.
 - [ ] Deploy the application before expecting the new route to exist. No Vercel deployment was triggered.
 - [ ] Verify the protected endpoint and control/status route in a controlled environment.
@@ -3317,7 +3318,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Run isolated end-to-end tests for concurrency, cooldown, lease expiry, pause/disable during a run and recovery.
 
 ### S93 verification and safety
-- GitHub Actions unit tests include schedule configuration, bearer-authentication route contracts, worker start-gate ordering, dry-run constraints, operational control allowlists, database default-off/default-paused settings and service-role-only RPC permissions.
+- GitHub Actions unit tests include schedule configuration, separate bearer-authentication route contracts, worker start-gate ordering, dry-run constraints, operational control allowlists, database default-off/default-paused settings and service-role-only RPC permissions.
 - The worker schedule is committed but remains dormant until the two GitHub Actions secrets are added. The database control row is independently disabled and paused by default.
 - The existing worker final consent/identity/verified-destination/appointment recheck and lease-token dry-run disposition are retained.
 - No test authority, membership, consent, contact, case, assignment, outbox or delivery-attempt data was created or changed.

@@ -48,7 +48,7 @@ test("worker checks operational gate before claiming and records run completion"
 });
 test("worker control endpoint requires the bearer secret and allowlists actions", () => {
   assert.match(controlRoute, /safeSecretMatch/);
-  assert.match(controlRoute, /NOTIFICATION_WORKER_SECRET/);
+  assert.match(controlRoute, /NOTIFICATION_WORKER_CONTROL_SECRET/);
   assert.match(controlRoute, /pause.*resume.*enable.*disable.*configure/);
 });
 test("scheduled invocation is limited to one non-overlapping 15-minute workflow", () => {

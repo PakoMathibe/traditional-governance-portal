@@ -14,7 +14,7 @@ function response(body: Record<string, unknown>, status = 200) {
 function authorised(request: NextRequest) {
   return safeSecretMatch(
     request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null,
-    process.env.NOTIFICATION_WORKER_SECRET
+    process.env.NOTIFICATION_WORKER_CONTROL_SECRET
   );
 }
 
