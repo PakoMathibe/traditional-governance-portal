@@ -2223,3 +2223,37 @@ This milestone implements an employee register and basic employment administrati
 - Added direct-supervisor RLS policies for request visibility, submission, decision, event history, employment-register rows, leave categories and tightly constrained approved-leave balance debits.
 - Follow-up database corrections ensure the request decision is written before the linked ledger debit in the same transaction, and validate nominated cover staff as another active direct report of the same verified supervisor.
 - No new tables or seeded records.
+
+
+---
+
+## S59 — Workforce leave calendar (1 January 2027)
+
+### Implemented
+- [x] Authority-admin leave calendar at `/official/workforce/calendar`, linked from the workforce register and leave management workspace.
+- [x] Community employee/supervisor calendar at `/community/workforce/calendar`, linked from My employment and My leave.
+- [x] Calendar displays approved leave and pending requests that overlap the selected month; pending requests are visually distinct and explicitly provisional.
+- [x] Authority administrators see the authority-scoped workforce calendar; employees see their own leave; verified supervisors also see leave for their recorded direct reports, subject to existing row policies.
+- [x] Calendar month navigation, Monday-first month grid, compact mobile layout, monthly entry list and counts for visible, approved and pending entries.
+- [x] Displays employee, leave category, date range, status and recorded cover assignment; private request reasons are not shown.
+- [x] Calendar dates use the Africa/Johannesburg local calendar; no working-day, public-holiday, statutory entitlement or accrual assumptions are made.
+- [x] No new database tables, functions, migrations or seeded records; existing leave records and access policies are reused.
+- [x] No employee, leave, account, membership, appointment or community records were seeded or modified.
+
+### S59 limitations and outstanding
+- [ ] In-app notifications, email/SMS reminders, configurable notification templates, delivery tracking and escalation.
+- [ ] Calendar filters by employee, department/unit, leave category and status.
+- [ ] Calendar export (ICS/CSV/PDF) and printable team rosters.
+- [ ] Team availability and cover workload indicators beyond the recorded cover name.
+- [ ] Cross-team cover planning and delegated/acting supervisor relationships.
+- [ ] Working-day and public-holiday calculations, leave-year policy, statutory rules, accrual and carry-over remain unimplemented and must be configured/validated before use.
+- [ ] Pagination beyond the calendar's bounded query limits and multi-employment account switching.
+- [ ] Authenticated browser acceptance with employee, supervisor and authority-admin accounts; current connected database has no workforce employment records.
+- [ ] Production deployment verification.
+
+### S59 verification record
+- Branch: `main`.
+- No database migration required; this milestone reads existing workforce and leave records.
+- The S58 CI run `53159574615` exposed a nullable TypeScript access in the supervisor decision action after ESLint passed. The null narrowing has been corrected in this commit; a new CI run is required to verify the full build.
+- No Supabase data was inserted, updated or deleted.
+- No Vercel deployment triggered.

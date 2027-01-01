@@ -14,8 +14,9 @@ export async function decideTeamLeaveRequest(f:FormData){
  const {s,user}=await signedIn(),id=String(f.get("requestId")??""),decision=String(f.get("decision")??""),reason=String(f.get("reason")??"").trim();
  if(!/^[0-9a-f-]{36}$/i.test(id)||!["approved","rejected"].includes(decision)||reason.length<3||reason.length>2000)fail("invalid");
  const {data:request,error:lookupError}=await s.schema("makgotla").from("workforce_leave_requests").select("authority_id,submitted_by").eq("id",id).maybeSingle();
- if(lookupError||!request||request.submitted_by===user.id)fail("decision_error");
- const {error}=await s.schema("makgotla").rpc("decide_workforce_leave_request",{p_authority_id:request.authority_id,p_leave_request_id:id,p_decision:decision,p_reason:reason});
+ const authorityId=request?.authority_id;
+ if(lookupError||!authorityId||request?.submitted_by===user.id)fail("decision_error");
+ const {error}=await s.schema("makgotla").rpc("decide_workforce_leave_request",{p_authority_id:authorityId,p_leave_request_id:id,p_decision:decision,p_reason:reason});
  if(error){console.error("Supervisor leave decision failed",error.code);fail(error.message?.includes("Insufficient leave balance")?"decision_error":"decision_error");}
  redirect("/community/workforce/approvals?status="+decision);
 }
