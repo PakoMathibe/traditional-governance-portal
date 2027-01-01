@@ -4,13 +4,14 @@ import {verifyOfficialAccess} from "@/lib/auth/official-access";
 import {createClient} from "@/lib/supabase/server";
 import {reportDate} from "@/lib/meeting-pack-distribution-report";
 import {markAssignmentRead} from "./actions";
+type AssignmentNotification={id:string;authority_id:string;case_id:string;event_type:string;title:string;message:string;created_at:string;read_at:string|null};
 export default async function Inbox(){
  const a=await verifyOfficialAccess();
  if(a.status==="unauthenticated")redirect("/official-access");
  if(a.status!=="authorised"||!("membership" in a))redirect("/official?error=unauthorised");
  const db=(await createClient()).schema("makgotla");
  const {data,error}=await db.rpc("my_pack_escalation_case_notifications");
- const rows=data??[],unread=rows.filter(n=>!n.read_at).length;
+ const rows=(data??[]) as AssignmentNotification[],unread=rows.filter(n=>!n.read_at).length;
  return <main className="min-h-screen bg-[#f7f6f1] p-5 text-stone-800"><div className="mx-auto max-w-4xl space-y-5">
  <Link href="/official" className="text-sm font-semibold text-forest-800">← Official workspace</Link>
  <header className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold uppercase text-gold-700">Governance administration · S83</p><h1 className="mt-2 text-2xl font-semibold text-forest-950">My escalation inbox</h1><p className="mt-1 text-sm text-stone-600">Assignment and reassignment updates for your active authority appointments.</p><p className="mt-3 text-sm font-semibold">{unread} unread · {rows.length} recent notifications</p></header>

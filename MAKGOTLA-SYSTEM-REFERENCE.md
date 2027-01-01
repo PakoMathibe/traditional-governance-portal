@@ -2953,5 +2953,5 @@ This milestone implements an employee register and basic employment administrati
 ### S84 verification record
 - Supabase migration applied successfully. Function signatures and authenticated EXECUTE grants were verified.
 - The first migration attempt exposed an SQL ordering alias issue and was corrected before successful application; no partial schema change was left behind by the failed attempt.
-- S83 GitHub Actions run 53178995234 failed only at ESLint because the pre-existing escalation settings page called `Date.now()` during render. This milestone removes that lint violation; TypeScript and production build were skipped by that run.
+- S83 GitHub Actions run 53178995234 failed ESLint because the escalation settings page called `Date.now()` during render. The subsequent S84 validation run 53179678575 passed ESLint but failed TypeScript on two implicit-any parameters in the S83 personal inbox; the notification centre commit adds explicit notification typing and uses a server-clock helper for the deadline check. A fresh CI run is required to confirm all three stages.
 - No existing community or Bafokeng/demo records were changed. No Vercel deployment triggered.
