@@ -3720,8 +3720,8 @@ A module is not marked production-ready merely because its route renders. Each f
 ### S101 boundaries and outstanding work
 - This milestone manages only the two official role codes currently supported by `verifyOfficialAccess()`. It does not claim configurable custom role permissions are implemented.
 - Account invitations, new account creation, email delivery, platform administrator permission assignment and custom authority permission sets remain outside this screen.
-- [ ] Apply the additive membership audit/delete-protection migration and verify the triggers and function privileges.
-- [ ] Run ESLint, all automated tests, TypeScript and production build.
+- [x] Apply the additive membership audit/delete-protection migration and verify both triggers, empty function search paths and no direct anon/authenticated EXECUTE privileges.
+- [x] CI run `53204074605` passed ESLint, all 43 automated tests, TypeScript and production build; Pages run `53204072973` also passed.
 - [ ] Complete browser acceptance with the existing authority-admin test account and a controlled existing verified account.
 - [ ] Complete cross-authority negative tests, including a user ID belonging only to another authority.
 - [ ] Design and implement a separately governed configurable authority permission catalogue and role-to-permission model before adding custom role codes to the authentication layer.
@@ -3730,3 +3730,13 @@ A module is not marked production-ready merely because its route renders. Each f
 - [x] Self-lockout and last-administrator safeguards account for future start dates and already-expired end dates, not only membership status and role.
 - [x] Existing legacy role codes remain visible for audit review but are read-only in this screen; the form does not silently coerce them into one of the two supported roles.
 - [x] Added explicit null-safe access for the server-only account lookup after its fail-closed existence checks.
+
+### S101 migration and CI record
+- Supabase migration applied: `20270101242000_authority_membership_admin_audit`.
+- Read-only verification confirmed `authority_memberships_audit` and `authority_memberships_no_delete` triggers are installed.
+- Both private trigger functions have an empty search path and no direct EXECUTE privilege for `anon` or `authenticated`.
+- CI run `53204074605`: 43/43 tests passed, ESLint passed, TypeScript passed and production build passed.
+- Pages workflow `53204072973`: success.
+- Source commit: `0bb9859b79eea1c02ae1f9f8c99cdfc248aac4e2`.
+- No new account or official membership was created. No existing membership, authority record or Bafokeng/demo record was changed during implementation or migration.
+- No Vercel deployment was triggered.
