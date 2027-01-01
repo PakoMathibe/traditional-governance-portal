@@ -32,10 +32,9 @@ export async function createOfficialMembership(formData:FormData){
  const supabase=await createClient(),scopedUnit=await validateUnit(supabase,access.membership.authority_id,roleCode,unitId);
  const admin=createAdminClient();
  const {data:profile,error:profileError}=await admin.schema("makgotla").from("user_profiles").select("user_id,username").eq("username",username).maybeSingle();
- if(profileError)fail("unavailable");if(!profile)fail("account-not-found");
+ if(profileError)fail("unavailable");if(!profile)fail("account-not-eligible");
  const {data:userResult,error:userError}=await admin.auth.admin.getUserById(profile!.user_id);
- if(userError||!userResult.user)fail("account-not-found");
- if(!userResult.user!.email_confirmed_at)fail("email-unverified");
+ if(userError||!userResult.user||!userResult.user.email_confirmed_at)fail("account-not-eligible");
  const {data:existing,error:existingError}=await supabase.schema("makgotla").from("authority_memberships").select("id").eq("authority_id",access.membership.authority_id).eq("user_id",profile!.user_id).in("membership_status",["active","pending"]).limit(1);
  if(existingError)fail("unavailable");if(existing&&existing.length)fail("membership-exists");
  const {error}=await supabase.schema("makgotla").from("authority_memberships").insert({
