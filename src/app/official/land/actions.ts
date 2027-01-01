@@ -273,7 +273,7 @@ export async function addLandApplicationInternalNote(formData: FormData) {
     created_by:access.user.id,
   });
   if (error) { console.error("Land internal note creation failed",error.code); fail("note-save-failed"); }
-  redirect("/official/land?status=note-saved");
+  redirect(`/official/land/applications/${applicationId}?status=note-saved`);
 }
 
 
@@ -292,7 +292,7 @@ export async function requestLandApplicationInformation(formData:FormData){
   request_text:requestText,due_date:dueDate||null,requested_by:access.user.id
  });
  if(error){console.error("Land information request creation failed",error.code);fail("request-create-failed");}
- redirect("/official/land?status=information-requested");
+ redirect(`/official/land/applications/${applicationId}?status=information-requested`);
 }
 
 export async function closeLandInformationRequest(formData:FormData){

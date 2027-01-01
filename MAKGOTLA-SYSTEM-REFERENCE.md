@@ -1810,3 +1810,20 @@ No feature in this matrix should be reclassified as complete solely because its 
 - Schema inspection confirms the current proof-of-residence application record has no assignee or due-date field; land applications have reviewer fields but no general assignment model. The registration request model likewise has reviewer fields, not an interoperable case assignment record. Reusing the reviewer field as an assignee would conflate assignment with a completed review and is intentionally avoided.
 - A proper assignment/case-history model requires a separately designed additive data model and its authorised application workflow. It should be implemented as its own milestone rather than represented by UI-only controls or misleading use of review fields.
 - CI for this commit must complete before the milestone can be called build-verified. Authenticated multi-account browser acceptance remains outstanding.
+
+
+## S49 — Premium Land Application Case Workspace (2027-01-01)
+
+### Implemented
+
+- Added a dedicated authority-admin case workspace at `/official/land/applications/[id]`, linked from the combined intake queue for land/PTO applications.
+- Presents applicant and request details, parcel metadata, supporting-document metadata, workflow event history, internal staff notes, and applicant-facing information requests in a consolidated two-column workspace.
+- Reuses the existing `land_application_internal_notes`, `land_application_information_requests`, `land_application_events`, and `land_application_documents` records and existing server actions. Internal notes are clearly distinguished from applicant-facing information requests.
+- Existing request due dates and response history are visible. Case workspace is authority-scoped and does not expose private file URLs; file access remains in the existing land-document workflow.
+- Improved the intake page visual hierarchy, spacing, card treatment, hover feedback, typography and navigation labels.
+- No schema changes, data changes, or new accounts. The existing land case workflow is not misrepresented as assignment: assignee/reassignment, official personal application queue, and assignment history remain deferred.
+
+### Deferred / acceptance
+
+- A unified cross-service assignment model, assignment to appointed officials, due dates/SLA for case ownership, reassignment history and personal queue remain future work.
+- Browser-based multi-account acceptance is still required. CI and the Vercel deployment result are tracked separately from this source change.

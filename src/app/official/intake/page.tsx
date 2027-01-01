@@ -67,7 +67,7 @@ export default async function OfficialIntakePage({ searchParams }: { searchParam
     ...((landResult.data ?? []) as Land[]).map((entry) => ({
       id: entry.id, reference: entry.application_number, kind: "land" as const,
       applicant: personName(entry.applicant_person_id), description: [entry.application_type, entry.proposed_use].filter(Boolean).join(" · "),
-      status: entry.status, submittedAt: entry.submitted_at, href: "/official/land",
+      status: entry.status, submittedAt: entry.submitted_at, href: `/official/land/applications/${entry.id}`,
     })),
     ...((registrationResult.data ?? []) as Registration[]).map((entry) => ({
       id: entry.id, reference: "Registration review", kind: "registration" as const,
@@ -91,33 +91,33 @@ export default async function OfficialIntakePage({ searchParams }: { searchParam
     registration: items.filter((item) => item.kind === "registration").length,
   };
 
-  return <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
-    <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8">
+  return <main className="min-h-screen bg-[#f3f5f2] text-stone-800">
+    <header className="border-b border-stone-200/80 bg-white/95 shadow-[0_8px_30px_-28px_rgba(15,23,42,0.35)] backdrop-blur">
+      <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8">
         <Link href="/official" className="text-sm font-semibold text-forest-800">← Governance workspace</Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Authority administration</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-forest-950 sm:text-3xl">Application intake</h1><p className="mt-2 text-sm text-stone-500">A combined view of current registration, proof-of-residence and land/PTO intake.</p></div>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Authority administration</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-forest-950 sm:text-4xl">Application intake</h1><p className="mt-2 text-sm text-stone-500">One workspace for new community registrations, residence certificates and land/PTO applications.</p></div>
           <Link href="/official/registrations" className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Review registrations</Link>
         </div>
       </div>
     </header>
-    <div className="mx-auto max-w-7xl space-y-7 px-5 py-8 sm:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-8 px-5 py-8 sm:px-8">
       {loadError ? <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some intake records could not be loaded. The totals and list may be incomplete. Refresh the page; if the problem continues, contact the system administrator.</p> : null}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {[["All records", counts.total], ["Awaiting action", counts.pending], ["Registrations", counts.registration], ["Proof of residence", counts.proof], ["Land / PTO", counts.land]].map(([label, value]) => <article key={String(label)} className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-xs uppercase tracking-wide text-stone-500">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums text-forest-950">{value}</p></article>)}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {[["All records", counts.total], ["Awaiting action", counts.pending], ["Registrations", counts.registration], ["Proof of residence", counts.proof], ["Land / PTO", counts.land]].map(([label, value]) => <article key={String(label)} className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_12px_32px_-28px_rgba(15,23,42,0.4)] transition hover:-translate-y-0.5 hover:shadow-md"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums text-forest-950">{value}</p></article>)}
       </section>
-      <form method="get" className="grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-[1fr_180px_190px_auto] sm:items-end">
+      <form method="get" className="grid gap-4 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:grid-cols-[1fr_180px_190px_auto] sm:items-end">
         <div><label htmlFor="q" className="mb-1.5 block text-sm font-medium text-stone-700">Search applications</label><input id="q" name="q" defaultValue={query} maxLength={100} placeholder="Reference, applicant or description" className="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm"/></div>
         <div><label htmlFor="kind" className="mb-1.5 block text-sm font-medium text-stone-700">Application type</label><select id="kind" name="kind" defaultValue={kind} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm"><option value="all">All types</option><option value="registration">Registration</option><option value="proof">Proof of residence</option><option value="land">Land / PTO</option></select></div>
         <div><label htmlFor="status" className="mb-1.5 block text-sm font-medium text-stone-700">Status</label><select id="status" name="status" defaultValue={status} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm">{statuses.map((value) => <option key={value} value={value}>{value === "all" ? "All statuses" : value.replaceAll("_", " ")}</option>)}</select></div>
         <div className="flex gap-2"><button className="rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800">Apply</button><Link href="/official/intake" className="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700">Clear</Link></div>
       </form>
-      <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <section className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_16px_40px_-32px_rgba(15,23,42,0.45)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4"><h2 className="font-semibold text-forest-950">Intake records</h2><p className="text-xs text-stone-500">{filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length} matching · {items.length} loaded</p></div>
         {filtered.length === 0 ? <div className="px-6 py-14 text-center"><h3 className="font-semibold text-forest-950">No matching applications</h3><p className="mt-2 text-sm text-stone-500">Try another search or clear the filters.</p></div> :
-          <div className="divide-y divide-stone-100">{pageItems.map((item) => <article key={item.kind + item.id} className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="divide-y divide-stone-100">{pageItems.map((item) => <article key={item.kind + item.id} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-stone-50/80 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-stone-100 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-stone-600">{item.kind === "proof" ? "Proof of residence" : item.kind === "land" ? "Land / PTO" : "Registration"}</span><span className={"rounded-full px-2.5 py-1 text-xs font-semibold capitalize " + statusClass(item.status)}>{item.status.replaceAll("_", " ")}</span></div><h3 className="mt-2 font-semibold text-forest-950">{item.reference}</h3><p className="mt-1 text-sm text-stone-700">{item.applicant}</p><p className="mt-1 text-sm text-stone-500">{item.description}</p><p className="mt-2 text-xs text-stone-400">Received {dateLabel(item.submittedAt)}</p></div>
-            <Link href={item.href} className="inline-flex w-fit shrink-0 rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-forest-900 hover:bg-stone-50">Open workflow <span aria-hidden="true" className="ml-2">→</span></Link>
+            <Link href={item.href} className="inline-flex w-fit shrink-0 rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-forest-900 hover:bg-stone-50">Open case <span aria-hidden="true" className="ml-2">→</span></Link>
           </article>)}</div>}
       </section>
       {filtered.length > pageSize ? <nav aria-label="Application intake pages" className="flex items-center justify-between rounded-xl border border-stone-200 bg-white px-5 py-4"><p className="text-sm text-stone-600">Page {currentPage} of {totalPages}</p><div className="flex gap-2">{currentPage > 1 ? <Link href={`/official/intake?q=${encodeURIComponent(query)}&kind=${kind}&status=${status}&page=${currentPage - 1}`} className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-700">Previous</Link> : null}{currentPage < totalPages ? <Link href={`/official/intake?q=${encodeURIComponent(query)}&kind=${kind}&status=${status}&page=${currentPage + 1}`} className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-700">Next</Link> : null}</div></nav> : null}
