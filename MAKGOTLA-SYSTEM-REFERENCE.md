@@ -2821,3 +2821,17 @@ This milestone implements an employee register and basic employment administrati
 - [ ] External delivery, receipts and retries; notification creation is not proof of reading.
 - [ ] Full reminder history pagination and edition selector pagination.
 - [ ] CI and production verification.
+
+## S77 — Meeting pack acknowledgement escalation management
+
+### Implemented
+- [x] Per-edition configurable deadline, enabled flag, cooldown and verified escalation recipient IDs.
+- [x] Authority-admin dashboard with outstanding count, deadline status, manual escalation and recent attempt history.
+- [x] Active editions only for escalation; transaction lock, per-recipient cooldown and notification preference gate.
+- [x] Migration 20270101174348_meeting_pack_acknowledgement_escalation.sql; no existing community records changed.
+
+### Outstanding
+- [ ] Automatic scheduled escalation (currently manual), full history pagination and CSV export.
+- [ ] Recipient picker (currently verified person IDs), notification preference UI for escalation event.
+- [ ] Browser acceptance, concurrency and preference tests; CI and production verification.
+- [ ] External delivery and delivery receipts.

@@ -1,0 +1,41 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {verifyOfficialAccess} from "@/lib/auth/official-access";
+import {createClient} from "@/lib/supabase/server";
+import {distributionReport,reportDate} from "@/lib/meeting-pack-distribution-report";
+import {escalationAction} from "./actions";
+export default async function Escalation({searchParams}:{searchParams:Promise<{edition?:string;status?:string}>}){
+ const a=await verifyOfficialAccess();if(a.status==="unauthenticated")redirect("/official-access");
+ if(a.status!=="authorised"||a.membership.role_code!=="authority_admin")redirect("/official?error=unauthorised");
+ const q=await searchParams,back="/official/meetings/pack/distribution";
+ if(!q.edition)return <main className="p-6"><Link href={back}>Select an edition in the distribution tracker</Link></main>;
+ const id=q.edition, report=await distributionReport(a.membership.authority_id,id);
+ if(!report)return <main className="p-6">Edition not found. <Link href={back}>Back</Link></main>;
+ const db=(await createClient()).schema("makgotla");
+ const [settings,history,events]=await Promise.all([
+ db.from("pack_escalation_settings").select("*").eq("authority_id",a.membership.authority_id).eq("publication_id",id).maybeSingle(),
+ db.from("pack_escalation_history").select("*").eq("authority_id",a.membership.authority_id).eq("publication_id",id).order("created_at",{ascending:false}).limit(100),
+ db.from("governance_meeting_pack_publication_events").select("event_type").eq("authority_id",a.membership.authority_id).eq("publication_id",id).in("event_type",["withdrawn","superseded"])
+ ]);
+ const s=settings.data,active=!events.error&&!events.data?.length,overdue=!!s&&Date.now()>=new Date(s.deadline).getTime(), outstanding=report.rows.filter(x=>!x.complete).length;
+ const deadline=s?new Date(new Date(s.deadline).getTime()+7200000).toISOString().slice(0,16):"";
+ return <main className="min-h-screen bg-stone-50 p-5 text-stone-800"><div className="mx-auto max-w-4xl space-y-5">
+ <Link href={back+"?edition="+encodeURIComponent(id)}>← Distribution tracker</Link>
+ <header className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold uppercase">Governance administration · S77</p><h1 className="text-2xl font-semibold">Acknowledgement escalation</h1><p>{report.pub.meeting_title} · Edition {report.pub.publication_number}</p></header>
+ {q.status&&<p role="status">{q.status==="ok"?"Operation completed.":"Operation failed; check settings and edition eligibility."}</p>}
+ {(settings.error||history.error||events.error)&&<p role="alert">Some escalation data could not be loaded.</p>}
+ <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Escalation status</h2><p>{outstanding} outstanding · {overdue?"Deadline passed":"Not overdue"} · {active?"Active edition":"Inactive edition"}</p><p>{s?"Deadline: "+reportDate(s.deadline)+" SAST":"No deadline configured"}</p></section>
+ <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Escalation rules</h2>
+ <form action={escalationAction} className="mt-3 grid gap-3"><input type="hidden" name="edition" value={id}/><input type="hidden" name="operation" value="save"/>
+ <label>Deadline (SAST)<input className="block rounded border p-2" type="datetime-local" name="deadline" required defaultValue={deadline}/></label>
+ <label>Repeat cooldown (hours)<input className="block rounded border p-2" type="number" min="1" max="720" name="hours" required defaultValue={s?.cooldown_hours??24}/></label>
+ <label>Verified recipient person IDs (comma separated)<textarea className="block w-full rounded border p-2" name="recipients" defaultValue={(s?.recipient_ids??[]).join(", ")}/></label>
+ <label><input type="checkbox" name="enabled" defaultChecked={s?.enabled??false}/> Enable escalation</label>
+ <button disabled={!active||!!settings.error} className="rounded-lg bg-forest-950 px-4 py-2 text-white">Save rules</button></form>
+ <p className="mt-3 text-sm">Escalation is manual. Only verified recipients in this authority are accepted. Notification preferences and cooldown apply.</p>
+ {active&&s?.enabled&&overdue&&outstanding>0&&<form action={escalationAction}><input type="hidden" name="edition" value={id}/><input type="hidden" name="operation" value="run"/><button className="mt-3 rounded-lg bg-forest-950 px-4 py-2 text-white">Run escalation</button></form>}</section>
+ <section className="rounded-xl border bg-white p-5"><h2 className="text-lg font-semibold">Escalation history</h2><p className="text-sm">Latest 100 attempts. Notification creation is not proof of delivery.</p>
+ {!history.error&&!history.data?.length&&<p>No attempts recorded.</p>}
+ {history.data?.map(h=><p key={h.id} className="mt-2 text-sm">{reportDate(h.created_at)} SAST · {h.recipient_id} · {h.outstanding_count} outstanding · {h.notification_created?"Created":"Suppressed"}</p>)}</section>
+ </div></main>;
+}
