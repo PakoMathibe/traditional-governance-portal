@@ -20,7 +20,7 @@ test("unit type and unit mutations always carry the current authority scope",()=
 test("unit creation requires an active local type and a valid parent that allows children",()=>{
  assert.match(actions,/!type\|\|!type\.is_active/);
  assert.match(actions,/parent\.status!==\"active\"/);
- assert.match(actions,/!parentType\.all
+ assert.match(actions,/!parentType\.is_active\|\|!parentType\.allows_children/);
 ows_children/);
 });
 
