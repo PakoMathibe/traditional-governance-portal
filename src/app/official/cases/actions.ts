@@ -36,13 +36,17 @@ function validDate(value: string) {
 
 export async function assignApplicationCaseAction(formData: FormData) {
   const access = await requireAuthorityAdmin();
-  const serviceType = value(formData, "serviceType", 40) as ServiceType;
+  const serviceTypeValue = value(formData, "serviceType", 40);
+  if (!["proof_of_residence", "land_application", "community_registration"].includes(serviceTypeValue)) result("invalid");
+  const serviceType = serviceTypeValue as ServiceType;
   const applicationId = value(formData, "applicationId", 64);
   const assigneeUserId = value(formData, "assigneeUserId", 64);
   const dueDate = value(formData, "dueDate", 10);
   const reason = value(formData, "reason", 1000);
-  if (!(serviceType in serviceTables) || !uuid.test(applicationId) || !uuid.test(assigneeUserId)
+  if (!uuid.test(applicationId) || !uuid.test(assigneeUserId)
       || !validDate(dueDate) || reason.length < 3) result("invalid");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
+  if (dueDate && dueDate < today) result("invalid");
 
   const admin = createAdminClient();
   const now = new Date().toISOString();
@@ -53,6 +57,7 @@ export async function assignApplicationCaseAction(formData: FormData) {
     .eq("user_id", assigneeUserId)
     .eq("role_code", "governance_official")
     .eq("membership_status", "active")
+    .not("governance_unit_id", "is", null)
     .or(`starts_at.is.null,starts_at.lte.${now}`)
     .or(`ends_at.is.null,ends_at.gt.${now}`)
     .limit(1)
