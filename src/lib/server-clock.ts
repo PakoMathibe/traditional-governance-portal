@@ -1,0 +1,1 @@
+export function currentEpochMilliseconds(): number {\n  return Date.now();\n}\n
