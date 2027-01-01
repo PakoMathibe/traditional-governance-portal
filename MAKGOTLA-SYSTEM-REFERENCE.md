@@ -2337,3 +2337,40 @@ This milestone implements an employee register and basic employment administrati
 - Supabase verification confirmed both new tables, all six row policies, both updated private functions and the active existing reminder cron job.
 - New rule/preference rows, workforce notification rows, employee records and leave requests all remain at zero.
 - No Vercel deployment triggered.
+
+
+---
+
+## S62 — Unified Community Notification Inbox (1 January 2027)
+
+### Implemented
+- [x] Reworked the existing /community/notifications page into one chronological notification feed rather than separate module-specific sections.
+- [x] Combines four existing sources without copying or moving their records: succession/family notifications, workforce leave notifications, governance document notifications and community announcement deliveries.
+- [x] Each feed item displays its source category, title, message, read/unread state, authority/source label and South African local date/time.
+- [x] Added source filtering, read/unread filtering and text search across notification title, message and authority label.
+- [x] Unread and total counts are calculated from the combined feed, before applying filters.
+- [x] Each item links to its existing module destination. Read acknowledgements call the existing source-specific workflow, so the original module record remains the source of truth.
+- [x] Announcement read acknowledgement now returns to the unified inbox and reports success/errors consistently.
+- [x] Existing workforce notification preferences remain accessible from the inbox.
+- [x] Existing records are queried directly; no notification duplication, migration, backfill or seed data was introduced.
+- [x] No database schema or existing authority/community/workforce/demo records were changed.
+
+### S62 data and loading behaviour
+- Succession, workforce and announcement feeds are each limited to the latest 100 available records per source; document notifications are returned by the existing current-user database function.
+- Feed chronology is assembled in the server-rendered page using the source event timestamp. Announcement deliveries use their announcement's published timestamp because the delivery table does not store a separate creation timestamp.
+- If one source fails to load, the page still displays available sources and shows a visible incomplete-feed warning.
+- Notification preferences remain workforce-leave-specific from S61. This milestone unifies presentation and read acknowledgement, not yet all module-level event configuration.
+
+### S62 limitations and outstanding
+- [ ] Governance meeting invitations, meeting changes, resolution assignments/progress, application/case updates, land/PTO and other service workflows do not yet all emit records into this unified feed.
+- [ ] Authority-wide event subscriptions and templates for all modules remain outstanding; the existing authority configuration currently covers workforce leave events.
+- [ ] Pagination or incremental loading beyond the latest 100 records per source is not implemented.
+- [ ] Bulk mark-as-read, archive, snooze and notification retention controls are not implemented.
+- [ ] Email/SMS delivery, quiet hours, digests and delivery receipts remain outstanding.
+- [ ] Full browser acceptance with populated test notifications across all four sources remains outstanding; connected announcement delivery table currently has zero rows.
+- [ ] GitHub CI for this commit must complete. No Vercel production deployment is triggered by this milestone.
+
+### S62 verification record
+- S61 GitHub Actions run 53161883911 completed successfully: dependency installation, ESLint, TypeScript and production build.
+- Database metadata was checked for the four source tables and existing document/announcement read RPCs. Announcement delivery rows currently total zero.
+- No database migration was required for S62.
