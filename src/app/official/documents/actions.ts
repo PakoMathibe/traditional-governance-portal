@@ -51,9 +51,10 @@ export async function changeDocumentStatus(form:FormData) {
   if(readError||!current) go("error");
   const allowed:Record<string,string[]>={draft:["submitted"],submitted:["approved","rejected"],rejected:["draft"],approved:["published","archived"],published:["archived"],archived:[]};
   if(!allowed[current.document_status]?.includes(next)) go("invalid");
+  if(next==="rejected"&&notes.length<5) go("invalid");
   const patch:Record<string,unknown>={document_status:next,updated_at:new Date().toISOString()};
   if(["approved","rejected"].includes(next)){patch.reviewed_by=a.user.id;patch.reviewed_at=new Date().toISOString();}
-  if(notes) patch.description=notes;
+  if(["approved","rejected"].includes(next)) patch.review_notes=notes||null;
   const {error}=await db.schema("makgotla").from("governance_documents").update(patch).eq("id",id).eq("authority_id",a.membership.authority_id).eq("document_status",current.document_status);
   if(error) go("error");
   revalidatePath("/official/documents"); go("updated");

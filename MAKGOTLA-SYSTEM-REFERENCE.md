@@ -1611,3 +1611,9 @@ Next delivery:
 
 - Added authority-scoped server-side search by title, reference and filename, category/status/body filters and 25-record pagination. Filtered CSV export contains register metadata only, not private file paths or signed links. Export is limited to 5,000 matching records and neutralises spreadsheet formula prefixes.
 - Export and register remain authority-admin only. No schema or existing data changes. Search accepts letters, numbers, spaces, dots and hyphens; other characters are stripped. Authenticated browser and cross-authority export tests remain pending.
+
+
+### S32 — Document review decisions
+
+- Approval and return decisions require a signed-in reviewer different from both the original uploader and the current version uploader. Return requires a reason of at least five characters; review notes are stored separately from the document description and included in the existing audit trail.
+- Database workflow trigger enforces the decision rule; the administrator interface collects review notes. Existing records are preserved. Configurable approval permissions, a dedicated review queue and authenticated multi-account acceptance tests remain deferred. Two distinct authority administrators are needed to complete review.
