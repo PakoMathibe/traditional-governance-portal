@@ -3626,3 +3626,8 @@ A module is not marked production-ready merely because its route renders. Each f
 - [ ] Review the wider platform-admin/authority-admin/governance-official role and permission configuration paths; this milestone does not claim that configurable RBAC or all authority administration is complete.
 - [ ] Continue the core administration route-by-route review for governance-unit lifecycle, authority settings, role/permission templates, official access and cross-authority negative tests.
 - [ ] Complete the remaining S98 production acceptance checks before marking the core administration phase complete.
+
+### S99 CI correction
+- [x] The first S99 CI run confirmed ESLint passed but exposed one false-negative in the new history-format test: its regular expression expected a different JavaScript string representation than the source uses.
+- [x] Corrected the test to assert the decision-history components without depending on the exact concatenation syntax.
+- [ ] Rerun the complete CI pipeline; TypeScript and production build were skipped by the first run because the test step failed.

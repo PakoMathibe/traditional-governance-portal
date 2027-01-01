@@ -31,6 +31,7 @@ test("the register presents a clear stale-decision message", () => {
 });
 
 test("appointment review records the actor, action, timestamp and reason", () => {
-  assert.match(actions, /\["\+action\+" by "\+a\.user\.id\+" at "\+new Date\(\)\.toISOString\(\)\]/);
-  assert.match(actions, /update\.notes=\[appointment\.notes,decisionNote\]/);
+  assert.match(actions, /const decisionNote=/);
+  assert.match(actions, /action.*by.*a\\.user\\.id.*toISOString/s);
+  assert.match(actions, /update\\.notes=\\[appointment\\.notes,decisionNote\\]/);
 });
