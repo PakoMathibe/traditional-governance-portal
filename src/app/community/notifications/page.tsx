@@ -117,7 +117,7 @@ export default async function CommunityNotificationsPage({
           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Your updates</p>
           <h1 className="mt-1 text-2xl font-semibold text-forest-950">Notifications</h1>
           <p className="mt-1 text-sm text-stone-500">Governance, document, family and workforce updates sent to your verified community identity.</p>
-          <Link href="/community/notifications/preferences" className="mt-3 inline-flex rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-stone-50">Manage workforce notification preferences →</Link>
+          <Link href="/community/notifications/preferences" className="mt-3 inline-flex rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-stone-50">Manage notification preferences →</Link>
         </div>
       </header>
 
@@ -149,7 +149,7 @@ export default async function CommunityNotificationsPage({
                 <p className="mt-2 text-sm leading-6 text-stone-700">{item.message}</p><p className="mt-2 text-xs text-stone-500">{authorities.find((authority) => authority.id === item.authority_id)?.name ?? "Traditional authority"} · {dateLabel(item.created_at)}</p>
               </div>
               {!item.read_at ? <form action={markGovernanceWorkflowNotificationRead}><input type="hidden" name="notificationId" value={item.id}/><button className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-stone-50">Mark as read</button></form> : null}</div>
-              <Link href={item.event_type === "rsvp_response" ? "/official/meetings/invitations" : item.source_type === "meeting_invitation" || item.source_type === "meeting_update" ? "/community/calendar" : "/community"} className="mt-3 inline-flex text-xs font-semibold text-forest-800 underline underline-offset-4">{item.event_type === "rsvp_response" ? "Open meeting RSVP register →" : item.source_type === "meeting_invitation" || item.source_type === "meeting_update" ? "Open meeting calendar →" : "Open community portal →"}</Link>
+              <Link href={item.event_type.startsWith("pack_") ? "/community/calendar/pack/"+item.source_id : item.event_type === "rsvp_response" ? "/official/meetings/invitations" : item.source_type === "meeting_invitation" || item.source_type === "meeting_update" ? "/community/calendar" : "/community"} className="mt-3 inline-flex text-xs font-semibold text-forest-800 underline underline-offset-4">{item.event_type.startsWith("pack_") ? "Open meeting pack →" : item.event_type === "rsvp_response" ? "Open meeting RSVP register →" : item.source_type === "meeting_invitation" || item.source_type === "meeting_update" ? "Open meeting calendar →" : "Open community portal →"}</Link>
             </article>)}
           </div>}
         </section>

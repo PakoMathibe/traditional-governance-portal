@@ -10,7 +10,11 @@ const governanceEvents=[
  {type:"assigned",name:"Resolution action assignments"},
  {type:"progress_updated",name:"Resolution action progress updates"},
  {type:"rsvp_response",name:"Meeting RSVP responses"},
- {type:"rsvp_reminder",name:"Outstanding meeting RSVP reminders"}
+ {type:"rsvp_reminder",name:"Outstanding meeting RSVP reminders"},
+ {type:"pack_published",name:"Meeting pack published"},
+ {type:"pack_superseded",name:"Meeting pack superseded"},
+ {type:"pack_corrected",name:"Meeting pack correction notes"},
+ {type:"pack_withdrawn",name:"Meeting pack withdrawn"}
 ];
 const events=[
  {type:"request_submitted",name:"Leave request submitted"},

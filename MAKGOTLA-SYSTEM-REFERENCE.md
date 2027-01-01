@@ -2755,3 +2755,20 @@ This milestone implements an employee register and basic employment administrati
 - S71 GitHub Actions run 53171912199 completed successfully (ESLint, TypeScript and production build).
 - S72 database migration was applied successfully. Post-migration verification and S72 CI status are recorded after commit.
 - No existing meeting, invitation, publication, acknowledgement, person, account, membership, authority or Bafokeng/demo data was changed.
+
+
+## S73 — Meeting pack notifications and invitee delivery
+
+### Implemented
+- [x] In-app notifications for publication, superseding, correction notes and withdrawal, delivered to verified recipients in the affected edition snapshot.
+- [x] Existing governance inbox, authority rules and personal preferences reused; each event type is configurable. Notifications link to the affected pack and omit document contents and correction/withdrawal notes.
+- [x] Existing notifications and preferences remain intact; no historical notifications backfilled.
+
+### Outstanding
+- [ ] External email, SMS and WhatsApp delivery, delivery receipts and retries.
+- [ ] Browser acceptance with populated fixtures and verification of notification delivery and preference suppression.
+- [ ] Vercel production deployment and live acceptance.
+
+### Database
+- Migration: `supabase/migrations/20270101200000_meeting_pack_notifications.sql`.
+- Recipient and lifecycle-event triggers use the existing governance notification preference gate. No existing meeting or community data is seeded or modified.

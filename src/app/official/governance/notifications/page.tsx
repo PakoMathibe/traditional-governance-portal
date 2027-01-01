@@ -11,7 +11,11 @@ const events=[
  {type:"assigned",name:"Resolution action assignments",description:"Notify a named active governance body member when an action is assigned."},
  {type:"progress_updated",name:"Resolution action progress",description:"Notify the assigned member when action status or progress changes."},
  {type:"rsvp_response",name:"Meeting RSVP responses",description:"Notify the meeting organiser when an invited person accepts, declines or responds tentatively."},
- {type:"rsvp_reminder",name:"Outstanding RSVP reminders",description:"Remind invitees who have not responded within 72 hours of a configured meeting deadline."}
+ {type:"rsvp_reminder",name:"Outstanding RSVP reminders",description:"Remind invitees who have not responded within 72 hours of a configured meeting deadline."},
+ {type:"pack_published",name:"Meeting pack published",description:"Notify verified recipients of the affected edition."},
+ {type:"pack_superseded",name:"Meeting pack superseded",description:"Notify verified recipients of the affected edition."},
+ {type:"pack_corrected",name:"Meeting pack correction notes",description:"Notify verified recipients of the affected edition."},
+ {type:"pack_withdrawn",name:"Meeting pack withdrawn",description:"Notify verified recipients of the affected edition."}
 ];
 type Rule={event_type:string;is_enabled:boolean};
 export default async function GovernanceNotificationSettings({searchParams}:{searchParams:Promise<{status?:string}>}){
