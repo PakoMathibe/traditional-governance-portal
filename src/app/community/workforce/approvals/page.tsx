@@ -12,7 +12,7 @@ const messages:Record<string,string>={submitted:"The leave request was submitted
 export default async function Page({searchParams}:{searchParams:Promise<{status?:string}>}){
  const s=await createClient(),{data:{user},error:userError}=await s.auth.getUser();if(userError||!user)redirect("/login");
  const {data:links,error:linkError}=await s.schema("makgotla").from("person_account_links").select("authority_id,person_id").eq("user_id",user.id).eq("link_type","self").eq("verification_status","verified").limit(20);
- const personIds=[...new Set((links??[]).map(x=>x.person_id))],authorityIds=[...new Set((links??[]).map(x=>x.authority_id))];
+ const personIds=[...new Set((links??[]).map(x=>x.person_id))];
  const {data:employeeRows,error:employeeError}=personIds.length?await s.schema("makgotla").from("workforce_employment_records").select("id,authority_id,person_id,employee_number,job_title,employment_status").in("reports_to_person_id",personIds).eq("employment_status","active").order("employee_number").limit(300):{data:[],error:null};
  const employees=(employeeRows??[]) as Employee[],employeeIds=employees.map(e=>e.id),teamAuthorityIds=[...new Set(employees.map(e=>e.authority_id))];
  const [typeResult,requestResult]=employeeIds.length?await Promise.all([
