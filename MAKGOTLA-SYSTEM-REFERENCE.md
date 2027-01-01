@@ -2411,3 +2411,41 @@ This milestone implements an employee register and basic employment administrati
 - No existing records were inserted, updated or deleted by the migration.
 - S62 GitHub Actions run 53162244275 completed successfully, including ESLint, TypeScript and production build.
 - No Vercel deployment triggered.
+
+
+---
+
+## S64 — Governance notification preferences and authority controls (1 January 2027)
+
+### Implemented
+- [x] Added authority-admin governance notification settings at `/official/governance/notifications`, linked from the Meetings register.
+- [x] Authorities can independently enable or disable six governance workflow event types: meeting invitation, meeting status change, cancellation, rescheduling/time-or-venue change, resolution action assignment and resolution action progress.
+- [x] Added governance event preferences to `/community/notifications/preferences` for every verified person-account identity, not only people with workforce employee records.
+- [x] Individuals can independently enable or disable each of the six governance in-app event types for each verified authority/person identity.
+- [x] A database before-insert trigger applies both authority-level and recipient-level preferences to new governance workflow notifications. Missing settings default to enabled to preserve existing behaviour.
+- [x] Existing notification records and read states are retained. Preferences affect future notifications only.
+- [x] Authority configuration and personal preferences are authority/person scoped with RLS and authenticated grants; no other person's preference can be changed through the community UI.
+- [x] Workforce leave notification settings and delivery behaviour are unchanged.
+- [x] No existing authority, Bafokeng/demo, person, meeting, resolution, membership, account or notification records were seeded or modified.
+
+### S64 database changes
+- Migration: `supabase/migrations/20270101161000_governance_workflow_notification_preferences.sql`.
+- Added `makgotla.governance_workflow_notification_rules` for authority event switches.
+- Added `makgotla.governance_workflow_notification_preferences` for verified person's event preferences.
+- Added a database trigger gate on `makgotla.governance_workflow_notifications` to suppress future events when either the authority or recipient has disabled that event.
+- Both tables have RLS enabled, explicit authenticated grants and row policies scoped to authority administrators or verified person-account owners.
+
+### S64 limitations and outstanding
+- [ ] Governance notification title/message templates are not yet configurable; this milestone adds event switches only.
+- [ ] Event preference controls cover the six S63 meeting/resolution event types. Succession, document, announcement, case and service notifications are not yet included in this governance settings page.
+- [ ] Quiet hours, digest scheduling, channel selection, email/SMS delivery, provider consent, delivery receipts, retry handling and failure queues remain outstanding.
+- [ ] Bulk mark-as-read, archive, snooze and notification retention controls remain outstanding.
+- [ ] Meeting invitation response notifications to organisers, whole-body resolution assignment fan-out, watchers and oversight subscriptions remain outstanding.
+- [ ] Authenticated browser acceptance with populated meeting and resolution fixtures remains outstanding; no test data was inserted.
+- [ ] GitHub CI and Vercel deployment verification are required. No Vercel deployment triggered.
+
+### S64 verification record
+- S63 GitHub Actions run 53162978628 completed successfully, including dependency installation, ESLint, TypeScript and production build.
+- Supabase migration applied successfully.
+- Existing governance workflow notification rows remain unchanged; no notification or preference fixtures were inserted.
+- No Vercel deployment triggered.
