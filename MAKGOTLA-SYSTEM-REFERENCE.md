@@ -2880,3 +2880,16 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Case history pagination, reporting and resolution analytics.
 - [ ] Browser, concurrency and permission acceptance tests with authorised fixtures.
 - [ ] CI and production verification.
+
+
+## S81 — Escalation case register
+
+### Implemented
+- [x] Authority-admin register linked from distribution and escalation management.
+- [x] Authority-wide status totals, status and assigned/unassigned filters, 25-row pagination and links to case detail.
+- [x] Authority-scoped reads; errors shown rather than presenting failed counts as zero. No database migration or data changes.
+
+### Outstanding
+- [ ] Assignee picker, assignment notifications and per-official workload breakdown.
+- [ ] Case history pagination, resolution performance analytics and case SLA definitions (publication acknowledgement deadlines are not case SLAs).
+- [ ] Browser acceptance with authorised fixtures, permission testing, CI and production verification.
