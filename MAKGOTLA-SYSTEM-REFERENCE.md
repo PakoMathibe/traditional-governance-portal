@@ -2607,3 +2607,45 @@ This milestone implements an employee register and basic employment administrati
 - The new agenda table contains zero rows after migration. Existing meeting and governance records were not modified.
 - S67 GitHub Actions run 53166176272 completed successfully, including ESLint, TypeScript and production build.
 - S68 CI is pending after the repository commit. No Vercel deployment triggered.
+
+ 
+---
+
+## S69 — Meeting pack and version-pinned supporting documents (1 January 2027)
+
+### Implemented
+- [x] Added an authority-admin Meeting Pack workspace at `/official/meetings/pack`, linked from the meetings register and structured agenda.
+- [x] Administrators can select a scheduled or held meeting and attach an existing governance document as a general paper or to a specific structured agenda item.
+- [x] Only the current approved or published version of a document in the same authority is eligible. Draft, submitted, rejected and archived records are excluded.
+- [x] Each attachment stores an immutable reference to the exact document and version, including title, category, filename, MIME type, file size and private storage path. Document content is not duplicated.
+- [x] Existing pack entries retain their selected version if a governance document later receives a replacement version. New versions must pass the existing review/publication workflow before attachment.
+- [x] Administrators can open a short-lived signed link to the private file. The existing `makgotla-governance-records` bucket is reused; no new bucket or public file URL is introduced.
+- [x] Pack entries are append-only in this milestone. Authenticated update/delete privileges are not granted.
+- [x] No existing document, version, meeting, agenda item, resolution, invitation, person, account, membership, authority or Bafokeng/demo record was inserted, updated or deleted.
+
+### S69 database changes
+- Migration: `supabase/migrations/20270101180000_meeting_pack_document_snapshots.sql`.
+- Added `makgotla.governance_meeting_pack_documents` with authority, meeting, optional agenda-item, document and exact-version references plus immutable metadata snapshots.
+- Composite foreign keys ensure the agenda item belongs to the same authority and meeting and that the selected document version exists.
+- Added authority/meeting retrieval index and uniqueness constraint to prevent attaching the same version twice to the same meeting/agenda item.
+- RLS is enabled with authority-admin select and insert policies. Inserts require the authenticated attaching user, a scheduled/held meeting in the same authority and a matching current approved/published document version.
+- Authenticated grants are limited to select and insert. No update/delete grant or policy is provided.
+- Existing private governance-record storage is reused. No document copy, notification or public endpoint was created.
+
+### S69 limitations and outstanding
+- [ ] Pack contents are currently a live list of immutable attachment references, not a formally issued/frozen pack with its own publication number, generated PDF, signed manifest or dispatch history.
+- [ ] Pack access is limited to authority administrators. Controlled access for meeting invitees, officials and other authorised participants remains outstanding.
+- [ ] The workspace does not send papers by email, SMS or WhatsApp and does not notify invitees when pack contents change.
+- [ ] Pack cover sheets, combined PDF, print layouts, export and document ordering/reordering remain outstanding.
+- [ ] Per-paper access/download audit, read receipts and acknowledgements remain outstanding.
+- [ ] Attachment withdrawal/removal is not available; a governed amendment history is required first.
+- [ ] The workspace loads at most 200 meetings, 500 agenda items and 500 eligible documents; pagination and large-pack handling remain outstanding.
+- [ ] Authenticated browser acceptance with populated meeting/document fixtures remains outstanding. No test data was inserted.
+- [ ] GitHub CI and Vercel production deployment verification are required. No Vercel deployment triggered.
+
+### S69 verification record
+- Supabase migration applied successfully.
+- The new table has RLS enabled, authority-admin select/insert policies, explicit authenticated select/insert grants and no update/delete grant.
+- The existing governance document register currently contains no records in the connected project, so no live pack attachments were created or changed.
+- S68 GitHub Actions run 53166710451 completed successfully, including ESLint, TypeScript and production build.
+- S69 GitHub CI is pending after the repository commit. No Vercel deployment triggered.
