@@ -1,0 +1,4 @@
+revoke all on makgotla.official_notification_channel_consents from authenticated;
+revoke all on makgotla.official_notification_channel_consent_events from authenticated;
+grant select on makgotla.official_notification_channel_consents to authenticated;
+grant select on makgotla.official_notification_channel_consent_events to authenticated;

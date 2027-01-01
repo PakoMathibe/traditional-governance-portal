@@ -3034,7 +3034,7 @@ This milestone implements an employee register and basic employment administrati
 ### Implemented
 - [x] Added authority-scoped, user-controlled email and SMS consent for official case-assignment notices.
 - [x] Consent can be granted only when the matching Supabase Auth email or phone identity is present and confirmed. The database function independently verifies this against auth.users; the server action also checks auth.getUser().
-- [x] Added separate grant/withdraw actions, versioned terms identifier 2027-01-v1, grant/revocation timestamps and append-only consent event history.
+- [x] Added separate grant/withdraw actions, a required explicit acknowledgement checkbox, versioned terms identifier 2027-01-v1, grant/revocation timestamps and append-only consent event history.
 - [x] Consent changes require an active authority_admin or governance_official appointment for the selected authority. Platform-only administrators cannot grant authority-scoped channel consent.
 - [x] Consent records are scoped to the signed-in user and active authority membership. No client direct-write privileges are granted; state changes use a narrowly scoped authenticated RPC.
 - [x] UI displays masked contact details and verification state. Email addresses and mobile numbers are not copied into Makgotla consent tables.
@@ -3042,7 +3042,8 @@ This milestone implements an employee register and basic employment administrati
 - [x] S86 GitHub Actions run 53181312997 passed ESLint, TypeScript and production build.
 
 ### S87 database changes
-- Migration: supabase/migrations/20270101212000_official_notification_channel_consent.sql.
+- Migrations: supabase/migrations/20270101212000_official_notification_channel_consent.sql and supabase/migrations/20270101213000_official_notification_consent_grants_hardening.sql.
+- The follow-up hardening migration explicitly revokes all direct authenticated table writes and re-grants SELECT only; writes are performed only by the consent RPC.
 - Added makgotla.official_notification_channel_consents for current state and makgotla.official_notification_channel_consent_events for append-only grant/withdrawal history.
 - Added makgotla.set_official_notification_channel_consent(uuid,text,boolean,text). The SECURITY DEFINER function uses an empty search path, derives the user from auth.uid(), validates active appointment, supported channel and terms version, and checks current Auth verification before granting. EXECUTE is revoked from public/anon and granted only to authenticated.
 - RLS is enabled on both tables. Authenticated users can read only their own rows while their appointment is active; direct writes are not granted. The function is the only supported write path.
