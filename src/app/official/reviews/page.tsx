@@ -40,7 +40,7 @@ export default async function ReviewQueue({searchParams}:{searchParams:Promise<R
  {d.reference_number&&<p className="text-sm">Ref: {d.reference_number}</p>}
  {d.review_notes&&<p className="text-sm">Review notes: {d.review_notes}</p>}
  <p className="text-xs text-stone-500">Updated {new Date(d.updated_at).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p>
- <Link href={"/official/documents?q="+encodeURIComponent(d.reference_number||d.title)} className="text-sm font-semibold text-forest-800 underline">Find in document register</Link>
+ <Link href={"/official/documents/"+d.id} className="text-sm font-semibold text-forest-800 underline">Inspect document and history</Link>
  {tab==="submitted"&&(d.uploaded_by===a.user.id?<p className="text-sm text-stone-600">Another administrator must review your submission.</p>:<div className="grid gap-3 md:grid-cols-2">
  <form action={changeDocumentStatus} className="space-y-2"><input type="hidden" name="id" value={d.id}/><input type="hidden" name="next" value="approved"/><input type="hidden" name="returnTo" value="reviews"/><label className="text-sm">Approval notes (optional)<input name="notes" maxLength={1000} className={field}/></label><button className={button}>Approve</button></form>
  <form action={changeDocumentStatus} className="space-y-2"><input type="hidden" name="id" value={d.id}/><input type="hidden" name="next" value="rejected"/><input type="hidden" name="returnTo" value="reviews"/><label className="text-sm">Reason for return<input name="notes" required minLength={5} maxLength={1000} className={field}/></label><button className="rounded-lg border px-4 py-2 text-sm">Return</button></form></div>)}

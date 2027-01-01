@@ -1623,3 +1623,10 @@ Next delivery:
 
 - Added authority-admin review workspace at /official/reviews with pending submissions, approved awaiting publication, returned documents and paginated decision history from document audit events. Counts and records are authority-scoped. Decisions use the existing document workflow and database separation-of-duties rule; current version uploader restrictions remain enforced by the database. Dashboard links to the queue.
 - No database migration or existing data changes. Document inspection remains in the register. Authenticated multi-account acceptance, current-version uploader UI identification, configurable approval roles and production deployment remain pending.
+
+
+### S34 — Governance document inspection and version history
+
+- Added authority-admin document inspection at /official/documents/[id], linked from the register and review queue. Displays metadata, current review notes, paginated version history and chronological audit events (newest first), including recorded reviewer comments and actor identifiers.
+- Historical files are accessed through existing private storage permissions with 10-minute signed links. Versions and events are read-only; no new database migration or data mutation. Missing records and failed history loads are handled separately.
+- Authenticated cross-authority and historical-file acceptance testing remains pending. No production deployment performed.
