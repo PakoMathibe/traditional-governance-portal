@@ -2287,7 +2287,7 @@ This milestone implements an employee register and basic employment administrati
 
 ### S60 verification record
 - Branch: `main`.
-- Database migration: `supabase/migrations/20270101002900_workforce_leave_notifications_and_reminders.sql`.
+- Database migration: `supabase/migrations/20270101154606_workforce_leave_notifications_and_reminders.sql`.
 - Added recipient-scoped in-app notification storage, event trigger, recipient read policies and a daily `pg_cron` reminder job at 07:15 Africa/Johannesburg.
 - Supabase `pg_cron` is already installed and used by the existing appeal reminder scheduler; the new job is separate and does not modify the existing job.
 - Database verification confirmed the trigger and both database functions exist, the reminder job is active, and workforce employee/request/notification/event counts remain zero.
