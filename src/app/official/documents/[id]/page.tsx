@@ -37,7 +37,7 @@ export default async function DocumentInspection({params,searchParams}:{params:P
  <p className="text-xs text-stone-600">Original uploader: {doc.uploaded_by}</p>
  {doc.reviewed_at&&<p className="text-sm">Last review: {date(doc.reviewed_at)} SAST · {doc.reviewed_by||"Reviewer not recorded"}</p>}
  {doc.review_notes&&<p className="whitespace-pre-wrap text-sm">Review notes: {doc.review_notes}</p>}
- <Link href="/official/reviews" className={link}>Open review queue</Link></section>
+ <Link href="/official/reviews" className={link}>Open review queue</Link><p><Link href={"/official/documents/"+id+"/acknowledgements"} className={link}>Acknowledgement settings and report</Link></p></section>
  {p.status==="version-created"&&<p role="status" className="rounded-lg border bg-white p-3">New version saved as a draft. Submit it for a fresh review from the document register.</p>}
  {p.status==="invalid"&&<p role="alert">Choose a supported file of up to 10 MB.</p>}
  {p.status==="stale"&&<p role="alert">The document changed. Refresh before uploading a new version.</p>}
