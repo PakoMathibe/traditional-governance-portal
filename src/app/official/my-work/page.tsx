@@ -6,6 +6,7 @@ import {updateMyWorkAction} from "./actions";
 
 const field="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 const button="rounded-lg bg-forest-950 px-4 py-2.5 text-sm font-semibold text-white";
+type Task={id:string;resolution_id:string;assigned_body_id:string;assigned_to_membership_id:string|null;title:string;description:string|null;due_date:string|null;priority:string;action_status:string;progress_percent:number;progress_note:string;current_blocker:string|null;evidence_description:string|null;evidence_reference:string|null;verified_at:string|null;bodyName?:string;resolution?:{id:string;title:string;resolution_number:string|null}};
 const label="mb-1 block text-sm font-medium text-stone-700";
 export default async function MyWorkPage({searchParams}:{searchParams:Promise<{status?:string}>}){
  const access=await verifyOfficialAccess();
@@ -14,7 +15,7 @@ export default async function MyWorkPage({searchParams}:{searchParams:Promise<{s
  const db=await createClient(),authority=access.membership.authority_id;
  const {data:links,error:linkError}=await db.schema("makgotla").from("person_account_links").select("person_id").eq("authority_id",authority).eq("user_id",access.user.id).eq("link_type","self").eq("verification_status","verified").limit(10);
  const personIds=[...new Set((links??[]).map(x=>x.person_id))];
- let tasks:any[]=[];
+ let tasks:Task[]=[];
  let loadError=Boolean(linkError);
  if(personIds.length){
   const {data:members,error:memberError}=await db.schema("makgotla").from("governance_body_memberships").select("id,body_id,person_id,body_role").eq("authority_id",authority).eq("membership_status","active").not("verified_at","is",null).in("person_id",personIds).limit(500);
@@ -26,10 +27,8 @@ export default async function MyWorkPage({searchParams}:{searchParams:Promise<{s
    tasks=rows??[];
    const bodyIds=[...new Set(tasks.map(x=>x.assigned_body_id))];
    const resolutionIds=[...new Set(tasks.map(x=>x.resolution_id))];
-   const [{data:bodies},{data:resolutions}]=await Promise.all([
-    bodyIds.length?db.schema("makgotla").from("governance_bodies").select("id,name").eq("authority_id",authority).in("id",bodyIds):Promise.resolve({data:[]}),
-    resolutionIds.length?db.schema("makgotla").from("governance_resolutions").select("id,title,resolution_number").eq("authority_id",authority).in("id",resolutionIds):Promise.resolve({data:[]})
-   ]);
+   const bodies=bodyIds.length?(await db.schema("makgotla").from("governance_bodies").select("id,name").eq("authority_id",authority).in("id",bodyIds)).data??[]:[];
+   const resolutions=resolutionIds.length?(await db.schema("makgotla").from("governance_resolutions").select("id,title,resolution_number").eq("authority_id",authority).in("id",resolutionIds)).data??[]:[];
    const bodyMap=new Map((bodies??[]).map(x=>[x.id,x.name]));
    const resolutionMap=new Map((resolutions??[]).map(x=>[x.id,x]));
    tasks=tasks.map(x=>({...x,bodyName:bodyMap.get(x.assigned_body_id)??"Governance body",resolution:resolutionMap.get(x.resolution_id)}));
