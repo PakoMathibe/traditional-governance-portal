@@ -1,3 +1,4 @@
+import { markDocumentNotificationRead } from "./document-actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -79,13 +80,15 @@ export default async function CommunityNotificationsPage({
     const a = d.community_announcements as unknown as {id:string;title:string;kind:string;published_at:string}|null;
     return a ? [{...a,read_at:d.read_at}] : [];
   });
+  const {data: documentNotifications, error: documentError} = await supabase.schema("makgotla").rpc("my_document_notifications");
+  loadError = loadError || Boolean(documentError);
   const params = await searchParams;
   const statusMessage = params.status === "read"
     ? "Notification marked as read."
     : params.status === "error"
       ? "That notification could not be updated. Refresh and try again."
       : null;
-  const unreadCount = notifications.filter((item) => !item.read_at).length + announcements.filter(item => !item.read_at).length;
+  const unreadCount = notifications.filter((item) => !item.read_at).length + announcements.filter(item => !item.read_at).length + (documentNotifications ?? []).filter((item:{read_at:string|null}) => !item.read_at).length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-stone-800">
@@ -102,6 +105,16 @@ export default async function CommunityNotificationsPage({
         <section className="rounded-xl border border-stone-200 bg-white p-4">
           <Link href="/community/announcements" className="font-semibold text-forest-800">Community announcements →</Link>
           {announcements.map(a=><p key={a.id} className="mt-2 text-sm"><Link href="/community/announcements" className="text-forest-800">{a.title}</Link> · {a.read_at ? "Read" : "Unread"}</p>)}
+        </section>
+        <section className="space-y-3 rounded-xl border bg-white p-5">
+          <h2 className="font-semibold text-forest-950">Governance document notifications</h2>
+          {(documentNotifications??[]).length===0&&<p className="text-sm">No current document notifications.</p>}
+          {(documentNotifications??[]).map((n:{id:string;document_id:string;version_number:number;event_type:string;title:string;created_at:string;read_at:string|null})=><article key={n.id} className="space-y-2 border-t py-3">
+            <h3 className="font-semibold">{n.event_type==="reminder"?"Acknowledgement reminder":"Document published"} · {n.title}</h3>
+            <p className="text-sm">Version {n.version_number} · {dateLabel(n.created_at)} · {n.read_at?"Read":"Unread"}</p>
+            <Link className="text-sm underline" href={"/community/library/"+n.document_id+"/acknowledge"}>Open document acknowledgement</Link>
+            {!n.read_at&&<form action={markDocumentNotificationRead}><input type="hidden" name="id" value={n.id}/><button className="rounded border px-3 py-2 text-sm">Mark as read</button></form>}
+          </article>)}
         </section>
         {statusMessage ? <p role={params.status === "error" ? "alert" : "status"} className="rounded-xl border border-stone-200 bg-white p-4 text-sm">{statusMessage}</p> : null}
         {loadError ? (
@@ -175,7 +188,7 @@ export default async function CommunityNotificationsPage({
         )}
 
         <p className="text-xs leading-5 text-stone-500">
-          This inbox currently covers succession notifications only. General authority announcements, SMS/email delivery and community messaging are not yet connected to the platform.
+          Document notifications are in-app only. SMS and email delivery are not included.
         </p>
       </div>
     </main>
