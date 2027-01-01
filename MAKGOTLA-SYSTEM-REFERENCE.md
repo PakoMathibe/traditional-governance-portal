@@ -1652,3 +1652,8 @@ Published versions support optional (default) or mandatory acknowledgement. Veri
 ### S38 — Governance document notifications
 
 Publication creates in-app notifications for currently verified self-linked people, including replacement versions. Administrators can manually remind outstanding people for mandatory current versions and view the latest 100 notification records with read status. The inbox shows up to 100 current-version notifications; withdrawn and superseded documents are hidden. No retroactive publication notifications, scheduled reminders, email or SMS delivery. Read status is distinct from acknowledgement. Full history pagination and authenticated acceptance testing remain deferred.
+
+
+### S39 — Governance document compliance reporting
+
+Authority administrators have a live compliance dashboard for current published versions, mandatory completion rate, verified audience counts, outstanding counts and CSV export. Each document links to its acknowledgement workspace. Counts use currently verified self links and are not frozen publication audiences. Historical acknowledgement records outside current published versions are counted, not historical compliance rates. Unit-level breakdowns, frozen audience snapshots, historical rates, requirement-change audit and authenticated acceptance tests remain deferred. CSV contains aggregate metadata only. No database migration or production deployment.
