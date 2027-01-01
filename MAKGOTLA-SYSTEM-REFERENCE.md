@@ -2141,7 +2141,8 @@ This milestone implements an employee register and basic employment administrati
 - [ ] GitHub CI and Vercel deployment verification remain pending for this commit. No Vercel deployment triggered.
 
 ### S56 database changes
-- Migration: `supabase/migrations/20270101002100_employee_self_service_attendance_timesheets.sql`.
+- Migrations: `supabase/migrations/20270101002100_employee_self_service_attendance_timesheets.sql` and `supabase/migrations/20270101002200_limit_employee_attendance_self_service_window.sql`.
+- Follow-up database policy migration restricts employee attendance insert/update to the same rolling seven-day past window and today as the employee UI.
 - Added employee-self RLS policies to the existing workforce employment, attendance, attendance-event, timesheet-period, timesheet-entry and timesheet-event tables.
 - Added invoker functions: `employee_record_attendance`, `employee_create_timesheet_period`, `employee_save_timesheet_entry`, `employee_submit_timesheet`.
 - No new employee or attendance records were seeded.
