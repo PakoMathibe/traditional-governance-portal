@@ -1765,3 +1765,11 @@ Before live operational rollout, the next work must prioritise:
 6. Current-main CI green, Vercel deployment parity, health checks and a deliberate release/rollback procedure.
 
 No feature in this matrix should be reclassified as complete solely because its route exists.
+
+
+## S46 — South African date validation consistency (2027-01-01)
+
+- Corrected proof-of-residence applicant date validation to use the Africa/Johannesburg calendar date consistently with the rest of the workflow, rather than comparing the applicant's residence date against the UTC calendar date.
+- This prevents a date-boundary discrepancy around midnight South African time.
+- No database schema or existing application records changed.
+- CI and authenticated browser acceptance for the current head commit must still be checked; this correction does not complete the broader application validation and error-handling backlog.
