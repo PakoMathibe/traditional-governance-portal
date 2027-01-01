@@ -1,0 +1,29 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {verifyOfficialAccess} from "@/lib/auth/official-access";
+import {createClient} from "@/lib/supabase/server";
+import {markOfficialNotificationRead,markAllOfficialNotificationsRead} from "./actions";
+
+type NotificationRow={source_key:string;notification_id:string;authority_id:string;event_type:string;title:string;message:string;created_at:string;read_at:string|null};
+function dateLabel(value:string){return new Date(value).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"});}
+function destination(item:NotificationRow){if(item.source_key==="case_assignment")return "/official/meetings/pack/distribution/escalation/inbox";return ["assigned","progress_updated"].includes(item.event_type)?"/official/resolutions":"/official/meetings";}
+export default async function OfficialNotifications({searchParams}:{searchParams:Promise<{filter?:string;status?:string}>}){
+ const access=await verifyOfficialAccess();
+ if(access.status==="unauthenticated")redirect("/official-access");
+ if(access.status!=="authorised"||!("membership" in access))redirect("/official?error=unauthorised");
+ const db=(await createClient()).schema("makgotla");
+ const [result,countResult,params]=await Promise.all([db.rpc("my_official_notification_centre"),db.rpc("my_official_notification_unread_count"),searchParams]);
+ const rows=(result.data??[]) as NotificationRow[];
+ const unread=Number(countResult.data??0);
+ const filtered=params.filter==="unread"?rows.filter(row=>!row.read_at):rows;
+ const loadError=Boolean(result.error||countResult.error);
+ return <main className="min-h-screen bg-[#f7f6f1] p-5 text-stone-800"><div className="mx-auto max-w-5xl space-y-5">
+  <Link href="/official" className="text-sm font-semibold text-forest-800">← Official workspace</Link>
+  <header className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Governance administration</p><div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-2xl font-semibold tracking-tight text-forest-950 sm:text-3xl">Notification centre</h1><p className="mt-2 text-sm text-stone-600">Meeting, resolution and case-assignment updates for your active official appointments.</p></div><div className="rounded-xl bg-cream-100 px-4 py-3"><p className="text-2xl font-semibold tabular-nums text-forest-950">{unread}</p><p className="text-xs text-stone-600">Unread updates</p></div></div>
+  <div className="mt-5 flex flex-wrap items-center gap-3"><Link href="/official/notifications" className={"rounded-lg px-3 py-2 text-sm font-semibold "+(params.filter!=="unread"?"bg-forest-950 text-white":"border border-stone-200 text-stone-700")}>All notifications</Link><Link href="/official/notifications?filter=unread" className={"rounded-lg px-3 py-2 text-sm font-semibold "+(params.filter==="unread"?"bg-forest-950 text-white":"border border-stone-200 text-stone-700")}>Unread only</Link>{unread>0?<form action={markAllOfficialNotificationsRead}><button className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-forest-900 hover:bg-stone-50">Mark all as read</button></form>:null}</div></header>
+  {params.status==="updated"?<p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Notification status updated.</p>:null}
+  {loadError?<p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some notifications could not be loaded. Refresh to try again.</p>:null}
+  {!filtered.length?<section className="rounded-xl border border-stone-200 bg-white p-8 text-center"><h2 className="font-semibold text-forest-950">{params.filter==="unread"?"You are all caught up":"No notifications yet"}</h2><p className="mt-2 text-sm text-stone-500">{params.filter==="unread"?"There are no unread updates in the notifications currently loaded.":"Meeting, resolution and case-assignment updates will appear here."}</p></section>:<section className="overflow-hidden rounded-2xl border border-stone-200 bg-white"><div className="divide-y divide-stone-100">{filtered.map(item=><article key={item.source_key+":"+item.notification_id} className="p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-forest-950">{item.title}</h2><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold "+(item.read_at?"bg-stone-100 text-stone-600":"bg-amber-100 text-amber-900")}>{item.read_at?"Read":"Unread"}</span><span className="rounded-full bg-cream-100 px-2.5 py-1 text-[11px] font-medium capitalize text-forest-800">{item.source_key==="case_assignment"?"Case assignment":"Governance workflow"}</span></div><p className="mt-2 text-sm leading-6 text-stone-700">{item.message}</p><p className="mt-2 text-xs text-stone-500">{dateLabel(item.created_at)} SAST · {item.event_type.replaceAll("_"," ")}</p></div></div><div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold"><Link href={destination(item)} className="text-forest-800 underline underline-offset-4">Open related workspace →</Link>{!item.read_at?<form action={markOfficialNotificationRead}><input type="hidden" name="source" value={item.source_key}/><input type="hidden" name="id" value={item.notification_id}/><button className="text-stone-700 underline underline-offset-4">Mark as read</button></form>:null}</div></article>)}</div></section>}
+  <p className="text-xs text-stone-500">Showing up to 200 recent updates. Unread total is counted across all matching records. External email and SMS delivery are not included.</p>
+ </div></main>;
+}

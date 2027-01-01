@@ -2923,3 +2923,35 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Notification retention and pagination beyond latest 100; unread count badge in global navigation.
 - [ ] Assignment notification preference controls and browser/concurrency/permission acceptance tests.
 - [ ] CI and production verification.
+
+---
+
+## S84 — Governance notification centre (1 January 2027)
+
+### Implemented
+- [x] Added the official Notification Centre at `/official/notifications`, combining existing governance workflow notifications (meeting invitations/changes and resolution actions) with S83 case-assignment notifications.
+- [x] Added all/unread filters, an exact unread total across matching records, individual mark-as-read and mark-all-as-read actions.
+- [x] Added unread-count links in the official workspace sidebar, mobile navigation and workspace header. Platform administrators remain outside authority-scoped notifications.
+- [x] The centre reads from the existing notification tables; it does not duplicate or migrate notification history.
+- [x] Database RPCs enforce the authenticated user, active authority membership and, for person-based workflow notifications, a verified self person-account link in the same authority. Direct table writes are not exposed by the new interface.
+- [x] Existing community notification preferences and authority workflow rules continue to govern future workflow notifications. S83 assignment notices remain in-app and do not claim email/SMS delivery.
+- [x] No existing notification, person, meeting, resolution, case, membership, authority or Bafokeng/demo record was seeded or modified.
+
+### S84 database changes
+- Migration: `supabase/migrations/20270101201500_governance_notification_centre.sql`.
+- Added `my_official_notification_centre()`, `my_official_notification_unread_count()`, `mark_official_notification_read(text,uuid)` and `mark_all_official_notifications_read()`.
+- All four functions use a fixed empty search path, explicit authenticated execution grants and row-level ownership checks. No new table or storage bucket was created.
+
+### S84 limitations and outstanding
+- [ ] The unified official centre currently includes governance workflow and meeting-pack case assignment notifications. Succession, document, workforce leave and community announcement streams remain in their existing Community Portal notification centre until their official-recipient rules are explicitly defined.
+- [ ] The list shows the latest 200 notifications; cursor pagination, archive, retention and configurable digest/quiet hours remain outstanding.
+- [ ] The existing personal preference controls do not yet include S83 case-assignment notices or all notification categories in a single preference screen.
+- [ ] Email, SMS and WhatsApp delivery, consent, provider integration, retry queues and delivery receipts remain outstanding.
+- [ ] Browser acceptance with populated authorised fixtures, multi-authority account checks, mark-all concurrency checks and production verification remain outstanding.
+- [ ] CI must pass after this commit. No Vercel deployment triggered.
+
+### S84 verification record
+- Supabase migration applied successfully. Function signatures and authenticated EXECUTE grants were verified.
+- The first migration attempt exposed an SQL ordering alias issue and was corrected before successful application; no partial schema change was left behind by the failed attempt.
+- S83 GitHub Actions run 53178995234 failed only at ESLint because the pre-existing escalation settings page called `Date.now()` during render. This milestone removes that lint violation; TypeScript and production build were skipped by that run.
+- No existing community or Bafokeng/demo records were changed. No Vercel deployment triggered.

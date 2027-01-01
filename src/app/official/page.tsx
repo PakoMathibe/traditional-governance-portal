@@ -113,6 +113,8 @@ export default async function OfficialPortalPage() {
   const scopeLabel = isAuthorityAdmin ? "Whole authority" : "Assigned governance unit";
 
   const supabase = await createClient();
+  const { data: unreadData, error: unreadError } = await supabase.schema("makgotla").rpc("my_official_notification_unread_count");
+  const unreadCount = unreadError ? null : Number(unreadData ?? 0);
   const { data: authority, error: authorityError } = await supabase
     .schema("makgotla")
     .from("traditional_authorities")
@@ -157,6 +159,7 @@ export default async function OfficialPortalPage() {
                 <span className="h-2 w-2 rounded-full bg-gold-400" />Overview
               </a>
             </nav>
+            <Link href="/official/notifications" className="mt-2 flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white"><span>Notification centre</span>{unreadCount !== null && unreadCount > 0 ? <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-bold text-forest-950">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}</Link>
             {!isAuthorityAdmin ? <Link href="/official/my-work" className="mt-2 block rounded-lg px-3 py-2.5 text-sm text-emerald-50/75 transition hover:bg-white/10 hover:text-white">My assigned work</Link> : null}
             {isAuthorityAdmin ? (
               <>
@@ -189,6 +192,7 @@ export default async function OfficialPortalPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 sm:inline-flex">Official access verified</span>
+                <Link href="/official/notifications" className="relative rounded-lg border border-stone-200 px-3 py-2 text-sm font-semibold text-forest-900 hover:bg-stone-50" aria-label={unreadCount !== null && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}>Notifications{unreadCount !== null && unreadCount > 0 ? <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}</Link>
                 <ThemeControl />
                 <SignOutButton />
               </div>
@@ -200,6 +204,7 @@ export default async function OfficialPortalPage() {
                 </summary>
                 <nav aria-label="Mobile navigation" className="mt-4 space-y-1 border-t border-stone-100 pt-3">
                   <a href="#overview" className="block rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-forest-950">Overview</a>
+                  <Link href="/official/notifications" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">Notification centre{unreadCount !== null && unreadCount > 0 ? ` (${unreadCount > 99 ? "99+" : unreadCount} unread)` : ""}</Link>
                   {!isAuthorityAdmin ? <Link href="/official/my-work" className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">My assigned work</Link> : null}
                   {isAuthorityAdmin ? modules.map((module) => (
                     <Link key={module.href} href={module.href} className="block rounded-lg px-3 py-2.5 text-sm text-stone-600 hover:bg-stone-50 hover:text-forest-950">{module.group}: {module.name}</Link>

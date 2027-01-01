@@ -18,7 +18,7 @@ export default async function Escalation({searchParams}:{searchParams:Promise<{e
  db.from("governance_meeting_pack_publication_events").select("event_type").eq("authority_id",a.membership.authority_id).eq("publication_id",id).in("event_type",["withdrawn","superseded"])
  ]);
  const runs=await db.from("pack_escalation_runs").select("id,started_at,outcome,notifications_created").eq("authority_id",a.membership.authority_id).eq("publication_id",id).order("started_at",{ascending:false}).limit(50);
- const s=settings.data,active=!events.error&&!events.data?.length,overdue=!!s&&Date.now()>=new Date(s.deadline).getTime(), outstanding=report.rows.filter(x=>!x.complete).length;
+ const s=settings.data,active=!events.error&&!events.data?.length,overdue=!!s&&new Date().getTime()>=new Date(s.deadline).getTime(), outstanding=report.rows.filter(x=>!x.complete).length;
  const deadline=s?new Date(new Date(s.deadline).getTime()+7200000).toISOString().slice(0,16):"";
  return <main className="min-h-screen bg-stone-50 p-5 text-stone-800"><div className="mx-auto max-w-4xl space-y-5">
  <Link href={back+"?edition="+encodeURIComponent(id)}>← Distribution tracker</Link>
