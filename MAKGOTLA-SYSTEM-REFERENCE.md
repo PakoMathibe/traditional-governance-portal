@@ -3020,7 +3020,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Add notification templates, localisation, rate limits, provider health monitoring and delivery receipt handling.
 - [ ] Add an authority-admin delivery health view without exposing recipient contact details or provider secrets.
 - [ ] Add authorised integration tests for idempotency, concurrent workers, lease expiry, retry exhaustion, revoked consent and provider callbacks.
-- [ ] S86 CI and production verification.
+- [x] S86 CI run 53181312997 passed ESLint, TypeScript and production build; production/browser verification remains outstanding.
 
 ### S86 safety and data record
 - The migration created schema objects only. Existing notification history, users, contacts, preferences, memberships, cases, assignments, authority records and Bafokeng/demo data were not modified.
@@ -3085,7 +3085,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Connect enqueue RPC to the transactional case-assignment notification creation path so jobs are enqueued automatically only after notification records commit.
 - [ ] Implement a worker that calls the claim RPC, renders approved templates and sends through a selected provider.
 - [ ] Add a final consent/verification re-check immediately before provider submission and provider-level suppression handling. A database check cannot make a third-party send atomic with a concurrent consent withdrawal.
-- [ ] Add lease-token-guarded completion/retry/dead-letter RPCs and write one delivery-attempt row per actual provider attempt.
+- [x] S89 added lease-token-guarded completion/retry/dead-letter RPCs, lease recovery and one attempt-ledger row per worker attempt; see S89.
 - [ ] Implement provider webhooks, bounce/complaint handling, SMS STOP/HELP and unsubscribe links.
 - [ ] Add authorised tests for missing/revoked consent, identity changes, inactive appointments, duplicate enqueue, batch bounds, concurrent claimers and expired leases.
 - [ ] Configure provider credentials only in encrypted hosting secrets after provider selection and privacy/legal review.
@@ -3096,3 +3096,42 @@ This milestone implements an employee register and basic employment administrati
 - Existing notification history, contacts, memberships, authority records, cases, assignments and Bafokeng/demo data were not modified.
 - Destination addresses are returned only to service-role callers at claim time and are not persisted to the outbox.
 - Provider delivery remains inactive until a worker/provider is explicitly configured.
+
+
+---
+
+## S89 — Notification delivery lifecycle and dead-letter handling (1 January 2027)
+
+### Implemented
+- [x] Added a lease-token-guarded completion RPC. Only the worker holding the current processing lease can mark a job sent; stale workers receive a false result and cannot overwrite a newer claim.
+- [x] Successful completion records the attempt number, provider name, provider message reference and optional duration in the delivery-attempt ledger, then clears the processing lease.
+- [x] Added a failure RPC that distinguishes retryable from permanent failures, validates safe bounded error codes, records the attempt outcome and clears the lease.
+- [x] Retryable failures return to pending with exponential backoff (one minute, then five-minute multiples) capped at six hours. Permanent failures move to failed. Retryable failures at the configured attempt limit move to dead_letter.
+- [x] Added bounded stale-lease recovery (1–200 rows). Expired processing leases are returned to pending with backoff or moved to dead_letter when attempts are exhausted; recovery is recorded in the attempt ledger as worker_lease_expired.
+- [x] Added dead_letter to the outbox status constraint. Existing idempotency and attempt-limit controls remain in place.
+- [x] All three new RPCs use SECURITY DEFINER with an empty search_path; EXECUTE is revoked from public, anon and authenticated and granted only to service_role.
+- [x] S88 GitHub Actions run 53183264926 passed ESLint, TypeScript and production build.
+- [x] Database verification confirmed all three functions are service-role-only, fixed-search-path functions. A stale completion probe returned false. Recovery processed zero rows and both outbox and attempt tables remain empty.
+
+### S89 database changes
+- Migration: `supabase/migrations/20270101215000_official_notification_delivery_lifecycle.sql`.
+- Added `makgotla.complete_official_notification_delivery(uuid,uuid,text,text,integer)`.
+- Added `makgotla.fail_official_notification_delivery(uuid,uuid,text,boolean,text,text,integer)`.
+- Added `makgotla.recover_expired_official_notification_delivery_leases(integer)`.
+- Extended the outbox status constraint to include `dead_letter`. No new tables, columns, triggers, schedules, public endpoints or provider integrations were added.
+
+### S89 limitations and outstanding
+- [ ] Connect the consent-gated enqueue RPC to the transactional assignment-notification creation path.
+- [ ] Build and deploy a server-side worker to claim jobs, perform the final consent/identity/appointment check immediately before provider submission, render approved templates and call a selected email/SMS provider. A database check cannot make a third-party send atomic with a concurrent consent withdrawal.
+- [ ] Select and configure providers; add secrets only through encrypted hosting environment settings after privacy/legal review.
+- [ ] Add provider webhooks and reconciliation for delivered, bounced, complained, rejected and SMS STOP/HELP events; implement provider-level unsubscribe/suppression.
+- [ ] Add notification templates, localisation, rate limits, provider health monitoring and an authority-admin delivery health view that never exposes contact details or provider secrets.
+- [ ] Add authorised integration tests for success, retry, permanent failure, retry exhaustion, duplicate completion, stale lease tokens, concurrent recovery, revoked consent and provider callbacks.
+- [ ] Legal review of consent wording, privacy notice, retention and POPIA operator/provider arrangements before production delivery.
+- [ ] Browser acceptance and production verification. No Vercel deployment triggered.
+
+### S89 safety and data record
+- Migration changed the outbox status constraint and added service-role-only functions. It did not enqueue or send notifications.
+- Verification confirmed zero outbox rows and zero delivery-attempt rows. The stale-token probe made no data changes; the recovery routine processed zero jobs.
+- No user consent, Auth identity, contact detail, notification history, membership, case, assignment, authority or Bafokeng/demo record was modified.
+- No provider credentials were added and no external message was sent. No Vercel deployment triggered.
