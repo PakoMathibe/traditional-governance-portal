@@ -6,7 +6,9 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{sta
  const db=await createClient(); const {data:{user}}=await db.auth.getUser(); if(!user) redirect("/login");
  const {data,error}=await db.schema("makgotla").rpc("my_meeting_invitations");
  type Invitation={id:string;meeting_id:string;meeting_status:string;response:string;title:string;starts_at:string;venue:string|null;agenda:string|null};
- const invitations=(data??[]) as Invitation[];\n const meetingIds=[...new Set(invitations.map(i=>i.meeting_id).filter((id):id is string=>Boolean(id)))];\n const {data:publishedPacks,error:packError}=meetingIds.length?await db.schema("makgotla").from("governance_meeting_pack_publications").select("id,meeting_id,publication_number,published_at").in("meeting_id",meetingIds).order("publication_number",{ascending:false}):{data:[],error:null};
+ const invitations=(data??[]) as Invitation[];
+ const meetingIds=[...new Set(invitations.map(i=>i.meeting_id).filter((id):id is string=>Boolean(id)))];
+ const {data:publishedPacks,error:packError}=meetingIds.length?await db.schema("makgotla").from("governance_meeting_pack_publications").select("id,meeting_id,publication_number,published_at").in("meeting_id",meetingIds).order("publication_number",{ascending:false}):{data:[],error:null};
  const status=(await searchParams).status;
  const messages:Record<string,string>={saved:"Response saved.",invalid:"Invalid response.",error:"Response could not be saved."};
  return <main className="min-h-screen bg-[#f7f6f1] text-stone-800"><header className="border-b bg-white"><div className="mx-auto max-w-3xl px-5 py-5"><Link href="/community" className="text-sm font-semibold text-forest-800">← Community home</Link><h1 className="mt-3 text-2xl font-bold text-forest-950">Meeting calendar</h1><p className="text-sm text-stone-600">Your invitations and meeting responses. Times are SAST.</p></div></header>
