@@ -3260,7 +3260,7 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Run controlled end-to-end tests using authorised fictional test authority/users. No synthetic records were created in the live database in S92.
 - [ ] Test actual concurrent claimers and expired lease recovery against isolated test rows in a non-production environment.
 - [ ] Configure a dedicated worker secret and verify HTTP 401/400/503/200 behaviour in a controlled hosting environment.
-- [ ] Add scheduled invocation, rate limits, alerting and operational metrics.
+- [x] S93 adds a 15-minute GitHub Actions schedule (dormant until its two repository secrets are configured), database concurrency/minimum-interval gates, a default-disabled/default-paused worker control, run history and aggregate monitoring. [ ] External alert delivery and an admin dashboard remain outstanding.
 - [ ] Select and integrate email/SMS providers only after privacy/operator review and explicit approval.
 - [ ] Browser/production acceptance. No Vercel deployment triggered.
 
@@ -3277,3 +3277,49 @@ This milestone implements an employee register and basic employment administrati
 - GitHub Pages workflow: [53188443083](https://github.com/PakoMathibe/traditional-governance-portal/actions/runs/53188443083) — build and deploy jobs passed. This is the Pages workflow, not a Vercel deployment.
 - Supabase runtime probes using non-existent UUIDs returned `false` for final eligibility and `lease_lost` for stale finalisation. These probes did not match or update any real outbox row.
 - Read-only database verification confirmed both S91 worker functions are SECURITY DEFINER with empty search_path, no EXECUTE for anon/authenticated, and EXECUTE for service_role only. Outbox, attempt ledger and source notification counts remained zero.
+
+
+---
+
+## S93 — Notification worker scheduling and operational monitoring (1 January 2027)
+
+### Implemented
+- [x] Added a GitHub Actions scheduled workflow running every 15 minutes, with a manual dispatch option and non-overlapping workflow concurrency.
+- [x] Scheduler calls the protected worker endpoint using repository Actions secrets `NOTIFICATION_WORKER_URL` and `NOTIFICATION_WORKER_SECRET`. If either is absent, the schedule exits safely without making a request.
+- [x] Added a database operational control row. Initial state is `enabled=false` and `paused=true`; scheduling alone cannot run the worker.
+- [x] Added explicit enable/disable and pause/resume controls. Both enable and resume are required before a run can proceed.
+- [x] Added configurable batch size (1–10) and minimum run interval (900–86,400 seconds).
+- [x] Added an atomic database start gate with a row lock, active-run lease and minimum-interval enforcement. Concurrent invocations are skipped; expired worker-run leases are recorded as failed before a new run is allowed.
+- [x] Added run history for scheduled/manual, completed/failed/skipped invocations, skip reasons, counts, timestamps and bounded error codes.
+- [x] Added aggregate 24-hour metrics and the latest 20 run records. Monitoring responses contain no recipient contact details, message content or provider secrets.
+- [x] Added a bearer-protected control/status endpoint at `/api/internal/notification-worker/control`.
+- [x] Worker run completion records claimed, eligible, suppressed, lease-lost and deferred counts. Provider submissions and messages sent are constrained to zero.
+- [x] Operational tables have RLS enabled and no direct access for public, anon or authenticated roles. Operational RPCs are SECURITY DEFINER with an empty search_path and EXECUTE is service_role-only.
+- [x] S93 remains dry-run only. No email/SMS provider or provider submission path was introduced.
+
+### S93 files and database changes
+- `supabase/migrations/20270101222000_notification_worker_operations.sql`
+- `src/app/api/internal/notification-worker/route.ts`
+- `src/app/api/internal/notification-worker/control/route.ts`
+- `.github/workflows/notification-worker.yml`
+- `tests/notification-worker.test.mjs`
+- Database tables: `official_notification_worker_runs`, `official_notification_worker_control`, `official_notification_worker_control_events`.
+- Database RPCs: `begin_official_notification_worker_run`, `finish_official_notification_worker_run`, `get_official_notification_worker_status`, `set_official_notification_worker_control`.
+
+### S93 activation requirements — deliberately not completed
+- [ ] Add `NOTIFICATION_WORKER_URL` and `NOTIFICATION_WORKER_SECRET` as encrypted GitHub Actions repository secrets. The URL must be the full protected worker endpoint URL.
+- [ ] Add the same high-entropy `NOTIFICATION_WORKER_SECRET` and existing Supabase server credentials to the hosting environment. No secret was generated or copied by this milestone.
+- [ ] Deploy the application before expecting the new route to exist. No Vercel deployment was triggered.
+- [ ] Verify the protected endpoint and control/status route in a controlled environment.
+- [ ] Explicitly enable and resume the worker only after operational acceptance. It currently remains disabled and paused.
+- [ ] Add external alert delivery and an administrator-facing monitoring dashboard. S93 provides aggregate API monitoring and GitHub workflow run history, not external alerts.
+- [ ] Configure log retention, metrics retention and operational on-call ownership.
+- [ ] Run isolated end-to-end tests for concurrency, cooldown, lease expiry, pause/disable during a run and recovery.
+
+### S93 verification and safety
+- GitHub Actions unit tests include schedule configuration, bearer-authentication route contracts, worker start-gate ordering, dry-run constraints, operational control allowlists, database default-off/default-paused settings and service-role-only RPC permissions.
+- The worker schedule is committed but remains dormant until the two GitHub Actions secrets are added. The database control row is independently disabled and paused by default.
+- The existing worker final consent/identity/verified-destination/appointment recheck and lease-token dry-run disposition are retained.
+- No test authority, membership, consent, contact, case, assignment, outbox or delivery-attempt data was created or changed.
+- No email or SMS was sent. No provider credentials, worker bearer secret or Vercel environment variable was created.
+- No Vercel deployment triggered.

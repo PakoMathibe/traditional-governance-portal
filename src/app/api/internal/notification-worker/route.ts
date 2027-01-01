@@ -19,10 +19,14 @@ type ClaimedDelivery = {
 };
 
 function response(body: Record<string, unknown>, status = 200) {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store", "Pragma": "no-cache" },
-  });
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });
+}
+
+function authorised(request: NextRequest) {
+  return safeSecretMatch(
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null,
+    process.env.NOTIFICATION_WORKER_SECRET
+  );
 }
 
 export async function GET() {
@@ -30,14 +34,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  if (!safeSecretMatch(
-    request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") ?? null,
-    process.env.NOTIFICATION_WORKER_SECRET
-  )) {
-    return response({ error: "Unauthorized" }, 401);
-  }
-
-  // S92 retains the deliberately dry-run-only execution boundary.
+  if (!authorised(request)) return response({ error: "Unauthorized" }, 401);
   if ((process.env.NOTIFICATION_WORKER_MODE ?? "dry_run") !== "dry_run") {
     return response({ error: "Live notification delivery is disabled in this release" }, 503);
   }
@@ -45,89 +42,104 @@ export async function POST(request: NextRequest) {
   let body: unknown = {};
   const rawBody = await request.text();
   if (rawBody.trim()) {
-    try {
-      body = JSON.parse(rawBody) as unknown;
-    } catch {
-      return response({ error: "Invalid request body" }, 400);
+    try { body = JSON.parse(rawBody) as unknown; }
+    catch { return response({ error: "Invalid request body" }, 400); }
+  }
+
+  let requestedBatch: number;
+  try { requestedBatch = parseBatchSize(body); }
+  catch { return response({ error: "batch_size must be an integer between 1 and 10" }, 400); }
+
+  let supabase: ReturnType<typeof createAdminClient>;
+  try { supabase = createAdminClient(); }
+  catch {
+    console.error("Notification worker admin client configuration is missing");
+    return response({ error: "Worker is not configured" }, 503);
+  }
+
+  let runId: string | null = null;
+  const metrics = { claimed: 0, eligible: 0, suppressed: 0, lease_lost: 0, deferred: 0 };
+  try {
+    const triggerSource = request.headers.get("x-notification-trigger") === "scheduled" ? "scheduled" : "manual";
+    const { data: beginData, error: beginError } = await supabase
+      .schema("makgotla").rpc("begin_official_notification_worker_run", { p_trigger_source: triggerSource });
+
+    if (beginError || !beginData) {
+      console.error("Notification worker start gate failed:", beginError?.message ?? "No result");
+      return response({ error: "Worker start gate unavailable" }, 503);
     }
-  }
 
-  let batchSize: number;
-  try {
-    batchSize = parseBatchSize(body);
-  } catch {
-    return response({ error: "batch_size must be an integer between 1 and 10" }, 400);
-  }
+    if (beginData.should_run !== true) {
+      return response({
+        mode: "dry_run", status: "skipped", reason: beginData.reason,
+        run_id: beginData.run_id, provider_submissions: 0, messages_sent: 0,
+      });
+    }
 
-  try {
-    const supabase = createAdminClient();
+    runId = beginData.run_id;
+    const batchSize = Math.min(requestedBatch, Number(beginData.batch_size) || 10);
     const { data, error } = await supabase
-      .schema("makgotla")
-      .rpc("claim_official_notification_deliveries", { p_batch_size: batchSize });
+      .schema("makgotla").rpc("claim_official_notification_deliveries", { p_batch_size: batchSize });
 
     if (error) {
       console.error("Notification worker claim failed:", error.message);
-      return response({ error: "Worker could not claim delivery jobs" }, 503);
+      await supabase.schema("makgotla").rpc("finish_official_notification_worker_run", {
+        p_run_id: runId, p_status: "failed", p_metrics: metrics, p_error_code: "claim_failed",
+      });
+      return response({ error: "Worker could not claim delivery jobs", run_id: runId }, 503);
     }
 
     const claimed = (data ?? []) as ClaimedDelivery[];
-    let eligible = 0;
-    let suppressed = 0;
-    let leaseLost = 0;
-    let deferred = 0;
+    metrics.claimed = claimed.length;
 
     for (const job of claimed) {
       const { data: isEligible, error: validationError } = await supabase
-        .schema("makgotla")
-        .rpc("validate_official_notification_delivery", {
-          p_outbox_id: job.outbox_id,
-          p_lease_token: job.lease_token,
-          p_destination: job.destination,
+        .schema("makgotla").rpc("validate_official_notification_delivery", {
+          p_outbox_id: job.outbox_id, p_lease_token: job.lease_token, p_destination: job.destination,
         });
-
       if (validationError) {
-        // Leave the lease intact. The bounded lease recovery function will
-        // return it to the queue after expiry; never bypass the final check.
         console.error("Notification worker eligibility check failed:", validationError.message);
-        deferred += 1;
+        metrics.deferred += 1;
         continue;
       }
 
       const { data: disposition, error: finishError } = await supabase
-        .schema("makgotla")
-        .rpc("finish_official_notification_dry_run", {
-          p_outbox_id: job.outbox_id,
-          p_lease_token: job.lease_token,
-          p_still_eligible: isEligible === true,
+        .schema("makgotla").rpc("finish_official_notification_dry_run", {
+          p_outbox_id: job.outbox_id, p_lease_token: job.lease_token, p_still_eligible: isEligible === true,
         });
-
       if (finishError) {
         console.error("Notification worker dry-run finalisation failed:", finishError.message);
-        deferred += 1;
+        metrics.deferred += 1;
         continue;
       }
 
-      if (disposition === "lease_lost") {
-        leaseLost += 1;
-      } else if (disposition === "pending") {
-        eligible += 1;
-      } else if (disposition === "cancelled") {
-        suppressed += 1;
-      }
+      if (disposition === "lease_lost") metrics.lease_lost += 1;
+      else if (disposition === "pending") metrics.eligible += 1;
+      else if (disposition === "cancelled") metrics.suppressed += 1;
+    }
+
+    const { error: finishRunError } = await supabase.schema("makgotla").rpc(
+      "finish_official_notification_worker_run",
+      { p_run_id: runId, p_status: "completed", p_metrics: metrics, p_error_code: null }
+    );
+    if (finishRunError) {
+      console.error("Notification worker run history finalisation failed:", finishRunError.message);
+      return response({ error: "Worker completed but run history could not be finalised", run_id: runId }, 503);
     }
 
     return response({
-      mode: "dry_run",
-      claimed: claimed.length,
-      eligible_for_future_delivery: eligible,
-      suppressed_after_final_recheck: suppressed,
-      lease_lost: leaseLost,
-      deferred_for_lease_recovery: deferred,
-      provider_submissions: 0,
-      messages_sent: 0,
+      mode: "dry_run", status: "completed", run_id: runId,
+      claimed: metrics.claimed, eligible_for_future_delivery: metrics.eligible,
+      suppressed_after_final_recheck: metrics.suppressed, lease_lost: metrics.lease_lost,
+      deferred_for_lease_recovery: metrics.deferred, provider_submissions: 0, messages_sent: 0,
     });
   } catch (error) {
-    console.error("Notification worker failed:", error);
-    return response({ error: "Notification worker is not configured" }, 503);
+    console.error("Notification worker execution failed:", error);
+    if (runId) {
+      await supabase.schema("makgotla").rpc("finish_official_notification_worker_run", {
+        p_run_id: runId, p_status: "failed", p_metrics: metrics, p_error_code: "unexpected_worker_error",
+      });
+    }
+    return response({ error: "Notification worker execution failed", run_id: runId }, 503);
   }
 }

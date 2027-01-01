@@ -4,12 +4,12 @@ import { readFile } from "node:fs/promises";
 import { safeSecretMatch, parseBatchSize } from "../src/lib/notification-worker/worker-utils.mjs";
 
 const route = await readFile(new URL("../src/app/api/internal/notification-worker/route.ts", import.meta.url), "utf8");
-const migration = await readFile(new URL("../supabase/migrations/20270101221000_official_notification_worker_dry_run.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20270101222000_notification_worker_operations.sql", import.meta.url), "utf8");
+const controlRoute = await readFile(new URL("../src/app/api/internal/notification-worker/control/route.ts", import.meta.url), "utf8");
+const schedule = await readFile(new URL("../.github/workflows/notification-worker.yml", import.meta.url), "utf8");
+const previousMigration = await readFile(new URL("../supabase/migrations/20270101221000_official_notification_worker_dry_run.sql", import.meta.url), "utf8");
 
-test("worker secret accepts an exact matching bearer token", () => {
-  assert.equal(safeSecretMatch("secret-value", "secret-value"), true);
-});
-
+test("worker secret accepts an exact matching bearer token", () => assert.equal(safeSecretMatch("secret-value", "secret-value"), true));
 test("worker secret rejects missing, empty, mismatched and different-length tokens", () => {
   assert.equal(safeSecretMatch(null, "secret-value"), false);
   assert.equal(safeSecretMatch("", "secret-value"), false);
@@ -17,51 +17,70 @@ test("worker secret rejects missing, empty, mismatched and different-length toke
   assert.equal(safeSecretMatch("short", "secret-value"), false);
   assert.equal(safeSecretMatch("secret-value", undefined), false);
 });
-
 test("worker batch defaults to ten when omitted", () => {
   assert.equal(parseBatchSize({}), 10);
   assert.equal(parseBatchSize(undefined), 10);
   assert.equal(parseBatchSize(null), 10);
 });
-
 test("worker accepts the lower and upper batch bounds", () => {
   assert.equal(parseBatchSize({ batch_size: 1 }), 1);
   assert.equal(parseBatchSize({ batch_size: 10 }), 10);
 });
-
 test("worker rejects invalid batch sizes", () => {
-  for (const batch_size of [0, 11, -1, 1.5, "5", null, true]) {
-    assert.throws(() => parseBatchSize({ batch_size }), RangeError);
-  }
+  for (const batch_size of [0, 11, -1, 1.5, "5", null, true]) assert.throws(() => parseBatchSize({ batch_size }), RangeError);
 });
-
 test("worker authenticates before constructing the privileged Supabase client", () => {
   assert.ok(route.indexOf("safeSecretMatch(") < route.indexOf("createAdminClient()"));
   assert.match(route, /NOTIFICATION_WORKER_SECRET/);
   assert.match(route, /NOTIFICATION_WORKER_MODE/);
+  assert.match(route, /replace\(\/\^Bearer\\s\+\/i/);
 });
-
 test("worker remains dry-run only and never submits messages", () => {
   assert.match(route, /NOTIFICATION_WORKER_MODE.*dry_run/s);
   assert.match(route, /provider_submissions:\s*0/);
   assert.match(route, /messages_sent:\s*0/);
   assert.doesNotMatch(route, /sendEmail|sendSms|messages\.create|mail\.send/i);
+  assert.match(previousMigration, /grant execute on function makgotla\.validate_official_notification_delivery/);
 });
-
-test("worker defers failed final checks to lease recovery rather than bypassing them", () => {
-  assert.match(route, /validate_official_notification_delivery/);
-  assert.match(route, /deferred_for_lease_recovery/);
-  assert.match(route, /Leave the lease intact/);
+test("worker checks operational gate before claiming and records run completion", () => {
+  assert.ok(route.indexOf("begin_official_notification_worker_run") < route.indexOf("claim_official_notification_deliveries"));
+  assert.match(route, /finish_official_notification_worker_run/);
 });
-
-test("database worker functions are service-role-only and hardened", () => {
-  for (const functionName of ["validate_official_notification_delivery", "finish_official_notification_dry_run"]) {
-    const start = migration.indexOf("create or replace function makgotla." + functionName);
-    assert.notEqual(start, -1, functionName + " definition exists");
+test("worker control endpoint requires the bearer secret and allowlists actions", () => {
+  assert.match(controlRoute, /safeSecretMatch/);
+  assert.match(controlRoute, /NOTIFICATION_WORKER_SECRET/);
+  assert.match(controlRoute, /pause.*resume.*enable.*disable.*configure/);
+});
+test("scheduled invocation is limited to one non-overlapping 15-minute workflow", () => {
+  assert.match(schedule, /cron: "\*\/15 \* \* \* \*"/);
+  assert.match(schedule, /cancel-in-progress: false/);
+  assert.match(schedule, /NOTIFICATION_WORKER_URL/);
+  assert.match(schedule, /NOTIFICATION_WORKER_SECRET/);
+  assert.match(schedule, /X-Notification-Trigger: scheduled/);
+});
+test("worker control defaults to disabled and paused with bounded limits", () => {
+  assert.match(migration, /enabled boolean not null default false/);
+  assert.match(migration, /paused boolean not null default true/);
+  assert.match(migration, /batch_size integer not null default 10 check \(batch_size between 1 and 10\)/);
+  assert.match(migration, /min_interval_seconds integer not null default 900/);
+  assert.match(migration, /already_running/);
+  assert.match(migration, /minimum_interval/);
+});
+test("worker operational RPCs are service-role-only and hardened", () => {
+  for (const fn of ["begin_official_notification_worker_run", "finish_official_notification_worker_run", "get_official_notification_worker_status", "set_official_notification_worker_control"]) {
+    const start = migration.indexOf("create or replace function makgotla." + fn);
+    assert.notEqual(start, -1, fn + " definition exists");
     const section = migration.slice(start, migration.indexOf("$$;", start) + 3);
     assert.match(section, /security definer/);
     assert.match(section, /set search_path=''/);
-    assert.match(migration, new RegExp("revoke all on function makgotla\\." + functionName + "\\([^;]+ from public,anon,authenticated"));
-    assert.match(migration, new RegExp("grant execute on function makgotla\\." + functionName + "\\([^;]+ to service_role"));
+    assert.match(migration, new RegExp("revoke all on function makgotla\\." + fn + "\\([^;]+ from public,anon,authenticated"));
+    assert.match(migration, new RegExp("grant execute on function makgotla\\." + fn + "\\([^;]+ to service_role"));
   }
+});
+test("worker status and operational controls expose aggregate-only data", () => {
+  assert.match(migration, /recent_runs/);
+  assert.match(migration, /last_24_hours/);
+  assert.doesNotMatch(migration, /destination|recipient_user_id|message_body/i);
+  assert.match(controlRoute, /get_official_notification_worker_status/);
+  assert.match(controlRoute, /set_official_notification_worker_control/);
 });

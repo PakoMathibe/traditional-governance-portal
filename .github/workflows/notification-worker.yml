@@ -1,0 +1,37 @@
+name: Notification Worker Schedule
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makgotla-notification-worker
+  cancel-in-progress: false
+
+jobs:
+  invoke-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke protected dry-run worker
+        env:
+          WORKER_URL: ${{ secrets.NOTIFICATION_WORKER_URL }}
+          WORKER_SECRET: ${{ secrets.NOTIFICATION_WORKER_SECRET }}
+        shell: bash
+        run: |
+          if [[ -z "$WORKER_URL" || -z "$WORKER_SECRET" ]]; then
+            echo "Worker schedule is dormant: configure NOTIFICATION_WORKER_URL and NOTIFICATION_WORKER_SECRET in repository Actions secrets."
+            exit 0
+          fi
+
+          curl --silent --show-error --fail-with-body --max-time 45 \
+            --request POST \
+            --header "Authorization: Bearer $WORKER_SECRET" \
+            --header "X-Notification-Trigger: scheduled" \
+            --header "Content-Type: application/json" \
+            --data '{}' \
+            "$WORKER_URL"
