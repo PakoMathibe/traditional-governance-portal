@@ -11,6 +11,7 @@ export default async function Compliance(){
  <h1 className="text-2xl font-bold">Document compliance reporting</h1>
  <p>Current published versions, measured against currently verified self-linked people. This is a live view, not a frozen publication audience.</p>
  <div className="grid gap-3 sm:grid-cols-3">{[["Mandatory documents",mandatory.length],["Verified people",people],["Mandatory completion",required?Math.round(completed*1000/required)/10+"%":"N/A"]].map(([label,value])=><section key={label} className="rounded-xl border p-4"><p className="text-sm">{label}</p><p className="text-2xl font-bold">{value}</p></section>)}</div>
+ <p><Link className="underline" href="/official/compliance/snapshots">Publication snapshots and requirement history</Link></p>
  <p><a className="underline" href="/official/compliance/export">Download current report (CSV)</a></p>
  <section className="space-y-3"><h2 className="text-lg font-semibold">Published documents</h2>
  {rows.length===0&&<p>No published documents.</p>}

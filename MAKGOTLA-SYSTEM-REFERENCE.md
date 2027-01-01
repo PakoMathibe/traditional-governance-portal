@@ -1657,3 +1657,8 @@ Publication creates in-app notifications for currently verified self-linked peop
 ### S39 — Governance document compliance reporting
 
 Authority administrators have a live compliance dashboard for current published versions, mandatory completion rate, verified audience counts, outstanding counts and CSV export. Each document links to its acknowledgement workspace. Counts use currently verified self links and are not frozen publication audiences. Historical acknowledgement records outside current published versions are counted, not historical compliance rates. Unit-level breakdowns, frozen audience snapshots, historical rates, requirement-change audit and authenticated acceptance tests remain deferred. CSV contains aggregate metadata only. No database migration or production deployment.
+
+
+### S40 — Publication audience snapshots
+
+At first publication after migration, capture the distinct verified self-linked people for that document version. Snapshot report shows current acknowledgement completion against that frozen audience, including superseded versions; this is not a point-in-time completion rate. Requirement changes are recorded with actor and timestamp; latest 100 displayed. Existing publications are not backfilled. Historical as-of rates, snapshot CSV export, unit breakdowns and authenticated acceptance testing remain deferred. No existing community records changed.
