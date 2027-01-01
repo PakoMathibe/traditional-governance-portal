@@ -1852,3 +1852,70 @@ No feature in this matrix should be reclassified as complete solely because its 
 - Assignment does not change application status, constitute a review, approve/reject an application or replace existing service-specific decision workflows.
 - Authenticated browser acceptance with the fictional authority administrator and governance official accounts remains outstanding. No assignment fixture or real application assignment was created as part of this milestone.
 - No Vercel deployment is claimed by this source milestone. CI and deployment status must be checked separately.
+
+
+---
+
+## S51 — Officials and appointment administration (1 January 2027)
+
+### Implemented in the repository
+- [x] Authority-admin-only workspace at `/official/appointments`.
+- [x] Authority-defined office title catalogue with code, title, category, description and acting/interim allowance.
+- [x] Activate/deactivate office titles without deleting historical appointment records.
+- [x] Create appointments for existing active people against same-authority office titles.
+- [x] Optional governance-unit scope validated against the same authority.
+- [x] Substantive, acting and interim appointment kinds; acting/interim require the office title to allow them.
+- [x] Start/end dates and optional predecessor appointment link.
+- [x] New appointments enter pending status; a separate verification action activates them.
+- [x] Dispute, withdraw pending, dispute active and end active appointment actions.
+- [x] Mandatory reason field in the interface for appointment decisions.
+- [x] Summary counts and appointment register (latest 1,000 records).
+- [x] Dashboard link to the new workspace.
+- [x] Existing data preserved; no appointment/person/membership records seeded or changed.
+
+### S51 outstanding
+- [ ] General employee/workforce register and HR profile.
+- [ ] Contracts, payroll, leave, timesheets and disciplinary processes.
+- [ ] Person-to-login invitation and verified account linking from this workspace.
+- [ ] Immutable appointment event ledger storing each decision actor, reason and timestamp. The current schema does not persist decision reasons as a dedicated history event.
+- [ ] Acting-cover handover, leave cover, delegation and automatic expiry processing.
+- [ ] Appointment expiry reminders and escalations.
+- [ ] Configurable approval chains and independent reviewer policies.
+- [ ] Appointment evidence/document upload and review.
+- [ ] Role/permission assignment resulting from appointments. Appointments do not grant access.
+- [ ] Search, filters and pagination beyond 1,000 appointments.
+- [ ] Multi-account end-to-end acceptance and negative cross-authority tests.
+- [ ] Build, lint, type-check, CI and production deployment verification.
+
+### Consolidated implementation checklist against the original reference
+
+A checked item means an implementation foundation or workflow is evidenced in the repository/schema. It does not mean the entire requirement has passed end-to-end acceptance.
+
+| Requirement area | Implemented / evidenced | Outstanding |
+|---|---|---|
+| Community and governance portals (2) | [x] Separate community and official access experiences; community portal foundation; authority dashboard and administration routes. | [ ] Full service coverage and mobile/desktop acceptance of all workflows. |
+| People, households and family (3–4) | [x] Person register, household/family links, guardian and family participation foundations, verified account links, succession family responses. | [ ] Full family payment scenarios, all household changes and complete family workflow acceptance. |
+| Configurable structure (5) | [x] Governance units, governance bodies, parent links and body memberships. | [ ] Visual structure builder, hierarchy version snapshots, full terminology configuration. |
+| Employees, officials and appointments (6) | [x] Person records, configurable traditional office titles, substantive/acting/interim appointments, verification and lifecycle actions, governance body memberships. | [ ] Employee HR, leave cover, delegation, expiry automation, appointment event history, account linking and permission assignment. |
+| Roles, permissions and scope (7) | [x] Official access checks, permission catalogue foundations, authority/unit memberships and server-side checks in implemented workflows. | [ ] Authority-defined roles, permission assignment UI, complete scoped authorization engine, dynamic navigation and acceptance. |
+| Burial, Mabitla and Diphiri (8) | [ ] No complete operational module evidenced. | [ ] Burial workflow, grave register/map, allocation, Diphiri register/work allocation, fees and reconciliation. |
+| Meetings and resolutions (9) | [x] Governance bodies, meetings, attendance, quorum data, minutes and resolution workflow foundations. | [ ] Full lifecycle acceptance, configurable quorum/notice policies, publication and follow-up verification. |
+| Communication (10) | [x] Announcements, in-app notifications, targeted communication and reminders. | [ ] Newsletter distribution, community/lekgotla chat, moderation, configured email/SMS and delivery receipts. |
+| Operational modules (11) | [x] People/family, proof-of-residence, land/PTO, succession/appeals, unified intake and assignment, governance meetings/resolutions. | [ ] Livestock, burial/graveyard, initiation, general lekgotla cases, finance/levies/payments/reconciliation and full workforce management. |
+| Applications/workflows (12.1, 12.3–12.4) | [x] Proof-of-residence, land/PTO and succession workflows; hearings/appeals; unified intake, assignment and personal case queue. | [ ] Generic authority-configurable forms/workflow designer, universal SLA/routing engine and end-to-end acceptance per service. |
+| Documents/correspondence (12.2) | [x] Governance document register/review/version foundations, private succession evidence, metadata and upload-time SHA-256. | [ ] Independent stored-object hash verification, malware scanning, retention/legal hold, full replacement lineage and correspondence register. |
+| Privacy/access/audit (13) | [x] Server-side official checks, authority-scoped patterns, RLS/private schema foundations, selected audit/event records. | [ ] Complete access assurance and negative tests, audit coverage, documented access model for every RPC/table/storage object. |
+| Platform/authority administration (14) | [x] Separate platform/authority access concepts and selected authority configuration. | [ ] Full onboarding, support/billing administration and authority setup/configuration centre. |
+| Configuration (15) | [x] Configurable office titles, governance bodies/units and selected workflow/document settings. | [ ] Unified configuration centre for services, fees, roles, permissions, terminology, workflows and notification policies. |
+| Architecture/operations (16–17) | [x] Next.js, React, Supabase and PostgreSQL foundation; server-rendered pages and migrations. | [ ] Reproducible full migration baseline, automated quality gates/CI, deployment reconciliation and operational monitoring. |
+| Acceptance testing (18) | [x] Selected read-only database checks and prior milestone build/CI evidence recorded. | [ ] Full automated suite, multi-account browser tests, negative role/scope tests and documented sign-off for critical workflows. |
+
+### Overall status
+Makgotla has a substantial implementation foundation and several working domain workflows. **It is not yet complete or demonstrated production-ready against the full reference document.** Every outstanding item above remains a requirement. A route or database table alone is not evidence that a complete business process has passed acceptance.
+
+### S51 verification record
+- Branch: `main`.
+- Existing `traditional_office_types` and `traditional_office_appointments` tables reused; no migration required.
+- No database rows inserted, updated or deleted.
+- Build/lint/type-check/CI not run by the repository file-commit operation.
+- No Vercel deployment triggered.
