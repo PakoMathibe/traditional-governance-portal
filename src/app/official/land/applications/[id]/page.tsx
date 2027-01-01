@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { verifyOfficialAccess } from "@/lib/auth/official-access";
 import { addLandApplicationInternalNote, requestLandApplicationInformation, closeLandInformationRequest } from "../../actions";
 
-type Application = { id:string; application_number:string; application_type:string; applicant_person_id:string; household_id:string|null; requested_parcel_id:string|null; proposed_use:string; applicant_notes:string|null; evidence_description:string|null; evidence_reference:string|null; status:string; submitted_at:string; reviewed_at:string|null; rejection_reason:string|null };
 type Person = { id:string; legal_first_name:string; legal_surname:string; person_number:string|null };
 type Parcel = { id:string; parcel_reference:string; parcel_name:string|null; village_or_area:string; land_type:string; parcel_status:string };
 type Note = { id:number; note:string; created_by:string; created_at:string };
@@ -85,7 +84,7 @@ export default async function LandApplicationCasePage({params,searchParams}:{par
      </section>
     </aside>
    </div>
-   <p className="text-xs leading-6 text-stone-500">This case workspace is authority-administrator only. Internal notes remain separate from applicant-facing requests. Application decisions and land allocation continue through the existing land register workflow. This view does not itself assign a case officer or change the application's decision status.</p>
+   <p className="text-xs leading-6 text-stone-500">This case workspace is authority-administrator only. Internal notes remain separate from applicant-facing requests. Application decisions and land allocation continue through the existing land register workflow. This view does not itself assign a case officer or change the application&apos;s decision status.</p>
   </div>
  </main>;
 }
