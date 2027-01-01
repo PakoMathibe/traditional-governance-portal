@@ -29,7 +29,7 @@ export async function createAnnouncement(form: FormData) {
   refresh(); go("created");
 }
 export async function changeAnnouncement(form: FormData) {
-  const a = await admin();
+  await admin();
   const id = String(form.get("id") ?? "");
   const action = String(form.get("action") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) || !["publish","withdraw"].includes(action)) go("invalid");
