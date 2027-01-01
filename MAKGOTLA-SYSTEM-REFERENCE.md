@@ -2787,3 +2787,18 @@ This milestone implements an employee register and basic employment administrati
 - [ ] Email, SMS and WhatsApp delivery, retry and receipt integration.
 - [ ] Browser acceptance with populated fixtures; production deployment and live verification.
 - [ ] Edition selector shows the latest 200 editions; pagination and export remain outstanding.
+
+
+## S75 — Meeting pack distribution reports and exports
+
+### Implemented
+- [x] Authority-admin report linked from distribution tracker, with edition summary and all/outstanding recipient filters.
+- [x] CSV export of selected register or outstanding subset, with spreadsheet formula escaping and private no-store response.
+- [x] Print-friendly report (browser Print); paginated report reads with explicit failure on oversized reports rather than silently truncating.
+- [x] Completion requires receipt and all required paper acknowledgements. Opens are not proof of receipt. No existing records changed.
+
+### Outstanding
+- [ ] Edition selector pagination (tracker currently lists latest 200).
+- [ ] External delivery, retries and delivery receipts; in-app acknowledgement is not external delivery proof.
+- [ ] Browser acceptance with populated fixtures and production deployment/live verification.
+- [ ] CI verification of S75 after push.
