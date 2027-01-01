@@ -1793,3 +1793,20 @@ No feature in this matrix should be reclassified as complete solely because its 
 - Existing service workflows continue to own their transitions and validation. Registration requests are shown only while pending; closed registration history is not included in this queue.
 - Pagination and server-side search across records beyond the stated limits are deferred.
 - Authenticated browser acceptance with authority-admin and community accounts remains required. No successful test submission or decision is claimed by this milestone.
+
+
+## S48 — Application Intake Queue Usability and Reliability (2027-01-01)
+
+### Implemented
+
+- Corrected the S47 intake page JSX lint failure caused by an unescaped apostrophe.
+- Added 25-record pagination after the existing authority-scoped search and type/status filters. Previous/next navigation preserves the active search and filters, and the list reports the visible range and total matching records.
+- Kept the existing query limits explicit: latest 1,000 proof-of-residence and land/PTO applications and latest 250 pending registration requests. Pagination does not imply that records beyond those source limits are loaded.
+- No database schema, application data, authority records, accounts, or permissions were changed. No Vercel deployment was triggered.
+
+### Deferred / next case-management work
+
+- This milestone does not implement assignment, reassignment, due dates, SLA timers, case notes, applicant requests for information, or applicant notifications.
+- Schema inspection confirms the current proof-of-residence application record has no assignee or due-date field; land applications have reviewer fields but no general assignment model. The registration request model likewise has reviewer fields, not an interoperable case assignment record. Reusing the reviewer field as an assignee would conflate assignment with a completed review and is intentionally avoided.
+- A proper assignment/case-history model requires a separately designed additive data model and its authorised application workflow. It should be implemented as its own milestone rather than represented by UI-only controls or misleading use of review fields.
+- CI for this commit must complete before the milestone can be called build-verified. Authenticated multi-account browser acceptance remains outstanding.
