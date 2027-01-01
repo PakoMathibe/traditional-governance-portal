@@ -2584,10 +2584,10 @@ This milestone implements an employee register and basic employment administrati
 - [x] No existing meeting, agenda, minutes, resolution, invitation, person, account, membership, authority or Bafokeng/demo records were inserted, updated or deleted.
 
 ### S68 database changes
-- Migration: `supabase/migrations/20270101173000_governance_meeting_agenda_items.sql`.
+- Migrations: `supabase/migrations/20270101173000_governance_meeting_agenda_items.sql` and `supabase/migrations/20270101173500_meeting_agenda_authority_scope_fix.sql`.
 - Added `makgotla.governance_meeting_agenda_items` with authority and meeting references, item numbering, type, presenter, allocated minutes, outcome status, discussion summary and decision/action text.
 - Added per-meeting item-number uniqueness and an authority/meeting/order index.
-- RLS is enabled with authority-admin select, insert and update policies. New items can only be inserted for scheduled meetings; outcome updates require a held meeting and the authenticated editor ID.
+- RLS is enabled with authority-admin select, insert and update policies. New items can only be inserted for scheduled meetings; outcome updates require a held meeting and the authenticated editor ID. A follow-up migration explicitly qualifies the meeting/agenda authority comparison in insert and update policies.
 - Explicit authenticated grants are limited to select, insert and update. No delete policy or delete grant is provided; agenda history is retained.
 - No new notification event, public endpoint or storage bucket was introduced.
 
@@ -2602,8 +2602,8 @@ This milestone implements an employee register and basic employment administrati
 - [ ] GitHub CI must complete and production deployment must be separately verified. No Vercel deployment triggered.
 
 ### S68 verification record
-- Supabase migration applied successfully.
-- The new agenda table was confirmed present with RLS enabled and authority-admin select/insert/update policies.
+- Both Supabase migrations applied successfully.
+- The new agenda table was confirmed present with RLS enabled, zero rows, and authority-admin select/insert/update policies. The insert/update policies were re-queried after the scope correction to confirm the meeting authority is explicitly matched to the agenda item's authority.
 - The new agenda table contains zero rows after migration. Existing meeting and governance records were not modified.
 - S67 GitHub Actions run 53166176272 completed successfully, including ESLint, TypeScript and production build.
 - S68 CI is pending after the repository commit. No Vercel deployment triggered.
