@@ -1642,3 +1642,8 @@ Next delivery:
 - Added /community/library with authority-linked published documents, title/reference search, category filter and pagination. Verified self links determine the available authorities. The existing publish-to-register action now also makes the current version available in the community library.
 - Archiving or replacing a published document removes it from the library; replacement returns to draft and requires fresh approval and publication. Internal history remains in the official workspace. Previously issued file links expire within 60 seconds.
 - No schema migration or existing data changes. Community library is for authority-wide publication, not confidential or targeted distribution. Administrators must only publish documents intended for community members. Authenticated acceptance testing and production deployment remain pending.
+
+
+### S37 — Document acknowledgements
+
+Published versions support optional (default) or mandatory acknowledgement. Verified self-linked people can acknowledge the current version; records retain person, account and timestamp. Authority administrators can configure the requirement and inspect current-version counts and outstanding people. Outstanding uses currently verified self links, not a frozen audience. Prior version records are retained in the database; historical reporting, full pagination, requirement-change audit and authenticated acceptance testing remain deferred. No automatic reminders or enforcement of mandatory acknowledgement yet.
